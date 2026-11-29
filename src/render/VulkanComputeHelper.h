@@ -126,8 +126,33 @@ protected:
 
   static constexpr std::uint32_t kInvalidQueueFamily = std::numeric_limits<std::uint32_t>::max();
 
-  explicit VulkanComputeHelper(const char* context, const char* applicationName)
-    : m_context(context), m_applicationName(applicationName) {}
+  explicit VulkanComputeHelper(const char* context, const char* applicationName,
+                               const char* noDeviceMessage)
+    : m_context(context), m_applicationName(applicationName), m_noDeviceMessage(noDeviceMessage) {}
+
+public:
+  bool deviceAvailable() const { return deviceUnavailableReason().empty(); }
+
+  // Empty when an instance can be created and a compute-capable device exists; otherwise the
+  // runtime-specific failure reason.
+  std::string deviceUnavailableReason() const {
+    VkInstance instance = VK_NULL_HANDLE;
+    try {
+      instance = createInstance();
+    } catch (const std::runtime_error& e) {
+      return e.what();
+    }
+
+    InstanceGuard guard;
+    guard.instance = instance;
+    const DeviceSelection selection = selectDevice(instance);
+    if (selection.device == VK_NULL_HANDLE) {
+      return m_noDeviceMessage;
+    }
+    return "";
+  }
+
+protected:
 
   void check(VkResult result, const char* operation) const {
     if (result != VK_SUCCESS) {
@@ -190,25 +215,6 @@ protected:
     VkInstance instance = VK_NULL_HANDLE;
     check(vkCreateInstance(&createInfo, nullptr, &instance), contextOp("instance creation").c_str());
     return instance;
-  }
-
-  // Empty when an instance can be created and a compute-capable device exists; otherwise the
-  // failure reason (noDeviceMessage when no device has a compute queue).
-  std::string deviceUnavailableReason(const char* noDeviceMessage) const {
-    VkInstance instance = VK_NULL_HANDLE;
-    try {
-      instance = createInstance();
-    } catch (const std::runtime_error& e) {
-      return e.what();
-    }
-
-    InstanceGuard guard;
-    guard.instance = instance;
-    const DeviceSelection selection = selectDevice(instance);
-    if (selection.device == VK_NULL_HANDLE) {
-      return noDeviceMessage;
-    }
-    return "";
   }
 
   VkDevice createDevice(VkPhysicalDevice physicalDevice, std::uint32_t queueFamily) const {
@@ -437,6 +443,7 @@ protected:
 private:
   const char* m_context;
   const char* m_applicationName;
+  const char* m_noDeviceMessage;
 
   std::string contextOp(const char* operation) const {
     return std::string(m_context) + " " + operation;
