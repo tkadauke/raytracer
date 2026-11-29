@@ -33,12 +33,8 @@ namespace render {
     class VulkanSmokeRuntime final : public render::detail::VulkanComputeHelper {
     public:
       VulkanSmokeRuntime()
-        : VulkanComputeHelper("Vulkan wavefront smoke", "raytracer Vulkan wavefront smoke probe") {}
-
-      std::string deviceUnavailableReason() const {
-        return VulkanComputeHelper::deviceUnavailableReason(
-          "Vulkan loader found no physical device with a compute queue");
-      }
+        : VulkanComputeHelper("Vulkan wavefront smoke", "raytracer Vulkan wavefront smoke probe",
+                              "Vulkan loader found no physical device with a compute queue") {}
 
       bool renderPathAvailable() const {
         return renderPathUnavailableReason().empty();
@@ -715,7 +711,9 @@ namespace render {
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
   struct VulkanWavefrontPreparedScene::Private : render::detail::VulkanComputeHelper {
     explicit Private(const GpuIntersectionSceneBuffers& scene)
-      : VulkanComputeHelper("Vulkan prepared wavefront", "raytracer Vulkan prepared wavefront") {
+      : VulkanComputeHelper("Vulkan prepared wavefront", "raytracer Vulkan prepared wavefront",
+                            "Vulkan prepared wavefront found no physical device with a compute "
+                            "queue") {
       try {
         if (!VulkanWavefrontIntersectionBackend::supportsPackedScene(scene)) {
           throw std::invalid_argument(
