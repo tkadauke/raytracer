@@ -62,12 +62,9 @@ namespace render {
     public:
       VulkanAccumulationRuntime()
         : VulkanComputeHelper("Vulkan tracing accumulation",
-                              "raytracer Vulkan tracing accumulation") {}
-
-      std::string deviceUnavailableReason() const {
-        return VulkanComputeHelper::deviceUnavailableReason(
-          "Vulkan tracing accumulation found no physical device with a compute queue");
-      }
+                              "raytracer Vulkan tracing accumulation",
+                              "Vulkan tracing accumulation found no physical device with a "
+                              "compute queue") {}
 
       bool accumulationAvailable() const {
         return accumulationUnavailableReason().empty();

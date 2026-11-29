@@ -119,7 +119,9 @@ namespace render {
     class VulkanDiffusePathLoopRuntime final : public render::detail::VulkanComputeHelper {
     public:
       VulkanDiffusePathLoopRuntime()
-        : VulkanComputeHelper("Vulkan diffuse path-loop", "raytracer Vulkan diffuse path loop") {
+        : VulkanComputeHelper("Vulkan diffuse path-loop", "raytracer Vulkan diffuse path loop",
+                              "Vulkan diffuse path-loop found no physical device with a compute "
+                              "queue") {
         try {
           initialize();
         } catch (const std::runtime_error& e) {

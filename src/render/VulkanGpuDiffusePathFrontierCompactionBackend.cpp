@@ -56,15 +56,9 @@ namespace render {
     public:
       VulkanDiffuseFrontierCompactionRuntime()
         : VulkanComputeHelper("Vulkan diffuse frontier compaction",
-                              "raytracer Vulkan diffuse frontier compaction") {}
-      bool deviceAvailable() const {
-        return deviceUnavailableReason().empty();
-      }
-
-      std::string deviceUnavailableReason() const {
-        return VulkanComputeHelper::deviceUnavailableReason(
-          "Vulkan diffuse frontier compaction found no physical device with a compute queue");
-      }
+                              "raytracer Vulkan diffuse frontier compaction",
+                              "Vulkan diffuse frontier compaction found no physical device with "
+                              "a compute queue") {}
 
       bool compactionPathAvailable() const {
         return compactionPathUnavailableReason().empty();
