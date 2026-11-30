@@ -3,13 +3,13 @@
 This directory contains active or parked plans. Plans that have met their
 acceptance criteria live in [`complete/`](complete/).
 
-> **Implementation audit:** 2026-11-23, through `7396e783`. Every plan's
+> **Implementation audit:** 2026-11-30, through `51016f03`. Every plan's
 > status, checklist, and the table below were re-checked against the code.
-> The changes since the previous audit (`c370563a`, 2026-11-16) are
-> behavior-preserving helper deduplication (GPU tracing scene/path helpers,
-> glTF and G-code importers, mesh triangle helpers). They do not complete any
-> open plan phase, so the "Still missing" columns are unchanged and no plan
-> moved to `complete/` in this audit.
+> The changes since the previous audit (`f931caa3`, 2026-11-23) consolidate
+> test helpers, raster enum parsing, GPU path-loop record conversion, and
+> Vulkan compute-buffer operations. They preserve behavior and do not complete
+> any open plan phase, so the "Still missing" columns are unchanged and no
+> plan moved to `complete/` in this audit.
 
 ## Active plans
 
