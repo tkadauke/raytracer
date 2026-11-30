@@ -103,6 +103,10 @@ namespace GCodeSceneImporterTest {
     ASSERT_TRUE(curve->segmentColorMap());
     EXPECT_EQ("speed", curve->segmentColorMap()->attributeName());
     EXPECT_EQ(core::AttributeColorMap::Mode::Scalar, curve->segmentColorMap()->mode());
+    EXPECT_EQ(Colord(0.05, 0.25, 0.95),
+              curve->segmentColorMap()->colorFor(core::Curve::AttributeValue(900.0)));
+    EXPECT_EQ(Colord(1.0, 0.15, 0.05),
+              curve->segmentColorMap()->colorFor(core::Curve::AttributeValue(3000.0)));
   }
 
   TEST(GCodeSceneImporter, SelectsExtrusionAndFeatureColorMaps) {
