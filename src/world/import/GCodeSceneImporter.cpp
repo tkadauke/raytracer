@@ -65,6 +65,14 @@ namespace {
     [[nodiscard]] bool valid() const {
       return std::isfinite(minimum) && std::isfinite(maximum);
     }
+
+    [[nodiscard]] double minimumOr(double fallback) const {
+      return valid() ? minimum : fallback;
+    }
+
+    [[nodiscard]] double maximumOr(double fallback) const {
+      return valid() ? maximum : fallback;
+    }
   };
 
   struct GCodeImportSettings {
@@ -184,33 +192,25 @@ namespace {
       });
   }
 
-  double rangeMaximum(const ScalarRange& range, double fallback) {
-    return range.valid() ? range.maximum : fallback;
-  }
-
-  double rangeMinimum(const ScalarRange& range, double fallback) {
-    return range.valid() ? range.minimum : fallback;
-  }
-
   core::AttributeColorMap colorMapForMode(VisualizationMode mode, const GCodePathStats& stats) {
     if (mode == VisualizationMode::Layer)
       return core::AttributeColorMap::categorical("layer_index");
     if (mode == VisualizationMode::Tool)
       return core::AttributeColorMap::categorical("tool");
     if (mode == VisualizationMode::Speed) {
-      return core::AttributeColorMap::scalar("speed", rangeMinimum(stats.speed, 0.0),
-                                             rangeMaximum(stats.speed, 1.0),
+      return core::AttributeColorMap::scalar("speed", stats.speed.minimumOr(0.0),
+                                             stats.speed.maximumOr(1.0),
                                              Colord(0.05, 0.25, 0.95), Colord(1.0, 0.15, 0.05));
     }
     if (mode == VisualizationMode::Temperature) {
-      return core::AttributeColorMap::scalar("temperature", rangeMinimum(stats.temperature, 180.0),
-                                             rangeMaximum(stats.temperature, 240.0),
+      return core::AttributeColorMap::scalar("temperature", stats.temperature.minimumOr(180.0),
+                                             stats.temperature.maximumOr(240.0),
                                              Colord(0.0, 0.55, 1.0), Colord(1.0, 0.2, 0.0));
     }
 
     if (mode == VisualizationMode::Extrusion) {
-      return core::AttributeColorMap::scalar("extrusion_amount", rangeMinimum(stats.extrusion, 0.0),
-                                             rangeMaximum(stats.extrusion, 1.0),
+      return core::AttributeColorMap::scalar("extrusion_amount", stats.extrusion.minimumOr(0.0),
+                                             stats.extrusion.maximumOr(1.0),
                                              Colord(0.15, 0.15, 0.15), Colord(1.0, 0.85, 0.1));
     }
     if (mode == VisualizationMode::Feature)
