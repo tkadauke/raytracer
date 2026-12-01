@@ -52,4 +52,10 @@ namespace RayTest {
     Ray<TypeParam> ray(Vector3d(0, 1, 0), Vector3d(1, 0, 0));
     ASSERT_EQ(Vector3d(1, 1, 0), ray.at(1));
   }
+
+  // Pins the division in projectedDistance with a non-unit direction.
+  TYPED_TEST(RayTest, ShouldProjectDistanceForNonUnitDirection) {
+    Ray<TypeParam> ray(Vector3d(0, 0, 0), Vector3d(2, 0, 0));
+    ASSERT_NEAR(2.0, ray.projectedDistance(Vector3d(4, 0, 0)), 1e-6);
+  }
 }

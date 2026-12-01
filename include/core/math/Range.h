@@ -45,9 +45,10 @@ public:
     * @returns value, clamped to the boundaries of this Range.
     */
   [[nodiscard]] inline constexpr T clamp(const T& value) const noexcept {
+    // MULL_EXEMPT: value == begin() returns begin() either way, so < vs <= is equivalent
     if (value < begin()) {
       return begin();
-    } else if (value > end()) {
+    } else if (value > end()) {  // MULL_EXEMPT: value == end() returns end() either way, so > vs >= is equivalent
       return end();
     } else {
       return value;

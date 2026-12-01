@@ -173,4 +173,12 @@ namespace HitPointTest {
 
     ASSERT_EQ("((1, 0, 0, 1) (0, 1, 0), 3)", str.str());
   }
+
+  // Pins the strict ordering: equal distances are not less than each other.
+  TEST(HitPoint, ShouldNotBeLessThanHitPointWithEqualDistance) {
+    HitPoint a(box, 3, Vector3d(1, 0, 0), Vector3d(0, 1, 0));
+    HitPoint b(box, 3, Vector3d(0, 0, 1), Vector3d(0, 1, 0));
+    ASSERT_FALSE(a < b);
+    ASSERT_FALSE(b < a);
+  }
 }
