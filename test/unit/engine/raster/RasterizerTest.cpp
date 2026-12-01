@@ -368,8 +368,7 @@ namespace RasterizerTest {
     result.scene = std::make_shared<Scene>(Colord::white());
     result.triangle =
       std::make_shared<Triangle>(Vector3d(-1, -1, 0), Vector3d(0, 1, 0), Vector3d(1, -1, 0));
-    result.material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    result.material = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     result.triangle->setMaterial(result.material);
     result.scene->add(result.triangle);
     return result;
@@ -2510,7 +2509,7 @@ namespace RasterizerTest {
 
   TEST(RasterMaterialSource, MatteMaterialHasNoRecursiveFallbackDiagnostic) {
     const auto material =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     const auto source = engine::raster::detail::RasterMaterialSource::from(material);
 
     EXPECT_FALSE(source.usesRecursiveFallback());
@@ -2594,7 +2593,7 @@ namespace RasterizerTest {
 
   TEST(Rasterizer, BuiltInMaterialHonorsMatteAmbientCoefficient) {
     auto material =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::red()));
+      test::helpers::matte(Colord::red());
     material->setAmbientCoefficient(0.25);
     auto scene = sceneWithMaterialFrontFacingTriangle(material);
     scene->setAmbient(Colord(0.4, 0.4, 0.4));

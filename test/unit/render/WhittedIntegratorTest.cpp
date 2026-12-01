@@ -22,6 +22,7 @@
 #include "test/helpers/IntegratorTestHelper.h"
 #include "test/helpers/RecordingRayCaster.h"
 #include "test/mocks/raytracer/MockPrimitive.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 #include <stdexcept>
 
@@ -622,7 +623,7 @@ namespace WhittedIntegratorTest {
     scene->addLight(std::make_shared<PointLight>(Vector3d(0, 0, 0), Colord::white()));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene->add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -687,7 +688,7 @@ namespace WhittedIntegratorTest {
     scene->addLight(std::make_shared<PointLight>(Vector3d(0, 0, 0), Colord::white()));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene->add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -728,11 +729,11 @@ namespace WhittedIntegratorTest {
     scene->addLight(std::make_shared<PointLight>(Vector3d(0, 2, 0), Colord::white()));
     auto shadedSphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     shadedSphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene->add(shadedSphere);
     auto occluder = std::make_shared<Sphere>(Vector3d(0, 1, 1), 0.25);
     occluder->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene->add(occluder);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -779,7 +780,7 @@ namespace WhittedIntegratorTest {
     scene.addLight(std::make_shared<PointLight>(Vector3d(0, 0, 0), Colord::white()));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene.add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -802,7 +803,7 @@ namespace WhittedIntegratorTest {
     scene.addLight(std::make_shared<PointLight>(Vector3d(0, 0, 0), Colord::white()));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene.add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -825,7 +826,7 @@ namespace WhittedIntegratorTest {
     scene.addLight(std::make_shared<PointLight>(Vector3d(0, 0, 0), Colord::white()));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene.add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;
@@ -1300,7 +1301,7 @@ namespace WhittedIntegratorTest {
     scene->setAmbient(Colord(0.2, 0.3, 0.4));
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 3), 1.0);
     sphere->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+      test::helpers::matte(Colord::white()));
     scene->add(sphere);
     WhittedIntegrator integrator;
     FixedRayCaster rayCaster;

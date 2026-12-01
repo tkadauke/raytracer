@@ -21,6 +21,7 @@
 #include "test/helpers/CameraTestHelper.h"
 #include "test/helpers/ColorTestHelper.h"
 #include "test/mocks/raytracer/MockPrimitive.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 namespace RaytracerTest {
   using namespace ::testing;
@@ -40,7 +41,7 @@ namespace RaytracerTest {
     std::shared_ptr<Sphere> whiteSphere(double radius) {
       auto sphere = std::make_shared<Sphere>(Vector3d::null, radius);
       sphere->setMaterial(
-        std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white())));
+        test::helpers::matte(Colord::white()));
       return sphere;
     }
 
