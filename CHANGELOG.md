@@ -42,6 +42,12 @@ see `docs/modernize.md` §3.11 and `CLAUDE.md` for the rules.
 
 ### Changed
 
+- Monthly mull mutation run on `core/math`: 1287 mutants, 929 killed, 358 surviving.
+  Added deterministic tests for `isAlmost` boundaries, `HitPoint::operator<` ties,
+  `Ray::projectedDistance` with non-unit directions, and `SmallVector` heap copy/growth;
+  marked the equivalent `Range::clamp` boundary mutants `MULL_EXEMPT`; dropped the `^`
+  anchors in `mull.yml` include paths (they matched nothing against absolute paths). — Claude Sonnet 5.5
+
 - `Mesh::bounds()` replaces an importer-local mesh-bounds helper; framing behavior is
   unchanged. — Codex
 - `RasterTriangle::projectedBoundsArea()` replaces duplicated free helpers in `Rasterizer.cpp` and the tiling benchmark; behavior unchanged. — Claude Sonnet 5.5

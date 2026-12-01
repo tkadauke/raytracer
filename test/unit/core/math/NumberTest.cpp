@@ -121,4 +121,13 @@ namespace NumberTest {
 
     EXPECT_EQ(workerValues, repeatedWorkerValues);
   }
+
+  // Pins the inclusive bounds of isAlmost: values exactly epsilon away (all
+  // exactly representable) are considered almost equal on both sides.
+  TEST(IsAlmost, ShouldIncludeBothBoundaries) {
+    EXPECT_TRUE(isAlmost(1.0, 1.5, 0.5));
+    EXPECT_TRUE(isAlmost(1.0, 0.5, 0.5));
+    EXPECT_FALSE(isAlmost(1.0, 1.75, 0.5));
+    EXPECT_FALSE(isAlmost(1.0, 0.25, 0.5));
+  }
 }
