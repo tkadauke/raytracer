@@ -16,6 +16,7 @@
 #include "test/helpers/CameraTestHelper.h"
 #include "test/helpers/GuiTestHelper.h"
 #include "test/helpers/OpenGLTestHelper.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 #include <cmath>
 #include <cstddef>
@@ -41,8 +42,7 @@ namespace OpenGLRasterizerParityTest {
     std::shared_ptr<Scene> litSphereScene() {
       auto scene = std::make_shared<Scene>(Colord(0.05, 0.05, 0.1));
       auto sphere = std::make_shared<Sphere>(Vector3d::null, 1.0);
-      sphere->setMaterial(std::make_shared<MatteMaterial>(
-        std::make_shared<ConstantColorTexture>(Colord(0.8, 0.4, 0.2))));
+      sphere->setMaterial(test::helpers::matte(Colord(0.8, 0.4, 0.2)));
       scene->add(sphere);
       scene->addLight(
         std::make_shared<DirectionalLight>(Vector3d(-0.5, 0.2, -1.0), Colord::white()));
@@ -53,8 +53,7 @@ namespace OpenGLRasterizerParityTest {
       auto scene = std::make_shared<Scene>(Colord(0.05, 0.05, 0.1));
       auto rect = std::make_shared<Rectangle>(Vector3d(-1.0, -1.0, 0.0), Vector3d(0.0, 2.0, 0.0),
                                               Vector3d(2.0, 0.0, 0.0));
-      rect->setMaterial(std::make_shared<MatteMaterial>(
-        std::make_shared<ConstantColorTexture>(Colord(0.8, 0.4, 0.2))));
+      rect->setMaterial(test::helpers::matte(Colord(0.8, 0.4, 0.2)));
       scene->add(rect);
       scene->addLight(
         std::make_shared<DirectionalLight>(Vector3d(0.0, 0.0, -1.0), Colord::white()));
@@ -65,8 +64,7 @@ namespace OpenGLRasterizerParityTest {
       auto scene = std::make_shared<Scene>(Colord(0.05, 0.05, 0.1));
       auto rect = std::make_shared<Rectangle>(Vector3d(-1.0, -1.0, 0.0), Vector3d(2.0, 0.0, 0.0),
                                               Vector3d(0.0, 2.0, 0.0));
-      rect->setMaterial(std::make_shared<MatteMaterial>(
-        std::make_shared<ConstantColorTexture>(Colord(0.8, 0.4, 0.2))));
+      rect->setMaterial(test::helpers::matte(Colord(0.8, 0.4, 0.2)));
       scene->add(rect);
       scene->addLight(
         std::make_shared<DirectionalLight>(Vector3d(0.0, 0.0, -1.0), Colord::white()));
@@ -166,7 +164,7 @@ namespace OpenGLRasterizerParityTest {
       // the tests sample.
       auto sphere = std::make_shared<Sphere>(center, 1.0);
       sphere->setMaterial(
-        std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(color)));
+        test::helpers::matte(color));
       scene->add(sphere);
       scene->addLight(
         std::make_shared<DirectionalLight>(Vector3d(0.0, 0.0, -1.0), Colord::white()));
