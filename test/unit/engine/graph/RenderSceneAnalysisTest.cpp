@@ -8,16 +8,12 @@
 #include "render/textures/ConstantColorTexture.h"
 
 #include "test/helpers/GpuTestHelper.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 #include <memory>
 
 namespace RenderSceneAnalysisTest {
   using namespace engine::graph;
-
-  std::shared_ptr<render::Material> matte(const Colord& color) {
-    return std::make_shared<render::MatteMaterial>(
-      std::make_shared<render::ConstantColorTexture>(color));
-  }
 
   using test::helpers::defaultFullGpuPathLoopUnavailableReason;
 
@@ -167,7 +163,7 @@ namespace RenderSceneAnalysisTest {
     render::Scene scene;
     auto receiver = std::make_shared<render::Rectangle>(
       Vector3d(-1.0, -1.0, 0.0), Vector3d(2.0, 0.0, 0.0), Vector3d(0.0, 2.0, 0.0));
-    receiver->setMaterial(matte(Colord(0.8, 0.8, 0.8)));
+    receiver->setMaterial(test::helpers::matte(Colord(0.8, 0.8, 0.8)));
     scene.add(receiver);
 
     RenderSceneAnalysis analysis;

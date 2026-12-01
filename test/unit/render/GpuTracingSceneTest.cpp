@@ -30,6 +30,7 @@
 #include "core/geometry/Polyline.h"
 
 #include "test/helpers/GpuTestHelper.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 #include <cstddef>
 #include <cstring>
@@ -788,7 +789,7 @@ namespace GpuTracingSceneTest {
     firstUnsupported->setMaterial(std::make_shared<UnsupportedMaterial>());
     auto supported = std::make_shared<Sphere>(Vector3d(1.0, 0.0, 0.0), 0.5);
     supported->setMaterial(
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::red())));
+      test::helpers::matte(Colord::red()));
     auto secondUnsupported = std::make_shared<Sphere>(Vector3d(3.0, 0.0, 0.0), 0.5);
     secondUnsupported->setMaterial(std::make_shared<UnsupportedMaterial>());
 
@@ -890,8 +891,7 @@ namespace GpuTracingSceneTest {
   }
 
   TEST(GpuTracingScene, CompilesSectionsAndDiagnosticsTogether) {
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     auto sphere = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     sphere->setMaterial(matte);
     Scene scene;
@@ -917,8 +917,7 @@ namespace GpuTracingSceneTest {
   }
 
   TEST(GpuTracingScene, CombinedCompilationSupportsFiniteWidthCurveTessellation) {
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     auto curve =
       std::make_shared<Curve>(core::Polyline({Vector3d(0.0, 0.0, 0.0), Vector3d(1.0, 0.0, 0.0)}),
                               0.5, Curve::TessellationMode::Ribbon);
@@ -960,8 +959,7 @@ namespace GpuTracingSceneTest {
 
   TEST(GpuTracingScene, DiffusePathLoopSupportAcceptsDisjointUnion) {
     auto unionPrimitive = std::make_shared<Union>();
-    unionPrimitive->setMaterial(std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75))));
+    unionPrimitive->setMaterial(test::helpers::matte(Colord(0.25, 0.5, 0.75)));
     unionPrimitive->add(std::make_shared<Sphere>(Vector3d(-3.0, 0.0, 0.0), 1.0));
     unionPrimitive->add(std::make_shared<Sphere>(Vector3d(3.0, 0.0, 0.0), 1.0));
     Scene scene;
@@ -983,8 +981,7 @@ namespace GpuTracingSceneTest {
   }
 
   TEST(GpuTracingScene, DiffusePathLoopSupportAcceptsMattePhongAndEmissiveScenes) {
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     auto sphere = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     sphere->setMaterial(matte);
     auto phong = std::make_shared<PhongMaterial>(

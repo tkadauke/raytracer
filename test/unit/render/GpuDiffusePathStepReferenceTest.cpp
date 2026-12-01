@@ -65,6 +65,7 @@
 #include "render/textures/UVColorTexture.h"
 #include "render/textures/mappings/PlanarMapping2D.h"
 #include "render/textures/mappings/UVMapping2D.h"
+#include "test/helpers/MaterialTestHelper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -337,7 +338,7 @@ namespace GpuDiffusePathStepReferenceTest {
     std::shared_ptr<MatteMaterial> gpuPathLoopMatte(const Colord& color = Colord(0.25, 0.5, 0.75),
                                                     double diffuseCoefficient = 0.8) {
       auto material =
-        std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(color));
+        test::helpers::matte(color);
       material->setDiffuseCoefficient(diffuseCoefficient);
       return material;
     }
@@ -419,7 +420,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     std::shared_ptr<MatteMaterial> directLightTestMatte() {
       auto matte =
-        std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+        test::helpers::matte(Colord::white());
       matte->setDiffuseCoefficient(1.0);
       return matte;
     }
@@ -798,7 +799,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
   TEST(GpuDiffusePathStep, RunsClosestHitAndMaterialLookupForActivePaths) {
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto matteSphere = std::make_shared<Sphere>(Vector3d(-1.0, 0.0, 0.0), 0.5);
     matteSphere->setMaterial(matte);
 
@@ -2034,8 +2035,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
   TEST(GpuDiffusePathStep, OneBounceDiffuseContinuationMatchesReferenceRecords) {
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2066,7 +2066,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStep, OneBounceDirectLightMatchesReferenceRecordsAndContribution) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2103,7 +2103,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStep, DirectLightSamplesAreAveragedAcrossConfiguredSamples) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2351,7 +2351,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStep, MatteHitFeedsDirectLightContributionIntoNextPathState) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2541,7 +2541,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStepReference, MatteHitAddsVisibleDirectLightAndContinuation) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2571,8 +2571,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStepReference, MatteHitAddsCompiledSceneAmbientRadiance) {
     Scene scene;
     scene.setAmbient(Colord(0.2, 0.3, 0.4));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.5, 0.25, 1.0)));
+    auto matte = test::helpers::matte(Colord(0.5, 0.25, 1.0));
     matte->setAmbientCoefficient(0.5);
     matte->setDiffuseCoefficient(0.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
@@ -2596,8 +2595,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
   TEST(GpuDiffusePathStepReference, FixedGpuSamplesEmitExpectedDiffuseContinuationRecord) {
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2665,8 +2663,7 @@ namespace GpuDiffusePathStepReferenceTest {
     const Vector3d edgeV = (lightNormal ^ edgeU).normalized();
 
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2694,7 +2691,7 @@ namespace GpuDiffusePathStepReferenceTest {
        PreservesPathTimeSampleForDiffuseContinuationAndDirectLightVisibility) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2802,8 +2799,7 @@ namespace GpuDiffusePathStepReferenceTest {
   }
 
   TEST(GpuDiffusePathStepReference, RecordsFirstHitDenoiserFeaturesForPrimarySampleZero) {
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.2, 0.3, 0.4)));
+    auto matte = test::helpers::matte(Colord(0.2, 0.3, 0.4));
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -2842,8 +2838,7 @@ namespace GpuDiffusePathStepReferenceTest {
   }
 
   TEST(GpuDiffusePathLoop, CapturesDenoiserFeatureRecordsAcrossDepthLoop) {
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.2, 0.3, 0.4)));
+    auto matte = test::helpers::matte(Colord(0.2, 0.3, 0.4));
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -3128,8 +3123,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
   TEST(GpuDiffusePathStepReference, DirectLightOcclusionSuppressesContribution) {
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.8, 0.4, 0.2)));
+    auto matte = test::helpers::matte(Colord(0.8, 0.4, 0.2));
     auto receiver = std::make_shared<Sphere>(Vector3d(10.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     auto blocker = std::make_shared<Sphere>(Vector3d(0.0, 0.0, -1.0), 0.25);
@@ -3156,7 +3150,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStepReference, FixedSeedContinuationIsRepeatableAndSeedDependent) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -3186,7 +3180,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStepReference, DiffuseHitBeforeRouletteDepthEmitsNextPathRecord) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -3213,7 +3207,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathStepReference, RouletteTerminatedDiffuseHitEmitsNoNextPathRecord) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -3959,7 +3953,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoop, DispatchesSurvivingFrontierThroughCompactionBackend) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -3995,7 +3989,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(CompactingGpuDiffusePathLoopBackend, DispatchesLoopThroughInjectedCompactionBackend) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -4026,7 +4020,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopBackend, DefaultGpuRequestBackendRunsCompiledLoop) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -4123,7 +4117,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -4737,7 +4731,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene sphereScene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto sphere = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     sphere->setMaterial(matte);
     sphereScene.add(sphere);
@@ -5590,7 +5584,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -5632,8 +5626,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Plane>(Vector3d(0.0, 0.0, -1.0), 0.0);
     receiver->setMaterial(matte);
@@ -5673,8 +5666,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.6, 0.5, 0.4)));
+    auto material = test::helpers::matte(Colord(0.6, 0.5, 0.4));
     material->setDiffuseCoefficient(0.9);
     auto rectangle = std::make_shared<Rectangle>(Vector3d(-3.0, -1.0, 0.0), Vector3d(2.0, 0.0, 0.0),
                                                  Vector3d(0.0, 2.0, 0.0));
@@ -5719,8 +5711,7 @@ namespace GpuDiffusePathStepReferenceTest {
       GTEST_SKIP() << backend.fullGpuPathLoopUnavailableReason();
     }
 
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.2, 0.3, 0.4)));
+    auto matte = test::helpers::matte(Colord(0.2, 0.3, 0.4));
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -5760,8 +5751,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.6, 0.5, 0.4)));
+    auto material = test::helpers::matte(Colord(0.6, 0.5, 0.4));
     material->setDiffuseCoefficient(0.9);
     auto receiver = std::make_shared<Triangle>(Vector3d(-1.0, -1.0, 0.0), Vector3d(1.0, -1.0, 0.0),
                                                Vector3d(0.0, 1.0, 0.0));
@@ -5801,8 +5791,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto material = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     material->setDiffuseCoefficient(0.8);
     auto cylinder = std::make_shared<OpenCylinder>(1.0, 2.0);
     cylinder->setMaterial(material);
@@ -5842,8 +5831,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.7, 0.35, 0.2)));
+    auto material = test::helpers::matte(Colord(0.7, 0.35, 0.2));
     material->setDiffuseCoefficient(0.85);
     auto torus = std::make_shared<Torus>(1.0, 0.25);
     torus->setMaterial(material);
@@ -5884,8 +5872,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto material = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     material->setDiffuseCoefficient(0.8);
     auto sphere = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     sphere->setMaterial(material);
@@ -6187,8 +6174,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -6562,8 +6548,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -6606,7 +6591,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -6644,8 +6629,7 @@ namespace GpuDiffusePathStepReferenceTest {
       GTEST_SKIP() << backend.fullGpuPathLoopUnavailableReason();
     }
 
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.2, 0.3, 0.4)));
+    auto matte = test::helpers::matte(Colord(0.2, 0.3, 0.4));
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -6858,11 +6842,9 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto floorMaterial = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.6, 0.5, 0.4)));
+    auto floorMaterial = test::helpers::matte(Colord(0.6, 0.5, 0.4));
     floorMaterial->setDiffuseCoefficient(0.9);
-    auto sphereMaterial = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto sphereMaterial = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     sphereMaterial->setDiffuseCoefficient(0.8);
     auto floor = std::make_shared<Plane>(Vector3d(0.0, 0.0, -1.0), 0.0);
     floor->setMaterial(floorMaterial);
@@ -7276,8 +7258,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.6, 0.5, 0.4)));
+    auto material = test::helpers::matte(Colord(0.6, 0.5, 0.4));
     material->setDiffuseCoefficient(0.9);
     auto receiver = std::make_shared<Triangle>(Vector3d(-1.0, -1.0, 0.0), Vector3d(1.0, -1.0, 0.0),
                                                Vector3d(0.0, 1.0, 0.0));
@@ -7318,8 +7299,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.6, 0.5, 0.4)));
+    auto material = test::helpers::matte(Colord(0.6, 0.5, 0.4));
     material->setDiffuseCoefficient(0.9);
     auto rectangle = std::make_shared<Rectangle>(Vector3d(-3.0, -1.0, 0.0), Vector3d(2.0, 0.0, 0.0),
                                                  Vector3d(0.0, 2.0, 0.0));
@@ -7365,8 +7345,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto material = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     material->setDiffuseCoefficient(0.8);
     auto cylinder = std::make_shared<OpenCylinder>(1.0, 2.0);
     cylinder->setMaterial(material);
@@ -7406,8 +7385,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.7, 0.35, 0.2)));
+    auto material = test::helpers::matte(Colord(0.7, 0.35, 0.2));
     material->setDiffuseCoefficient(0.85);
     auto torus = std::make_shared<Torus>(1.0, 0.25);
     torus->setMaterial(material);
@@ -7448,8 +7426,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto material = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto material = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     material->setDiffuseCoefficient(0.8);
     auto sphere = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     sphere->setMaterial(material);
@@ -7527,7 +7504,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, BuildsShaderFacingLaunchPlan) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -7660,7 +7637,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, UsesGpuPrimaryDescriptorToSkipInitialPathUpload) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8314,7 +8291,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, SizesDescriptorOnlyPrimaryLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8352,7 +8329,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsOrthographicPrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8389,7 +8366,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsThinLensPrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8428,7 +8405,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsTiltShiftPrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8469,7 +8446,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsEquirectangularPrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8507,7 +8484,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsSphericalPrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8545,7 +8522,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, AcceptsFishEyePrimaryDescriptorLaunches) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8659,7 +8636,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoopLaunchPlanner, SkipsHostAndTraceBuffersForTraceDisabledDescriptorLaunch) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8731,7 +8708,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -8922,7 +8899,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9008,7 +8985,7 @@ namespace GpuDiffusePathStepReferenceTest {
 #if defined(RAYTRACER_ENABLE_METAL_WAVEFRONT)
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -9036,8 +9013,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.2, 0.4, 0.8)));
+    auto matte = test::helpers::matte(Colord(0.2, 0.4, 0.8));
     matte->setDiffuseCoefficient(0.5);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9089,8 +9065,7 @@ namespace GpuDiffusePathStepReferenceTest {
     }
 
     Scene scene;
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9150,8 +9125,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setAmbient(Colord(0.2, 0.3, 0.4));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.5, 0.25, 1.0)));
+    auto matte = test::helpers::matte(Colord(0.5, 0.25, 1.0));
     matte->setAmbientCoefficient(0.5);
     matte->setDiffuseCoefficient(0.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
@@ -9199,7 +9173,7 @@ namespace GpuDiffusePathStepReferenceTest {
     Scene scene;
     scene.setBackground(Colord(0.25, 0.5, 0.75));
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9258,7 +9232,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9307,7 +9281,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9408,8 +9382,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9461,8 +9434,7 @@ namespace GpuDiffusePathStepReferenceTest {
 
     Scene scene;
     scene.setEnvironmentRadiance(Colord(0.1, 0.2, 0.3));
-    auto matte = std::make_shared<MatteMaterial>(
-      std::make_shared<ConstantColorTexture>(Colord(0.25, 0.5, 0.75)));
+    auto matte = test::helpers::matte(Colord(0.25, 0.5, 0.75));
     matte->setDiffuseCoefficient(0.8);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
@@ -9586,7 +9558,7 @@ namespace GpuDiffusePathStepReferenceTest {
 #if defined(RAYTRACER_ENABLE_METAL_WAVEFRONT)
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -9610,7 +9582,7 @@ namespace GpuDiffusePathStepReferenceTest {
 #if defined(RAYTRACER_ENABLE_METAL_WAVEFRONT)
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -9655,7 +9627,7 @@ namespace GpuDiffusePathStepReferenceTest {
 #if defined(RAYTRACER_ENABLE_METAL_WAVEFRONT)
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -9680,7 +9652,7 @@ namespace GpuDiffusePathStepReferenceTest {
 #if defined(RAYTRACER_ENABLE_METAL_WAVEFRONT)
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);
     scene.add(receiver);
@@ -9706,7 +9678,7 @@ namespace GpuDiffusePathStepReferenceTest {
   TEST(GpuDiffusePathLoop, TerminatesSurvivingContinuationsAtMaxDepth) {
     Scene scene;
     auto matte =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::white()));
+      test::helpers::matte(Colord::white());
     matte->setDiffuseCoefficient(1.0);
     auto receiver = std::make_shared<Sphere>(Vector3d(0.0, 0.0, 0.0), 1.0);
     receiver->setMaterial(matte);

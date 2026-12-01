@@ -1059,7 +1059,7 @@ namespace GpuIntersectionSceneTest {
 
   TEST(GpuIntersectionScene, PackedInstanceMaterialOverrideUsesInstanceObjectId) {
     auto material =
-      std::make_shared<MatteMaterial>(std::make_shared<ConstantColorTexture>(Colord::blue()));
+      test::helpers::matte(Colord::blue());
     auto sphere = std::make_shared<Sphere>(Vector3d(0, 0, 0), 1.0);
     auto instance = std::make_shared<Instance>(sphere);
     instance->setMaterial(material);
