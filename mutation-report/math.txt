@@ -1,0 +1,1076 @@
+[info] Survived mutants (358/1287):
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:204:42: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return T(2) * (s.x() * s.y() + s.y() * s.z() + s.z() * s.x());
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:259:40: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    BoundingBox result(Vector3<T>(minX > oMinX ? minX : oMinX, minY > oMinY ? minY : oMinY,
+                                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:259:69: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    BoundingBox result(Vector3<T>(minX > oMinX ? minX : oMinX, minY > oMinY ? minY : oMinY,
+                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:260:40: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+                                  minZ > oMinZ ? minZ : oMinZ),
+                                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:261:40: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+                       Vector3<T>(maxX < oMaxX ? maxX : oMaxX, maxY < oMaxY ? maxY : oMaxY,
+                                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:261:69: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+                       Vector3<T>(maxX < oMaxX ? maxX : oMaxX, maxY < oMaxY ? maxY : oMaxY,
+                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:262:40: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+                                  maxZ < oMaxZ ? maxZ : oMaxZ));
+                                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:281:20: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if (point[i] < m_min[i])
+                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:283:20: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if (point[i] > m_max[i])
+                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:489:28: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  const T t1x = (m_min.x() - ox) * invDx, t2x = (m_max.x() - ox) * invDx;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:489:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T t1x = (m_min.x() - ox) * invDx, t2x = (m_max.x() - ox) * invDx;
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:489:60: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  const T t1x = (m_min.x() - ox) * invDx, t2x = (m_max.x() - ox) * invDx;
+                                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:490:28: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:490:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:490:60: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
+                                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:493:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_x = t1x < t2x ? t1x : t2x;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:494:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_y = t1y < t2y ? t1y : t2y;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:495:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_z = t1z < t2z ? t1z : t2z;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:496:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_x = t1x > t2x ? t1x : t2x;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:497:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_y = t1y > t2y ? t1y : t2y;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:498:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_z = t1z > t2z ? t1z : t2z;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:499:30: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T enter_xy = enter_x > enter_y ? enter_x : enter_y;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:499:30: warning: Survived: Replaced > with <= [cxx_gt_to_le]
+  const T enter_xy = enter_x > enter_y ? enter_x : enter_y;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:500:30: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T t_enter = enter_xy > enter_z ? enter_xy : enter_z;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:501:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T exit_xy = exit_x < exit_y ? exit_x : exit_y;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:502:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T t_exit = exit_xy < exit_z ? exit_xy : exit_z;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:503:18: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+  return t_enter <= t_exit && t_exit >= T(0.0);
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:503:38: warning: Survived: Replaced >= with > [cxx_ge_to_gt]
+  return t_enter <= t_exit && t_exit >= T(0.0);
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:509:38: warning: Survived: Replaced / with * [cxx_div_to_mul]
+                   Vector3<T>(T(1.0) / ray.direction().x(), T(1.0) / ray.direction().y(),
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:523:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T t1x = (m_min.x() - ox) * invDx, t2x = (m_max.x() - ox) * invDx;
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:524:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:527:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_x = t1x < t2x ? t1x : t2x;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:528:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_y = t1y < t2y ? t1y : t2y;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:529:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T enter_z = t1z < t2z ? t1z : t2z;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:530:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_x = t1x > t2x ? t1x : t2x;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:531:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_y = t1y > t2y ? t1y : t2y;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:532:24: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T exit_z = t1z > t2z ? t1z : t2z;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:534:30: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const T t_enter = enter_xy > enter_z ? enter_xy : enter_z;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:535:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T exit_xy = exit_x < exit_y ? exit_x : exit_y;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:536:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const T t_exit = exit_xy < exit_z ? exit_xy : exit_z;
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:538:18: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+  return t_enter <= t_exit && t_exit >= T(0.0);
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:538:38: warning: Survived: Replaced >= with > [cxx_ge_to_gt]
+  return t_enter <= t_exit && t_exit >= T(0.0);
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:652:30: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const double enter_z = t1z < t2z ? t1z : t2z;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:653:29: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const double exit_z = t1z > t2z ? t1z : t2z;
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:659:37: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const double t_enter = t_enter_xy > enter_z ? t_enter_xy : enter_z;
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:663:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const double t_exit = t_exit_xy < exit_z ? t_exit_xy : exit_z;
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:665:38: warning: Survived: Replaced >= with > [cxx_ge_to_gt]
+  return t_enter <= t_exit && t_exit >= 0.0;
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:693:30: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const double enter_z = t1z < t2z ? t1z : t2z;
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:694:29: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const double exit_z = t1z > t2z ? t1z : t2z;
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:698:37: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  const double t_enter = t_enter_xy > enter_z ? t_enter_xy : enter_z;
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:702:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  const double t_exit = t_exit_xy < exit_z ? t_exit_xy : exit_z;
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:705:38: warning: Survived: Replaced >= with > [cxx_ge_to_gt]
+  return t_enter <= t_exit && t_exit >= 0.0;
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:738:43: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<Vector3<T>>{}(b.max()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:738:64: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<Vector3<T>>{}(b.max()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/BoundingBox.h:738:78: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<Vector3<T>>{}(b.max()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Cubic.h:43:17: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  T normB = m_c / m_a;
+                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Cubic.h:64:26: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  } else if (determinant < 0) {
+                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Cubic.h:74:37: warning: Survived: Replaced - with + [cxx_sub_to_add]
+    T u = std::cbrt(determinantRoot - q);
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Cubic.h:75:38: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    T v = -std::cbrt(determinantRoot + q);
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Cubic.h:83:21: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (int i = 0; i < numberOfResults; ++i)
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/GJKSimplex.h:41:37: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+    return (m_bitsCurrentGJKSimplex == 0);
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/GJKSimplex.h:81:21: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+    return ((a & b) == a);
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Geometry.h:47:47: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    return std::abs(v.squaredLength() - T(1)) <= unitLengthTolerance<T>;
+                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/HitPointInterval.h:43:31: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      return point.distance() < other.point.distance();
+                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/HitPointInterval.h:218:30: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if (i.point.distance() > 0) {
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:396:27: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+    for (int col = 0; col != Dimensions; ++col) {
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:398:29: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+      for (int row = 0; row != Dimensions; ++row) {
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:446:41: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      const int axis = (preferredColumn + attempt) % Dimensions;
+                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:450:39: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      for (int previous = 0; previous < basisColumns; ++previous) {
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:456:25: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if (squaredLength > bestSquaredLength) {
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:462:27: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (bestSquaredLength <= tolerance * tolerance) {
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:608:57: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(Dimensions);
+                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:608:83: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(Dimensions);
+                                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:615:21: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if (magnitude > pivotMagnitude) {
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:621:24: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (pivotMagnitude <= tolerance) {
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:626:18: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+    if (pivotRow != col) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:653:57: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(64);
+                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:653:83: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(64);
+                                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:658:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      for (int j = 0; j < col; ++j) {
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:667:16: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (length <= tolerance) {
+               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:672:16: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (length <= tolerance) {
+               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:693:57: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(64);
+                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:693:83: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T tolerance = std::numeric_limits<T>::epsilon() * std::max(T(1), norm1()) * T(64);
+                                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:704:55: warning: Survived: Replaced * with / [cxx_mul_to_div]
+        const T scale = std::sqrt(std::max(T(), alpha * beta));
+                                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:705:19: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+        if (scale <= tolerance || std::abs(gamma) <= tolerance * scale) {
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:705:64: warning: Survived: Replaced * with / [cxx_mul_to_div]
+        if (scale <= tolerance || std::abs(gamma) <= tolerance * scale) {
+                                                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:709:29: warning: Survived: Replaced - with + [cxx_sub_to_add]
+        const T tau = (beta - alpha) / (T(2) * gamma);
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:710:28: warning: Survived: Replaced >= with > [cxx_ge_to_gt]
+        const T sign = tau >= T() ? T(1) : T(-1);
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:711:43: warning: Survived: Replaced + with - [cxx_add_to_sub]
+        const T t = sign / (std::abs(tau) + std::sqrt(T(1) + tau * tau));
+                                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:740:46: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    return columns.col(left).squaredLength() > columns.col(right).squaredLength();
+                                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:754:39: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    if (result.singularValues[outCol] > tolerance) {
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:758:37: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (int previous = 0; previous < outCol; ++previous) {
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:763:23: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (uCol.length() <= tolerance) {
+                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:938:33: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T len = std::sqrt(x * x + y * y);
+                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:941:25: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T coordProduct = (2 * x * y) / divider;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:941:29: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T coordProduct = (2 * x * y) / divider;
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:943:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return Matrix2<T>((x * x - y * y) / divider, coordProduct, coordProduct,
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:943:39: warning: Survived: Replaced / with * [cxx_div_to_mul]
+    return Matrix2<T>((x * x - y * y) / divider, coordProduct, coordProduct,
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:944:34: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                      (y * y - x * x) / divider);
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:944:39: warning: Survived: Replaced / with * [cxx_div_to_mul]
+                      (y * y - x * x) / divider);
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:959:33: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T len = std::sqrt(x * x + y * y);
+                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:962:25: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T coordProduct = (x * y) / divider;
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:964:26: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return Matrix2<T>((x * x) / divider, coordProduct, coordProduct, (y * y) / divider);
+                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:964:73: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return Matrix2<T>((x * x) / divider, coordProduct, coordProduct, (y * y) / divider);
+                                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1225:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m00 = cell(0, 0) / s.x();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1226:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m01 = cell(0, 1) / s.y();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1227:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m02 = cell(0, 2) / s.z();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1228:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m10 = cell(1, 0) / s.x();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1229:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m11 = cell(1, 1) / s.y();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1230:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m12 = cell(1, 2) / s.z();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1231:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m20 = cell(2, 0) / s.x();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1232:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m21 = cell(2, 1) / s.y();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1233:27: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double m22 = cell(2, 2) / s.z();
+                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1240:28: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  x = std::copysign(x, T(x * (m21 - m12)));
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1240:35: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  x = std::copysign(x, T(x * (m21 - m12)));
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1241:28: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  y = std::copysign(y, T(y * (m02 - m20)));
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1241:35: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  y = std::copysign(y, T(y * (m02 - m20)));
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1242:28: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  z = std::copysign(z, T(z * (m10 - m01)));
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1242:35: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  z = std::copysign(z, T(z * (m10 - m01)));
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1548:16: warning: Survived: Replaced / with * [cxx_div_to_mul]
+    T f = T(1) / std::tan(fovY.radians() / T(2));
+               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1550:25: warning: Survived: Replaced / with * [cxx_div_to_mul]
+    return Matrix4<T>(f / aspect, T(), T(), T(), T(), f, T(), T(), T(), T(),
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1551:76: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                      (farPlane + nearPlane) * inv_range, T(-2) * farPlane * nearPlane * inv_range,
+                                                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1565:48: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+    return Matrix4<T>(T(2) * inv_rl, T(), T(), -(right + left) * inv_rl, T(), T(2) * inv_tb, T(),
+                                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1565:64: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return Matrix4<T>(T(2) * inv_rl, T(), T(), -(right + left) * inv_rl, T(), T(2) * inv_tb, T(),
+                                                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1566:23: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+                      -(top + bottom) * inv_tb, T(), T(), T(2) * inv_fn,
+                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1566:39: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                      -(top + bottom) * inv_tb, T(), T(), T(2) * inv_fn,
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1582:55: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+    return Matrix4<T>(T(2) * nearPlane * inv_rl, T(), -(right + left) * inv_rl, T(), T(),
+                                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1582:71: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return Matrix4<T>(T(2) * nearPlane * inv_rl, T(), -(right + left) * inv_rl, T(), T(),
+                                                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1583:50: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+                      T(2) * nearPlane * inv_tb, -(top + bottom) * inv_tb, T(), T(), T(),
+                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1583:66: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                      T(2) * nearPlane * inv_tb, -(top + bottom) * inv_tb, T(), T(), T(),
+                                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1584:73: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                      (farPlane + nearPlane) * inv_fn, T(-2) * farPlane * nearPlane * inv_fn, T(),
+                                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1607:63: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T near_singular_d = std::numeric_limits<T>::epsilon() * d_scale * d_scale * T(16);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1607:73: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T near_singular_d = std::numeric_limits<T>::epsilon() * d_scale * d_scale * T(16);
+                                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1608:23: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+  if (std::abs(det_d) <= near_singular_d) {
+                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1621:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 2) * cell(2, 1) * cell(3, 3) - cell(0, 1) * cell(2, 2) * cell(3, 3)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1624:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 3) * cell(1, 1) * cell(3, 2) - cell(0, 1) * cell(1, 3) * cell(3, 2) -
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1632:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 3) * cell(2, 0) * cell(3, 2) + cell(1, 0) * cell(2, 3) * cell(3, 2) +
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1636:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 3) * cell(2, 0) * cell(3, 2) - cell(0, 0) * cell(2, 3) * cell(3, 2) -
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1637:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 2) * cell(2, 0) * cell(3, 3) + cell(0, 0) * cell(2, 2) * cell(3, 3)) *
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1637:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 2) * cell(2, 0) * cell(3, 3) + cell(0, 0) * cell(2, 2) * cell(3, 3)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1648:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 3) * cell(2, 0) * cell(3, 1) - cell(1, 0) * cell(2, 3) * cell(3, 1) -
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1649:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 1) * cell(2, 0) * cell(3, 3) + cell(1, 0) * cell(2, 1) * cell(3, 3)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1652:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 3) * cell(2, 0) * cell(3, 1) + cell(0, 0) * cell(2, 3) * cell(3, 1) +
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1655:58: warning: Survived: Replaced * with / [cxx_mul_to_div]
+      (cell(0, 1) * cell(1, 3) * cell(3, 0) - cell(0, 3) * cell(1, 1) * cell(3, 0) +
+                                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1657:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 1) * cell(1, 0) * cell(3, 3) + cell(0, 0) * cell(1, 1) * cell(3, 3)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1664:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 2) * cell(2, 0) * cell(3, 1) + cell(1, 0) * cell(2, 2) * cell(3, 1) +
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1665:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 1) * cell(2, 0) * cell(3, 2) - cell(1, 0) * cell(2, 1) * cell(3, 2)) *
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1665:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(1, 1) * cell(2, 0) * cell(3, 2) - cell(1, 0) * cell(2, 1) * cell(3, 2)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1668:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 2) * cell(2, 0) * cell(3, 1) - cell(0, 0) * cell(2, 2) * cell(3, 1) -
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1669:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 1) * cell(2, 0) * cell(3, 2) + cell(0, 0) * cell(2, 1) * cell(3, 2)) *
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1669:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 1) * cell(2, 0) * cell(3, 2) + cell(0, 0) * cell(2, 1) * cell(3, 2)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1671:19: warning: Survived: Replaced * with / [cxx_mul_to_div]
+      (cell(0, 2) * cell(1, 1) * cell(3, 0) - cell(0, 1) * cell(1, 2) * cell(3, 0) -
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1673:58: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 1) * cell(1, 0) * cell(3, 2) - cell(0, 0) * cell(1, 1) * cell(3, 2)) *
+                                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1673:85: warning: Survived: Replaced * with / [cxx_mul_to_div]
+       cell(0, 1) * cell(1, 0) * cell(3, 2) - cell(0, 0) * cell(1, 1) * cell(3, 2)) *
+                                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1683:18: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+  const T di10 = -d10 * inv_det_d, di11 = d00 * inv_det_d;
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1683:23: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T di10 = -d10 * inv_det_d, di11 = d00 * inv_det_d;
+                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1686:65: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T x00 = b00 * di00 + b01 * di10, x01 = b00 * di01 + b01 * di11;
+                                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1687:65: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T x10 = b10 * di00 + b11 * di10, x11 = b10 * di01 + b11 * di11;
+                                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1690:58: warning: Survived: Replaced - with + [cxx_sub_to_add]
+  const T s00 = a00 - (x00 * c00 + x01 * c10), s01 = a01 - (x00 * c01 + x01 * c11);
+                                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1702:18: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+  const T tr00 = -(si00 * x00 + si01 * x10), tr01 = -(si00 * x01 + si01 * x11);
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1709:65: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  const T q10 = y10 * si00 + y11 * si10, q11 = y10 * si01 + y11 * si11;
+                                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1713:81: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+                    di00 + q00 * x00 + q01 * x10, di01 + q00 * x01 + q01 * x11, -q10, -q11,
+                                                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1713:87: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+                    di00 + q00 * x00 + q01 * x10, di01 + q00 * x01 + q01 * x11, -q10, -q11,
+                                                                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1721:21: warning: Survived: Replaced * with / [cxx_mul_to_div]
+         cell(0, 3) * cell(1, 1) * cell(2, 2) * cell(3, 0) +
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1723:21: warning: Survived: Replaced * with / [cxx_mul_to_div]
+         cell(0, 2) * cell(1, 1) * cell(2, 3) * cell(3, 0) -
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1731:21: warning: Survived: Replaced * with / [cxx_mul_to_div]
+         cell(0, 3) * cell(1, 1) * cell(2, 0) * cell(3, 2) -
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1736:21: warning: Survived: Replaced * with / [cxx_mul_to_div]
+         cell(0, 0) * cell(1, 1) * cell(2, 3) * cell(3, 2) -
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1749:47: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    const T conditionEstimate = this->norm1() * blockInverse.norm1();
+                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1756:63: warning: Survived: Replaced <= with > [cxx_le_to_gt]
+    if (std::isfinite(conditionEstimate) && conditionEstimate <= kConditionThreshold) {
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1756:63: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (std::isfinite(conditionEstimate) && conditionEstimate <= kConditionThreshold) {
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1855:34: warning: Survived: Replaced + with - [cxx_add_to_sub]
+          seed ^= h(m[row][col]) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1855:55: warning: Survived: Replaced + with - [cxx_add_to_sub]
+          seed ^= h(m[row][col]) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Matrix.h:1855:69: warning: Survived: Replaced + with - [cxx_add_to_sub]
+          seed ^= h(m[row][col]) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Number.h:20:44: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      state = old * 6364136223846793005ULL + inc;
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Number.h:23:37: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+      return (xs >> rot) | (xs << ((-rot) & 31u));
+                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:55:19: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+    m_result[0] = -m_c / m_b;
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:55:24: warning: Survived: Replaced / with * [cxx_div_to_mul]
+    m_result[0] = -m_c / m_b;
+                       ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:59:33: warning: Survived: Replaced * with / [cxx_mul_to_div]
+  T determinant = m_b * m_b - 4 * m_a * m_c;
+                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:62:29: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    m_result[0] = -m_b / (2 * m_a);
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:64:26: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  } else if (determinant > 0) {
+                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:67:49: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    m_result[0] = (-determinantRoot - m_b) / (2 * m_a);
+                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quadric.h:68:49: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    m_result[1] = (+determinantRoot - m_b) / (2 * m_a);
+                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:74:17: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  T normA = m_b / m_a;
+                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:76:17: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  T normC = m_d / m_a;
+                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:105:53: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    const T eps = std::numeric_limits<T>::epsilon() * 16;
+                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:106:39: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T uTol = eps * (T(1) + std::abs(z * z) + std::abs(r));
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:106:44: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    T uTol = eps * (T(1) + std::abs(z * z) + std::abs(r));
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:107:18: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T vTol = eps * (T(1) + std::abs(2 * z) + std::abs(p));
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:107:26: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    T vTol = eps * (T(1) + std::abs(2 * z) + std::abs(p));
+                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:107:39: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    T vTol = eps * (T(1) + std::abs(2 * z) + std::abs(p));
+                                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:107:44: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    T vTol = eps * (T(1) + std::abs(2 * z) + std::abs(p));
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:109:11: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (u < -uTol)
+          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:111:11: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    u = u <= T(0) ? T(0) : std::sqrt(u);
+          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:113:11: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (v < -vTol)
+          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:115:11: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    v = v <= T(0) ? T(0) : std::sqrt(v);
+          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:117:33: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+    Quadric<T> first(1, q < 0 ? -v : v, z - u);
+                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:126:21: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (int i = 0; i < numberOfResults; ++i)
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:135:29: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (std::size_t i = 0; i < stableRoots.count; ++i) {
+                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:145:22: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+  if (maxCoefficient == T(0) ||
+                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:146:21: warning: Survived: Replaced <= with > [cxx_le_to_gt]
+      std::abs(m_a) <= std::numeric_limits<T>::epsilon() * maxCoefficient) {
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:146:21: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+      std::abs(m_a) <= std::numeric_limits<T>::epsilon() * maxCoefficient) {
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:146:58: warning: Survived: Replaced * with / [cxx_mul_to_div]
+      std::abs(m_a) <= std::numeric_limits<T>::epsilon() * maxCoefficient) {
+                                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:153:19: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    if (magnitude > T(0)) {
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:153:19: warning: Survived: Replaced > with <= [cxx_gt_to_le]
+    if (magnitude > T(0)) {
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:158:25: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  return maxCoefficient / minNonZeroCoefficient > T(100000);
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:158:49: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+  return maxCoefficient / minNonZeroCoefficient > T(100000);
+                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quartic.h:158:49: warning: Survived: Replaced > with <= [cxx_gt_to_le]
+  return maxCoefficient / minNonZeroCoefficient > T(100000);
+                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:154:41: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    return Matrix4<T>(T(1) - T(2) * (yy + zz), T(2) * (xy - wz), T(2) * (xz + wy), T(),
+                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:154:59: warning: Survived: Replaced - with + [cxx_sub_to_add]
+    return Matrix4<T>(T(1) - T(2) * (yy + zz), T(2) * (xy - wz), T(2) * (xz + wy), T(),
+                                                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:154:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+    return Matrix4<T>(T(1) - T(2) * (yy + zz), T(2) * (xy - wz), T(2) * (xz + wy), T(),
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:155:34: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      T(2) * (xy + wz), T(1) - T(2) * (xx + zz), T(2) * (yz - wx), T(),
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:155:59: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      T(2) * (xy + wz), T(1) - T(2) * (xx + zz), T(2) * (yz - wx), T(),
+                                                          ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:156:34: warning: Survived: Replaced - with + [cxx_sub_to_add]
+                      T(2) * (xz - wy), T(2) * (yz + wx), T(1) - T(2) * (xx + yy), T(), T(), T(),
+                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:156:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      T(2) * (xz - wy), T(2) * (yz + wx), T(1) - T(2) * (xx + yy), T(), T(), T(),
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:172:18: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (cosTheta < T(0)) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:173:18: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+      cosTheta = -cosTheta;
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:176:18: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    if (cosTheta > T(1) - T(1e-6)) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:207:32: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.x()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:207:53: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.x()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:207:67: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.x()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:208:32: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.y()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:208:53: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.y()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:208:67: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.y()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:209:32: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.z()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:209:53: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.z()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Quaternion.h:209:67: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(q.z()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Range.h:49:15: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (value < begin()) {
+              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Range.h:51:22: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+    } else if (value > end()) {  // MULL_EXEMPT: value == end() returns end() either way, so > vs >= is equivalent
+                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Sampler.h:28:36: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+    return random(m_invSampleRate) == 0;
+                                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:24:38: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+    for (Iterator it = begin + 1; it < end; ++it) {
+                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:27:19: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      while (scan > begin && value < *(scan - 1)) {
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:27:19: warning: Survived: Replaced > with <= [cxx_gt_to_le]
+      while (scan > begin && value < *(scan - 1)) {
+                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:27:36: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      while (scan > begin && value < *(scan - 1)) {
+                                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:38:49: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return std::numeric_limits<Real>::epsilon() * Real(4096) * scale * magnitude * magnitude *
+                                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:38:62: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return std::numeric_limits<Real>::epsilon() * Real(4096) * scale * magnitude * magnitude *
+                                                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:38:70: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return std::numeric_limits<Real>::epsilon() * Real(4096) * scale * magnitude * magnitude *
+                                                                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:38:82: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return std::numeric_limits<Real>::epsilon() * Real(4096) * scale * magnitude * magnitude *
+                                                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:38:94: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    return std::numeric_limits<Real>::epsilon() * Real(4096) * scale * magnitude * magnitude *
+                                                                                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:39:22: warning: Survived: Replaced * with / [cxx_mul_to_div]
+           magnitude * magnitude;
+                     ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:44:28: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    return std::abs(value) <= valueTolerance(scale, x);
+                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:54:44: warning: Survived: Replaced * with / [cxx_mul_to_div]
+      std::numeric_limits<Real>::epsilon() * Real(1024) * std::max(Real(1), std::abs(root));
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:54:57: warning: Survived: Replaced * with / [cxx_mul_to_div]
+      std::numeric_limits<Real>::epsilon() * Real(1024) * std::max(Real(1), std::abs(root));
+                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:55:31: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (std::size_t i = 0; i < roots.count; ++i) {
+                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:56:36: warning: Survived: Replaced - with + [cxx_sub_to_add]
+      if (std::abs(roots.values[i] - root) <= tolerance) {
+                                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:56:44: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+      if (std::abs(roots.values[i] - root) <= tolerance) {
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:57:44: warning: Survived: Replaced + with - [cxx_add_to_sub]
+        roots.values[i] = (roots.values[i] + root) / Real(2);
+                                           ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:57:52: warning: Survived: Replaced / with * [cxx_div_to_mul]
+        roots.values[i] = (roots.values[i] + root) / Real(2);
+                                                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:67:23: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (int i = 0; i < 128; ++i) {
+                      ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:75:18: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if ((fLeft < 0 && fMid > 0) || (fLeft > 0 && fMid < 0)) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:75:30: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if ((fLeft < 0 && fMid > 0) || (fLeft > 0 && fMid < 0)) {
+                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:75:45: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if ((fLeft < 0 && fMid > 0) || (fLeft > 0 && fMid < 0)) {
+                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:75:57: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if ((fLeft < 0 && fMid > 0) || (fLeft > 0 && fMid < 0)) {
+                                                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:87:36: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    Cubic<Real> derivative(Real(4) * a, Real(3) * b, Real(2) * c, d);
+                                   ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:87:62: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    Cubic<Real> derivative(Real(4) * a, Real(3) * b, Real(2) * c, d);
+                                                             ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:127:21: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (std::abs(a) <= std::numeric_limits<Real>::epsilon() * coefficientScale) {
+                    ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:127:61: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    if (std::abs(a) <= std::numeric_limits<Real>::epsilon() * coefficientScale) {
+                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:137:50: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    Real bound = Real(1) + std::max({std::abs(b) * invA, std::abs(c) * invA, std::abs(d) * invA,
+                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:137:90: warning: Survived: Replaced * with / [cxx_mul_to_div]
+    Real bound = Real(1) + std::max({std::abs(b) * invA, std::abs(c) * invA, std::abs(d) * invA,
+                                                                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:138:50: warning: Survived: Replaced * with / [cxx_mul_to_div]
+                                     std::abs(e) * invA});
+                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:146:16: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if (root > -bound && root < bound) {
+               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:146:33: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if (root > -bound && root < bound) {
+                                ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:154:31: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+    for (std::size_t i = 0; i < count; ++i) {
+                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:154:31: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (std::size_t i = 0; i < count; ++i) {
+                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:162:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (std::size_t i = 0; i + 1 < count; ++i) {
+                                  ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:176:18: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if ((fLeft < 0 && fRight > 0) || (fLeft > 0 && fRight < 0)) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:176:32: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if ((fLeft < 0 && fRight > 0) || (fLeft > 0 && fRight < 0)) {
+                               ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:176:47: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      if ((fLeft < 0 && fRight > 0) || (fLeft > 0 && fRight < 0)) {
+                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/StablePolynomial.h:176:61: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if ((fLeft < 0 && fRight > 0) || (fLeft > 0 && fRight < 0)) {
+                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:438:13: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+    if (len <= tolerance) {
+            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:637:18: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (cosTheta < T(0)) {
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:640:18: warning: Survived: Replaced - with  [cxx_minus_to_noop]
+      cosTheta = -cosTheta;
+                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:642:66: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    bool tir = T(1) - (T(1) - cosTheta * cosTheta) / (eta * eta) < T(0);
+                                                                 ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1412:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1412:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1412:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1421:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1421:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1421:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1422:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1422:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1422:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1431:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1431:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1431:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1432:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1432:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1432:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1433:42: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(3)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                         ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1433:63: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(3)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                              ^
+/syrus-home/.syrus/workflows/67417/include/core/math/Vector.h:1433:77: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      seed ^= hash<T>{}(v.coordinate(3)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
+                                                                            ^
+/syrus-home/.syrus/workflows/67417/include/core/math/matrix/sse2/Matrix4d.h:77:25: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (int row = 0; row < 4; ++row) {
+                        ^
+/syrus-home/.syrus/workflows/67417/include/core/math/matrix/sse2/Matrix4f.h:29:21: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (int r = 0; r < 4; ++r) {
+                    ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:53:28: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:53:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:67:28: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:67:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:91:31: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+    for (i = 0, bitI = 0x1; i < 4; i++, bitI <<= 1) {
+                              ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:91:31: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    for (i = 0, bitI = 0x1; i < 4; i++, bitI <<= 1) {
+                              ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:102:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+        for (j = 0, bitJ = 0x1; j < i; j++, bitJ <<= 1) {
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:107:36: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            k = m_normSquare[i][j] < m_normSquare[m_lastFound][j] ? i : m_lastFound;
+                                   ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:107:36: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            k = m_normSquare[i][j] < m_normSquare[m_lastFound][j] ? i : m_lastFound;
+                                   ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:108:80: warning: Survived: Replaced + with - [cxx_add_to_sub]
+            m_det[bit3][j] = m_det[bit2][i] * m_diffLength[k][j] * m_points[i] +
+                                                                               ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:111:36: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            k = m_normSquare[j][i] < m_normSquare[m_lastFound][i] ? j : m_lastFound;
+                                   ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:111:36: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            k = m_normSquare[j][i] < m_normSquare[m_lastFound][i] ? j : m_lastFound;
+                                   ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:112:97: warning: Survived: Replaced + with - [cxx_add_to_sub]
+            m_det[bit3][i] = m_det[bitJ | m_lastFoundBit][j] * m_diffLength[k][i] * m_points[j] +
+                                                                                                ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:116:46: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            k = m_normSquare[i][m_lastFound] < m_normSquare[j][m_lastFound] ? i : j;
+                                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:116:46: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            k = m_normSquare[i][m_lastFound] < m_normSquare[j][m_lastFound] ? i : j;
+                                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:118:82: warning: Survived: Replaced + with - [cxx_add_to_sub]
+              m_det[bitJ | bitI][j] * m_diffLength[k][m_lastFound] * m_points[j] +
+                                                                                 ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:125:19: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+    if (m_allBits == 0xf) {
+                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:128:30: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+      k = m_normSquare[1][0] < m_normSquare[2][0]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:129:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            ? (m_normSquare[1][0] < m_normSquare[3][0] ? 1 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:129:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            ? (m_normSquare[1][0] < m_normSquare[3][0] ? 1 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:130:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            : (m_normSquare[2][0] < m_normSquare[3][0] ? 2 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:130:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            : (m_normSquare[2][0] < m_normSquare[3][0] ? 2 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:131:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      m_det[0xf][0] = m_det[0xe][1] * m_diffLength[k][0] * m_points[1] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:132:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      m_det[0xe][2] * m_diffLength[k][0] * m_points[2] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:135:30: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+      k = m_normSquare[0][1] < m_normSquare[2][1]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:135:30: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      k = m_normSquare[0][1] < m_normSquare[2][1]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:136:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            ? (m_normSquare[0][1] < m_normSquare[3][1] ? 0 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:136:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            ? (m_normSquare[0][1] < m_normSquare[3][1] ? 0 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:137:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            : (m_normSquare[2][1] < m_normSquare[3][1] ? 2 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:137:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            : (m_normSquare[2][1] < m_normSquare[3][1] ? 2 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:138:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      m_det[0xf][1] = m_det[0xd][0] * m_diffLength[k][1] * m_points[0] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:139:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      m_det[0xd][2] * m_diffLength[k][1] * m_points[2] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:142:30: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+      k = m_normSquare[0][2] < m_normSquare[1][2]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:142:30: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      k = m_normSquare[0][2] < m_normSquare[1][2]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:143:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            ? (m_normSquare[0][2] < m_normSquare[3][2] ? 0 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:143:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            ? (m_normSquare[0][2] < m_normSquare[3][2] ? 0 : 3)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:144:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            : (m_normSquare[1][2] < m_normSquare[3][2] ? 1 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:144:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            : (m_normSquare[1][2] < m_normSquare[3][2] ? 1 : 3);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:145:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      m_det[0xf][2] = m_det[0xb][0] * m_diffLength[k][2] * m_points[0] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:146:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      m_det[0xb][1] * m_diffLength[k][2] * m_points[1] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:149:30: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+      k = m_normSquare[0][3] < m_normSquare[1][3]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:149:30: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      k = m_normSquare[0][3] < m_normSquare[1][3]
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:150:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            ? (m_normSquare[0][3] < m_normSquare[2][3] ? 0 : 2)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:150:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            ? (m_normSquare[0][3] < m_normSquare[2][3] ? 0 : 2)
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:151:35: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+            : (m_normSquare[1][3] < m_normSquare[2][3] ? 1 : 2);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:151:35: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+            : (m_normSquare[1][3] < m_normSquare[2][3] ? 1 : 2);
+                                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:152:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+      m_det[0xf][3] = m_det[0x7][0] * m_diffLength[k][3] * m_points[0] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:153:72: warning: Survived: Replaced + with - [cxx_add_to_sub]
+                      m_det[0x7][1] * m_diffLength[k][3] * m_points[1] +
+                                                                       ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:164:28: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:164:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:169:30: warning: Survived: Replaced <= with < [cxx_le_to_lt]
+        if (m_det[subset][i] <= 0.0) {
+                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:176:39: warning: Survived: Replaced > with >= [cxx_gt_to_ge]
+      else if (m_det[subset | bit][i] > 0.0) {
+                                      ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:176:39: warning: Survived: Replaced > with <= [cxx_gt_to_le]
+      else if (m_det[subset | bit][i] > 0.0) {
+                                      ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:194:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:204:31: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  double factor = double(1.0) / deltaX;
+                              ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:213:49: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+  for (subset = m_bitsCurrentGJKSimplex; subset != 0; subset--) {
+                                                ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:250:28: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+  for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
+                           ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:256:29: warning: Survived: Replaced < with >= [cxx_lt_to_ge]
+      if (m_maxLengthSquare < m_pointsLengthSquare[i]) {
+                            ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:256:29: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+      if (m_maxLengthSquare < m_pointsLengthSquare[i]) {
+                            ^
+/syrus-home/.syrus/workflows/67417/src/core/math/GJKSimplex.cpp:268:23: warning: Survived: Replaced / with * [cxx_div_to_mul]
+  return (double(1.0) / deltaX) * v;
+                      ^
+/syrus-home/.syrus/workflows/67417/src/core/math/HitPointInterval.cpp:18:19: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+        if (depth == 0)
+                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/HitPointInterval.cpp:22:19: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+        if (depth == 1)
+                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/HitPointInterval.cpp:33:19: warning: Survived: Replaced == with != [cxx_eq_to_ne]
+        if (depth == 1)
+                  ^
+/syrus-home/.syrus/workflows/67417/src/core/math/HitPointInterval.cpp:83:47: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+  while (first != m_hitPoints.end() || second != other.points().end()) {
+                                              ^
+/syrus-home/.syrus/workflows/67417/src/core/math/HitPointInterval.cpp:85:46: warning: Survived: Replaced != with == [cxx_ne_to_eq]
+    if (first != m_hitPoints.end() && second != other.points().end()) {
+                                             ^
+/syrus-home/.syrus/workflows/67417/src/core/math/IntegerDecomposition.cpp:22:39: warning: Survived: Replaced < with <= [cxx_lt_to_le]
+    if (i == 0 || abs(first - second) < abs(m_first - m_second)) {
+                                      ^
+[info] Mutation score: 72%
