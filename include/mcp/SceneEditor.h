@@ -18,6 +18,15 @@ namespace mcp {
     * Result of a single mcp::SceneEditor mutation.
     */
   struct EditResult {
+    [[nodiscard]] static EditResult success(const QString& id = QString(),
+                                            const QString& message = QString()) {
+      return {true, id, message};
+    }
+
+    [[nodiscard]] static EditResult failure(const QString& message) {
+      return {false, QString(), message};
+    }
+
     bool ok = false;
     /// The id of the element the call created or otherwise names, when
     /// applicable (e.g. the new primitive's id for addPrimitive(), the new

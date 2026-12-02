@@ -33,14 +33,6 @@ namespace mcp {
                                           QStringLiteral("TransparentMaterial")};
       return types;
     }
-
-    EditResult failure(const QString& message) {
-      return EditResult{false, QString(), message};
-    }
-
-    EditResult success(const QString& id = QString(), const QString& message = QString()) {
-      return EditResult{true, id, message};
-    }
   }
 
   SceneEditor::SceneEditor(SceneProvider sceneProvider, SceneModel* sceneModel,
@@ -59,7 +51,7 @@ namespace mcp {
     Scene* liveScene = scene();
     Element* element = liveScene ? liveScene->findById(id) : nullptr;
     if (!element)
-      failureResult = failure(QStringLiteral("No element with id %1").arg(id));
+      failureResult = EditResult::failure(QStringLiteral("No element with id %1").arg(id));
     return element;
   }
 
@@ -91,14 +83,14 @@ namespace mcp {
                                        const QJsonObject& params) {
     Scene* liveScene = scene();
     if (!liveScene)
-      return failure(QStringLiteral("No scene is currently open"));
+      return EditResult::failure(QStringLiteral("No scene is currently open"));
 
     if (!allowedPrimitiveTypes().contains(type))
-      return failure(QStringLiteral("Unsupported primitive type: %1").arg(type));
+      return EditResult::failure(QStringLiteral("Unsupported primitive type: %1").arg(type));
 
     auto created = ElementFactory::self().create(type.toStdString());
     if (!created)
-      return failure(QStringLiteral("Unknown element type: %1").arg(type));
+      return EditResult::failure(QStringLiteral("Unknown element type: %1").arg(type));
 
     Element* element = insertElement(std::move(created));
 
@@ -110,7 +102,7 @@ namespace mcp {
     liveScene->resolveElementReferences();
 
     emit elementChanged(element);
-    return success(element->id());
+    return EditResult::success(element->id());
   }
 
   EditResult SceneEditor::transform(const QString& id, const QJsonValue& translate,
@@ -121,7 +113,7 @@ namespace mcp {
       return failureResult;
 
     if (!dynamic_cast<Transformable*>(element))
-      return failure(QStringLiteral("Element %1 is not transformable").arg(id));
+      return EditResult::failure(QStringLiteral("Element %1 is not transformable").arg(id));
 
     QJsonObject json;
     if (!translate.isUndefined())
@@ -132,44 +124,46 @@ namespace mcp {
       json[QStringLiteral("scale")] = scale;
 
     if (json.isEmpty())
-      return failure(QStringLiteral("transform requires at least one of translate/rotate/scale"));
+      return EditResult::failure(
+        QStringLiteral("transform requires at least one of translate/rotate/scale"));
 
     element->read(json);
 
     emit elementChanged(element);
-    return success(id);
+    return EditResult::success(id);
   }
 
   EditResult SceneEditor::applyMaterial(const QString& id, const QJsonValue& materialRefOrInline) {
     Scene* liveScene = scene();
     if (!liveScene)
-      return failure(QStringLiteral("No scene is currently open"));
+      return EditResult::failure(QStringLiteral("No scene is currently open"));
 
     Element* target = liveScene->findById(id);
     auto* surface = dynamic_cast<Surface*>(target);
     if (!surface)
-      return failure(QStringLiteral("Element %1 is not a surface").arg(id));
+      return EditResult::failure(QStringLiteral("Element %1 is not a surface").arg(id));
 
     QString materialId;
     if (materialRefOrInline.isString()) {
       materialId = materialRefOrInline.toString();
       if (!liveScene->findById(materialId))
-        return failure(QStringLiteral("No material with id %1").arg(materialId));
+        return EditResult::failure(QStringLiteral("No material with id %1").arg(materialId));
     } else if (materialRefOrInline.isObject()) {
       const QJsonObject inlineMaterial = materialRefOrInline.toObject();
       const QString materialType = inlineMaterial.value(QStringLiteral("type")).toString();
       if (!allowedMaterialTypes().contains(materialType))
-        return failure(QStringLiteral("Unsupported material type: %1").arg(materialType));
+        return EditResult::failure(
+          QStringLiteral("Unsupported material type: %1").arg(materialType));
 
       auto created = ElementFactory::self().create(materialType.toStdString());
       if (!created)
-        return failure(QStringLiteral("Unknown material type: %1").arg(materialType));
+        return EditResult::failure(QStringLiteral("Unknown material type: %1").arg(materialType));
 
       Element* materialElement = insertElement(std::move(created));
       materialElement->read(inlineMaterial.value(QStringLiteral("params")).toObject());
       materialId = materialElement->id();
     } else {
-      return failure(
+      return EditResult::failure(
         QStringLiteral("material must be an id string or an inline {type, params} object"));
     }
 
@@ -177,14 +171,14 @@ namespace mcp {
     liveScene->resolveElementReferences();
 
     emit elementChanged(surface);
-    return success(materialId);
+    return EditResult::success(materialId);
   }
 
   EditResult SceneEditor::select(const QString& id) {
     if (id.isEmpty()) {
       m_selectionModel->clearSelection();
       m_selectionModel->setCurrentIndex(QModelIndex(), QItemSelectionModel::Clear);
-      return success();
+      return EditResult::success();
     }
 
     EditResult failureResult;
@@ -194,12 +188,12 @@ namespace mcp {
 
     const QModelIndex index = m_sceneModel->indexForElement(element);
     if (!index.isValid())
-      return failure(QStringLiteral("Element %1 is not part of the scene tree").arg(id));
+      return EditResult::failure(
+        QStringLiteral("Element %1 is not part of the scene tree").arg(id));
 
-    m_selectionModel->setCurrentIndex(index,
-                                      QItemSelectionModel::ClearAndSelect |
-                                        QItemSelectionModel::Current);
-    return success(id);
+    m_selectionModel->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect |
+                                               QItemSelectionModel::Current);
+    return EditResult::success(id);
   }
 
   EditResult SceneEditor::deleteElement(const QString& id) {
@@ -209,48 +203,49 @@ namespace mcp {
       return failureResult;
 
     if (element == scene())
-      return failure(QStringLiteral("Cannot delete the scene root"));
+      return EditResult::failure(QStringLiteral("Cannot delete the scene root"));
 
     const QModelIndex index = m_sceneModel->indexForElement(element);
     if (!index.isValid())
-      return failure(QStringLiteral("Element %1 is not part of the scene tree").arg(id));
+      return EditResult::failure(
+        QStringLiteral("Element %1 is not part of the scene tree").arg(id));
 
     m_sceneModel->deleteElement(index);
 
     emit elementChanged(nullptr);
-    return success();
+    return EditResult::success();
   }
 
   EditResult SceneEditor::csgCombine(const QString& typeName, const QString& aId,
                                      const QString& bId) {
     Scene* liveScene = scene();
     if (!liveScene)
-      return failure(QStringLiteral("No scene is currently open"));
+      return EditResult::failure(QStringLiteral("No scene is currently open"));
 
     Element* a = liveScene->findById(aId);
     if (!dynamic_cast<Surface*>(a))
-      return failure(QStringLiteral("No surface with id %1").arg(aId));
+      return EditResult::failure(QStringLiteral("No surface with id %1").arg(aId));
 
     Element* b = liveScene->findById(bId);
     if (!dynamic_cast<Surface*>(b))
-      return failure(QStringLiteral("No surface with id %1").arg(bId));
+      return EditResult::failure(QStringLiteral("No surface with id %1").arg(bId));
 
     if (a == b)
-      return failure(QStringLiteral("csg operands must be different elements"));
+      return EditResult::failure(QStringLiteral("csg operands must be different elements"));
 
     auto created = ElementFactory::self().create(typeName.toStdString());
     if (!created)
-      return failure(QStringLiteral("Unknown CSG type: %1").arg(typeName));
+      return EditResult::failure(QStringLiteral("Unknown CSG type: %1").arg(typeName));
 
     Element* csgElement = insertElement(std::move(created));
 
     if (!reparent(a, csgElement) || !reparent(b, csgElement)) {
-      return failure(
+      return EditResult::failure(
         QStringLiteral("Could not move %1/%2 under the new %3").arg(aId, bId, typeName));
     }
 
     emit elementChanged(csgElement);
-    return success(csgElement->id());
+    return EditResult::success(csgElement->id());
   }
 
   EditResult SceneEditor::csgUnion(const QString& a, const QString& b) {
@@ -270,7 +265,7 @@ namespace mcp {
     Scene* liveScene = scene();
     Camera* camera = liveScene ? liveScene->activeCamera() : nullptr;
     if (!camera)
-      return failure(QStringLiteral("Scene has no camera"));
+      return EditResult::failure(QStringLiteral("Scene has no camera"));
 
     QJsonObject json;
     if (!position.isUndefined())
@@ -279,7 +274,8 @@ namespace mcp {
       json[QStringLiteral("target")] = target;
 
     const bool fovRequested = !fov.isUndefined();
-    const bool fovSupported = fovRequested && camera->metaObject()->indexOfProperty("fieldOfView") >= 0;
+    const bool fovSupported =
+      fovRequested && camera->metaObject()->indexOfProperty("fieldOfView") >= 0;
     if (fovSupported)
       json[QStringLiteral("fieldOfView")] = Angled::fromDegrees(fov.toDouble()).radians();
 
@@ -290,15 +286,16 @@ namespace mcp {
         : QString();
 
     if (json.isEmpty()) {
-      return failure(unsupportedFovNote.isEmpty()
-                       ? QStringLiteral("set_camera requires at least one of position/target/fov")
-                       : unsupportedFovNote);
+      return EditResult::failure(
+        unsupportedFovNote.isEmpty()
+          ? QStringLiteral("set_camera requires at least one of position/target/fov")
+          : unsupportedFovNote);
     }
 
     camera->read(json);
 
     emit elementChanged(camera);
-    return success(camera->id(), unsupportedFovNote);
+    return EditResult::success(camera->id(), unsupportedFovNote);
   }
 
 }
