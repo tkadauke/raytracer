@@ -20,11 +20,9 @@ using namespace render;
 
 namespace {
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::fillGpuDescriptorMatrixBasis;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
 }
 
 std::shared_ptr<Camera> SphericalCamera::clone() const {
@@ -101,12 +99,10 @@ SphericalCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampl
     originOrPosition = descriptorMatrix->transformPoint(Vector3d(0.0, 0.0, -5.0));
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   GpuPrimaryPathDescriptor descriptor;
   descriptor.mode = gpuPrimaryPathGenerationModeSpherical;
@@ -121,7 +117,7 @@ SphericalCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampl
   descriptor.rectilinear.lensParameters =
     gpuFloat4(plane->width(), plane->height(), m_horizontalFieldOfView.radians(),
               m_verticalFieldOfView.radians());
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }

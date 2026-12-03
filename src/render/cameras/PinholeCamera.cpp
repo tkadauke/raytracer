@@ -31,12 +31,10 @@ const char* PinholeCamera::fingerprintType() const {
 namespace {
   using render::detail::animatedVectorAt;
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::eyeOriginForMatrix;
   using render::detail::fillGpuDescriptorPlane;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
   using render::detail::nearlyEqual;
   using render::detail::sampledLinearShutterMotionEndpoints;
 
@@ -150,12 +148,10 @@ PinholeCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampleS
     return std::nullopt;
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   GpuPrimaryPathDescriptor descriptor;
   descriptor.mode = gpuPrimaryPathGenerationModePinhole;
@@ -167,7 +163,7 @@ PinholeCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampleS
   descriptor.rectilinear.motionParameters = {static_cast<float>(motion->distance), 0.0f, 0.0f,
                                              0.0f};
   fillGpuDescriptorPlane(descriptor.rectilinear, *plane);
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }

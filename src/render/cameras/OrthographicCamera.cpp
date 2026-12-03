@@ -17,12 +17,10 @@ using namespace render;
 namespace {
   using render::detail::animatedVectorAt;
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::fillGpuDescriptorPlane;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasStableBasis;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
   using render::detail::LensDescriptorMotion;
   using render::detail::linearDirectionSegmentStaysOffUpAxis;
   using render::detail::nearlyEqual;
@@ -31,9 +29,8 @@ namespace {
   std::optional<LensDescriptorMotion>
   sampledShutterOrthographicMotion(const OrthographicCamera& camera) {
     const auto endpoints = sampledLinearShutterMotionEndpoints(camera);
-    if (!endpoints ||
-        !linearDirectionSegmentStaysOffUpAxis(endpoints->directionAtOpen,
-                                              endpoints->directionAtClose)) {
+    if (!endpoints || !linearDirectionSegmentStaysOffUpAxis(endpoints->directionAtOpen,
+                                                            endpoints->directionAtClose)) {
       return std::nullopt;
     }
 
@@ -48,12 +45,10 @@ namespace {
                                     matrixAtOpen.translationVector()};
     }
 
-    return LensDescriptorMotion{gpuPrimaryPathMotionModeLookAt,
-                                matrixAtOpen,
-                                endpoints->positionAtOpen,
-                                endpoints->positionAtClose - endpoints->positionAtOpen,
-                                endpoints->targetAtOpen,
-                                endpoints->targetAtClose - endpoints->targetAtOpen};
+    return LensDescriptorMotion{
+      gpuPrimaryPathMotionModeLookAt, matrixAtOpen,
+      endpoints->positionAtOpen,      endpoints->positionAtClose - endpoints->positionAtOpen,
+      endpoints->targetAtOpen,        endpoints->targetAtClose - endpoints->targetAtOpen};
   }
 
   Matrix4d animatedMatrixAt(const OrthographicCamera& camera, double time) {
@@ -154,12 +149,10 @@ OrthographicCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sa
     return std::nullopt;
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   auto descriptorPlane = plane->clone();
   descriptorPlane->setup(motion->planeMatrix(), plane->window());
@@ -172,7 +165,7 @@ OrthographicCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sa
   descriptor.rectilinear.motionTarget = gpuFloat4(motion->target, 1.0f);
   descriptor.rectilinear.motionTargetDelta = gpuFloat4(motion->targetDelta, 0.0f);
   fillGpuDescriptorPlane(descriptor.rectilinear, *descriptorPlane);
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }

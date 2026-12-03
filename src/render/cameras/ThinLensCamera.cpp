@@ -22,13 +22,11 @@ using namespace render;
 namespace {
   using render::detail::cameraBasisForMatrix;
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::concentricMapToDisc;
   using render::detail::eyeOriginForMatrix;
   using render::detail::fillGpuDescriptorLensMotion;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
   using render::detail::lensDescriptorMotion;
   using render::detail::LensDescriptorMotion;
 }
@@ -179,12 +177,10 @@ ThinLensCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sample
     return std::nullopt;
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   auto descriptorPlane = plane->clone();
   descriptorPlane->setup(motion->planeMatrix(), plane->window());
@@ -193,7 +189,7 @@ ThinLensCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sample
   descriptor.mode = gpuPrimaryPathGenerationModeThinLens;
   fillGpuDescriptorLensMotion(descriptor.rectilinear, *motion, *descriptorPlane, m_distance,
                               m_apertureRadius, gpuFloat4(m_distance + m_focalDistance, 0.0));
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }
