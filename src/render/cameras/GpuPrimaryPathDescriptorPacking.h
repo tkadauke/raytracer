@@ -23,22 +23,6 @@ namespace render::detail {
     return plane && plane->sampler() && plane->sampler()->numSamples() > 0;
   }
 
-  // Shared second guard clause: the clamped renderable rect must not be
-  // empty (e.g. a fully letterboxed FitExact rect at this render size).
-  inline bool isEmptyGpuPrimaryPathRect(const Recti& actual) {
-    return actual.width() <= 0 || actual.height() <= 0;
-  }
-
-  inline void checkGpuPathCount(const Recti& actual, int numSamples) {
-    const std::uint64_t pixelCount =
-      static_cast<std::uint64_t>(actual.width()) * static_cast<std::uint64_t>(actual.height());
-    const std::uint64_t pathCount = pixelCount * static_cast<std::uint64_t>(numSamples);
-    if (pixelCount != 0 && pathCount / pixelCount != static_cast<std::uint64_t>(numSamples)) {
-      throw std::overflow_error("GPU camera primary path count overflows");
-    }
-    (void)checkedU32(pathCount, "GPU camera primary path count");
-  }
-
   inline void fillGpuDescriptorViewport(render::GpuRectilinearPrimaryPathDescriptor& rec,
                                         const Recti& rect, const Recti& actual, int numSamples,
                                         std::uint32_t sampleSeed) {

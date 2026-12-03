@@ -39,6 +39,11 @@ namespace CameraTest {
     const char* fingerprintType() const override {
       return "ConcreteCamera";
     }
+
+    std::optional<Recti> validatedGpuPrimaryPathRect(const Recti& rect,
+                                                     std::uint32_t samples) const {
+      return gpuPrimaryPathRect(rect, samples);
+    }
   };
 
   class ProgressivePublishingRayCaster : public RayCaster {
@@ -221,6 +226,24 @@ namespace CameraTest {
     ASSERT_EQ(0, actual.top());
     ASSERT_EQ(12, actual.width());
     ASSERT_EQ(9, actual.height());
+  }
+
+  TEST(Camera, GpuPrimaryPathRectClipsAndRejectsEmptyRectangles) {
+    ConcreteCamera camera(Vector3d(0, 0, -5), Vector3d::null);
+    camera.setAspectMode(render::AspectMode::FitExact);
+    camera.setAspectRatio(4.0 / 3.0);
+    camera.viewPlane()->setup(camera.matrix(), Recti(16, 9));
+
+    const auto clipped = camera.validatedGpuPrimaryPathRect(Recti(0, 0, 16, 9), 4);
+    ASSERT_TRUE(clipped);
+    EXPECT_EQ(2, clipped->left());
+    EXPECT_EQ(0, clipped->top());
+    EXPECT_EQ(12, clipped->width());
+    EXPECT_EQ(9, clipped->height());
+    EXPECT_FALSE(camera.validatedGpuPrimaryPathRect(Recti(0, 0, 1, 9), 4));
+    camera.setAspectMode(render::AspectMode::Stretch);
+    EXPECT_THROW(camera.validatedGpuPrimaryPathRect(Recti(0, 0, 2000000000, 2000000000), 8),
+                 std::overflow_error);
   }
 
   TEST(Camera, PrimaryRaySampleConsumesPixelAndTimeDimensions) {

@@ -18,12 +18,10 @@ using namespace render;
 
 namespace {
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::eyeOriginForMatrix;
   using render::detail::fillGpuDescriptorLensMotion;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
   using render::detail::lensDescriptorMotion;
   using render::detail::LensDescriptorMotion;
 }
@@ -116,23 +114,20 @@ TiltShiftCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampl
     return std::nullopt;
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   auto descriptorPlane = plane->clone();
   descriptorPlane->setup(motion->planeMatrix(), plane->window());
 
   GpuPrimaryPathDescriptor descriptor;
   descriptor.mode = gpuPrimaryPathGenerationModeTiltShift;
-  fillGpuDescriptorLensMotion(descriptor.rectilinear, *motion, *descriptorPlane, distance(),
-                              apertureRadius(),
-                              gpuFloat4(distance() + focalDistance(), shift().x(), shift().y(),
-                                        tilt().radians()));
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorLensMotion(
+    descriptor.rectilinear, *motion, *descriptorPlane, distance(), apertureRadius(),
+    gpuFloat4(distance() + focalDistance(), shift().x(), shift().y(), tilt().radians()));
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }
