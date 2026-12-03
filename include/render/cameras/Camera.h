@@ -428,6 +428,14 @@ namespace render {
     void copyBaseStateTo(Camera& camera) const;
 
     /**
+      * Clip and validate the render rectangle shared by GPU primary-path
+      * descriptor implementations. Empty rectangles have no descriptor;
+      * non-empty rectangles are checked against the descriptor ABI limits.
+      */
+    [[nodiscard]] std::optional<Recti> gpuPrimaryPathRect(const Recti& requested,
+                                                          std::uint32_t samplesPerPixel) const;
+
+    /**
       * Return the camera matrix that GPU primary-path descriptors may bake.
       *
       * Static cameras return `matrix()`. Cameras with animated position/target

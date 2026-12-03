@@ -1,5 +1,6 @@
 #include "render/cameras/Camera.h"
 #include "CameraMotionHelpers.h"
+#include "../CountArithmetic.h"
 #include "core/math/Rect.h"
 #include "render/SamplingSeed.h"
 #include "render/viewplanes/ViewPlane.h"
@@ -96,7 +97,8 @@ std::optional<Matrix4d> Camera::fixedShutterGpuCameraMatrix() const {
   const double animationTime = animationTimeForSample(0.0);
   const Vector3d animatedPosition =
     detail::animatedVectorAt(*this, "position", m_position, animationTime);
-  const Vector3d animatedTarget = detail::animatedVectorAt(*this, "target", m_target, animationTime);
+  const Vector3d animatedTarget =
+    detail::animatedVectorAt(*this, "target", m_target, animationTime);
   return Matrix4d::lookAt(animatedPosition, animatedTarget, Vector3d::up());
 }
 
@@ -133,6 +135,20 @@ Recti Camera::renderableRect(const Recti& rect) const {
     return Recti(left, top, 0, 0);
   }
   return Recti(left, top, right - left, bottom - top);
+}
+
+std::optional<Recti> Camera::gpuPrimaryPathRect(const Recti& requested,
+                                                std::uint32_t samplesPerPixel) const {
+  const Recti actual = renderableRect(requested);
+  if (actual.width() <= 0 || actual.height() <= 0) {
+    return std::nullopt;
+  }
+  const std::uint64_t pixelCount =
+    static_cast<std::uint64_t>(actual.width()) * static_cast<std::uint64_t>(actual.height());
+  const std::uint64_t pathCount =
+    detail::checkedProduct(pixelCount, samplesPerPixel, "GPU camera primary path count overflows");
+  (void)detail::checkedU32(pathCount, "GPU camera primary path count");
+  return actual;
 }
 
 int Camera::samplesPerPixel() const {

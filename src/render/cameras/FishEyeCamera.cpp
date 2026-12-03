@@ -19,11 +19,9 @@ using namespace render;
 
 namespace {
   using render::detail::checkedU32;
-  using render::detail::checkGpuPathCount;
   using render::detail::fillGpuDescriptorPointSourceMotion;
   using render::detail::fillGpuDescriptorViewport;
   using render::detail::hasValidGpuPrimaryPathSampler;
-  using render::detail::isEmptyGpuPrimaryPathRect;
   using render::detail::pointSourceDescriptorMotion;
 }
 
@@ -71,19 +69,17 @@ FishEyeCamera::gpuPrimaryPathDescriptor(const Recti& rect, std::uint32_t sampleS
     return std::nullopt;
   }
 
-  const Recti actual = renderableRect(rect);
-  if (isEmptyGpuPrimaryPathRect(actual)) {
+  const auto actual = gpuPrimaryPathRect(rect, plane->sampler()->numSamples());
+  if (!actual) {
     return std::nullopt;
   }
-
-  checkGpuPathCount(actual, plane->sampler()->numSamples());
 
   GpuPrimaryPathDescriptor descriptor;
   descriptor.mode = gpuPrimaryPathGenerationModeFishEye;
   fillGpuDescriptorPointSourceMotion(descriptor.rectilinear, *motion);
   descriptor.rectilinear.lensParameters =
     gpuFloat4(plane->width(), plane->height(), m_fieldOfView.radians());
-  fillGpuDescriptorViewport(descriptor.rectilinear, rect, actual, plane->sampler()->numSamples(),
+  fillGpuDescriptorViewport(descriptor.rectilinear, rect, *actual, plane->sampler()->numSamples(),
                             sampleSeed);
   return descriptor;
 }
