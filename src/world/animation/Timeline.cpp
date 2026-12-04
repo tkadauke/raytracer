@@ -70,13 +70,11 @@ namespace world {
     json["endFrame"] = endFrame();
     json["fps"] = fps();
 
-    QJsonArray tracks;
-    for (const auto& track : m_tracks) {
+    json["tracks"] = core::json::transformedRangeToJsonArray(m_tracks, [](const auto& track) {
       QJsonObject trackObject;
       track.write(trackObject);
-      tracks.append(trackObject);
-    }
-    json["tracks"] = tracks;
+      return trackObject;
+    });
   }
 
   const core::animation::Timeline& Timeline::coreTimeline() const noexcept {
