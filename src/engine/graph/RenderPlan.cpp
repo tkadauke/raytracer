@@ -1160,15 +1160,10 @@ namespace engine::graph {
   }
 
   QJsonObject RenderPlan::toJson() const {
-    QJsonArray resourceArray;
-    for (const auto& resource : m_resources) {
-      resourceArray.append(resource.toJson());
-    }
-
-    QJsonArray passArray;
-    for (const auto& pass : m_passes) {
-      passArray.append(pass.toJson());
-    }
+    const auto resourceArray = core::json::transformedRangeToJsonArray(
+      m_resources, [](const auto& resource) { return resource.toJson(); });
+    const auto passArray = core::json::transformedRangeToJsonArray(
+      m_passes, [](const auto& pass) { return pass.toJson(); });
 
     QJsonArray stageArray;
     int stageNumber = 1;
