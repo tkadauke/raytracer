@@ -1,5 +1,6 @@
 #include "world/objects/SourceAsset.h"
 
+#include "core/json/JsonValue.h"
 #include "world/import/ImportOptions.h"
 #include "world/import/ImportResult.h"
 #include "world/import/SceneImporter.h"
@@ -282,11 +283,8 @@ void SourceAsset::write(QJsonObject& json) {
     json["importOptions"] = m_importOptions;
 
   if (!m_diagnostics.empty()) {
-    QJsonArray diagnostics;
-    for (const auto& diagnostic : m_diagnostics) {
-      diagnostics.append(diagnostic.toJson());
-    }
-    json["diagnostics"] = diagnostics;
+    json["diagnostics"] = core::json::transformedRangeToJsonArray(
+      m_diagnostics, [](const auto& diagnostic) { return diagnostic.toJson(); });
   }
 }
 

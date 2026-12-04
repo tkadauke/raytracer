@@ -117,10 +117,8 @@ void Curve::read(const QJsonObject& json) {
 void Curve::write(QJsonObject& json) {
   Surface::write(json);
 
-  QJsonArray points;
-  for (const auto& point : m_polyline.points())
-    points.append(core::json::vector3ToJsonArray(point));
-  json["points"] = points;
+  json["points"] = core::json::transformedRangeToJsonArray(
+    m_polyline.points(), [](const auto& point) { return core::json::vector3ToJsonArray(point); });
 
   const auto curveAttributes = attributesToJson(m_polyline.attributes());
   if (!curveAttributes.isEmpty())

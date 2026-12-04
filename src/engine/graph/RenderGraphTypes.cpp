@@ -1010,17 +1010,13 @@ namespace engine::graph {
     }
 
     if (!viewOverrides.empty()) {
-      QJsonArray overrides;
-      for (const auto& viewOverride : viewOverrides)
-        overrides.append(viewOverride.toJson());
-      result["viewOverrides"] = overrides;
+      result["viewOverrides"] = core::json::transformedRangeToJsonArray(
+        viewOverrides, [](const auto& viewOverride) { return viewOverride.toJson(); });
     }
 
     if (!subviews.empty()) {
-      QJsonArray subviewArray;
-      for (const auto& subview : subviews)
-        subviewArray.append(subview.toJson());
-      result["subviews"] = subviewArray;
+      result["subviews"] = core::json::transformedRangeToJsonArray(
+        subviews, [](const auto& subview) { return subview.toJson(); });
     }
     if (maxRenderToTextureRecursionDepth != 1) {
       result["maxRenderToTextureRecursionDepth"] = maxRenderToTextureRecursionDepth;

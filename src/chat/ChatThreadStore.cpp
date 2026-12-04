@@ -1,5 +1,7 @@
 #include "chat/ChatThreadStore.h"
 
+#include "core/json/JsonValue.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -73,10 +75,8 @@ namespace chat {
       json[QStringLiteral("name")] = record.name;
       json[QStringLiteral("sessionId")] = record.sessionId;
 
-      QJsonArray messages;
-      for (const auto& message : record.messages)
-        messages.append(messageToJson(message));
-      json[QStringLiteral("messages")] = messages;
+      json[QStringLiteral("messages")] = core::json::transformedRangeToJsonArray(
+        record.messages, [](const ChatMessage& message) { return messageToJson(message); });
 
       return json;
     }
