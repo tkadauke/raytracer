@@ -2948,30 +2948,32 @@ namespace WavefrontIntersectionBackendTest {
 
     State hitState;
     State missState;
+    State secondHitState;
     std::vector<WavefrontClosestHitQuery> queries{
       WavefrontClosestHitQuery{Rayd(Vector3d(0, 0, -4), Vector3d(0, 0, 1)), &hitState},
-      WavefrontClosestHitQuery{Rayd(Vector3d(0, 3, -4), Vector3d(0, 0, 1)), &missState}};
+      WavefrontClosestHitQuery{Rayd(Vector3d(0, 3, -4), Vector3d(0, 0, 1)), &missState},
+      WavefrontClosestHitQuery{Rayd(Vector3d(0, 0, 4), Vector3d(0, 0, -1)), &secondHitState}};
 
     const std::unique_ptr<WavefrontClosestHitFrontier> frontier =
       backend->createClosestHitFrontier(std::move(queries));
 
     ASSERT_NE(nullptr, frontier);
-    EXPECT_EQ(2u, frontier->rayCount());
+    EXPECT_EQ(3u, frontier->rayCount());
     const std::string backendName = backend->name();
     const char* expectedResidency = backendName == "metal"    ? "metal_shared"
                                     : backendName == "vulkan" ? "vulkan_host_coherent"
                                                               : "packed_host";
     EXPECT_STREQ(expectedResidency, frontier->residency());
-    EXPECT_EQ(2u * sizeof(GpuIntersectionRay), frontier->packedRayBytes());
-    EXPECT_EQ(2u * sizeof(GpuIntersectionRay), frontier->hostPackedRayBytes());
+    EXPECT_EQ(3u * sizeof(GpuIntersectionRay), frontier->packedRayBytes());
+    EXPECT_EQ(3u * sizeof(GpuIntersectionRay), frontier->hostPackedRayBytes());
     EXPECT_EQ(0u, frontier->hostQueryBytes());
-    EXPECT_EQ(2u * sizeof(State*), frontier->stateHandleBytes());
+    EXPECT_EQ(3u * sizeof(State*), frontier->stateHandleBytes());
 
     WavefrontIntersectionQueryTiming timing;
     const std::vector<WavefrontClosestHitResult> hits =
       backend->intersectClosestFrontier(emptyScene, *frontier, &timing);
 
-    ASSERT_EQ(2u, hits.size());
+    ASSERT_EQ(3u, hits.size());
     EXPECT_TRUE(hits[0].hit());
     EXPECT_EQ(sphere.get(), hits[0].primitive);
     EXPECT_NEAR(3.0, hits[0].hitPoint.distance(), 1e-5);
@@ -2980,6 +2982,10 @@ namespace WavefrontIntersectionBackendTest {
     EXPECT_EQ(0, hitState.intersectionMisses);
     EXPECT_EQ(0, missState.intersectionHits);
     EXPECT_EQ(1, missState.intersectionMisses);
+    EXPECT_TRUE(hits[2].hit());
+    EXPECT_EQ(sphere.get(), hits[2].primitive);
+    EXPECT_EQ(1, secondHitState.intersectionHits);
+    EXPECT_EQ(0, secondHitState.intersectionMisses);
     EXPECT_TRUE(timing.executionPath == "packed_cpu" || timing.executionPath == "metal" ||
                 timing.executionPath == "vulkan")
       << timing.executionPath;
@@ -3462,36 +3468,42 @@ namespace WavefrontIntersectionBackendTest {
 
     State hitState;
     State missState;
+    State secondHitState;
     std::vector<WavefrontAnyHitQuery> queries{
       WavefrontAnyHitQuery{Rayd(Vector4d(0, 0, -3, 1), Vector3d(0, 0, 1)), 3.0, &hitState},
-      WavefrontAnyHitQuery{Rayd(Vector4d(0, 0, -3, 1), Vector3d(0, 0, 1)), 1.0, &missState}};
+      WavefrontAnyHitQuery{Rayd(Vector4d(0, 0, -3, 1), Vector3d(0, 0, 1)), 1.0, &missState},
+      WavefrontAnyHitQuery{Rayd(Vector4d(0, 0, 3, 1), Vector3d(0, 0, -1)), 3.0,
+                           &secondHitState}};
 
     const std::unique_ptr<WavefrontAnyHitFrontier> frontier =
       backend->createAnyHitFrontier(std::move(queries));
 
     ASSERT_NE(nullptr, frontier);
-    EXPECT_EQ(2u, frontier->rayCount());
+    EXPECT_EQ(3u, frontier->rayCount());
     const std::string backendName = backend->name();
     const char* expectedResidency = backendName == "metal"    ? "metal_shared"
                                     : backendName == "vulkan" ? "vulkan_host_coherent"
                                                               : "packed_host";
     EXPECT_STREQ(expectedResidency, frontier->residency());
-    EXPECT_EQ(2u * sizeof(GpuIntersectionRay), frontier->packedRayBytes());
-    EXPECT_EQ(2u * sizeof(GpuIntersectionRay), frontier->hostPackedRayBytes());
+    EXPECT_EQ(3u * sizeof(GpuIntersectionRay), frontier->packedRayBytes());
+    EXPECT_EQ(3u * sizeof(GpuIntersectionRay), frontier->hostPackedRayBytes());
     EXPECT_EQ(0u, frontier->hostQueryBytes());
-    EXPECT_EQ(2u * sizeof(State*), frontier->stateHandleBytes());
+    EXPECT_EQ(3u * sizeof(State*), frontier->stateHandleBytes());
 
     WavefrontIntersectionQueryTiming timing;
     const WavefrontOcclusionFlags occluded =
       backend->intersectAnyFrontier(emptyScene, *frontier, &timing);
 
-    ASSERT_EQ(2u, occluded.size());
+    ASSERT_EQ(3u, occluded.size());
     EXPECT_TRUE(occluded[0]);
     EXPECT_FALSE(occluded[1]);
+    EXPECT_TRUE(occluded[2]);
     EXPECT_EQ(1, hitState.shadowIntersectionHits);
     EXPECT_EQ(0, hitState.shadowIntersectionMisses);
     EXPECT_EQ(0, missState.shadowIntersectionHits);
     EXPECT_EQ(1, missState.shadowIntersectionMisses);
+    EXPECT_EQ(1, secondHitState.shadowIntersectionHits);
+    EXPECT_EQ(0, secondHitState.shadowIntersectionMisses);
     EXPECT_TRUE(timing.executionPath == "packed_cpu" || timing.executionPath == "metal" ||
                 timing.executionPath == "vulkan")
       << timing.executionPath;

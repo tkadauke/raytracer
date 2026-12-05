@@ -44,19 +44,11 @@ namespace render {
       return packedRays;
     }
 
-    std::vector<State*> closestHitStates(const std::vector<WavefrontClosestHitQuery>& queries) {
+    template<typename Query>
+    std::vector<State*> queryStates(const std::vector<Query>& queries) {
       std::vector<State*> states;
       states.reserve(queries.size());
-      for (const WavefrontClosestHitQuery& query : queries) {
-        states.push_back(query.state);
-      }
-      return states;
-    }
-
-    std::vector<State*> anyHitStates(const std::vector<WavefrontAnyHitQuery>& queries) {
-      std::vector<State*> states;
-      states.reserve(queries.size());
-      for (const WavefrontAnyHitQuery& query : queries) {
+      for (const Query& query : queries) {
         states.push_back(query.state);
       }
       return states;
@@ -82,7 +74,7 @@ namespace render {
       explicit PreparedPackedWavefrontClosestHitFrontier(
         std::vector<WavefrontClosestHitQuery> queries) {
         const auto prepareStart = std::chrono::steady_clock::now();
-        m_states = closestHitStates(queries);
+        m_states = queryStates(queries);
         m_packedRays = packClosestHitQueries(queries);
         const auto prepareEnd = std::chrono::steady_clock::now();
         m_prepareTiming.uploadSeconds = detail::secondsBetween(prepareStart, prepareEnd);
@@ -140,7 +132,7 @@ namespace render {
     public:
       explicit PreparedPackedWavefrontAnyHitFrontier(std::vector<WavefrontAnyHitQuery> queries) {
         const auto prepareStart = std::chrono::steady_clock::now();
-        m_states = anyHitStates(queries);
+        m_states = queryStates(queries);
         m_packedRays = packAnyHitQueries(queries);
         const auto prepareEnd = std::chrono::steady_clock::now();
         m_prepareTiming.uploadSeconds = detail::secondsBetween(prepareStart, prepareEnd);
@@ -201,7 +193,7 @@ namespace render {
       MetalPreparedPackedWavefrontClosestHitFrontier(
         std::vector<WavefrontClosestHitQuery> queries,
         std::shared_ptr<const MetalWavefrontPreparedScene> preparedScene)
-          : m_states(closestHitStates(queries)),
+          : m_states(queryStates(queries)),
             m_packedRays(packClosestHitQueries(queries)),
             m_preparedScene(std::move(preparedScene)) {
         if (m_preparedScene) {
@@ -291,7 +283,7 @@ namespace render {
       MetalPreparedPackedWavefrontAnyHitFrontier(
         std::vector<WavefrontAnyHitQuery> queries,
         std::shared_ptr<const MetalWavefrontPreparedScene> preparedScene)
-          : m_states(anyHitStates(queries)),
+          : m_states(queryStates(queries)),
             m_packedRays(packAnyHitQueries(queries)),
             m_preparedScene(std::move(preparedScene)) {
         if (m_preparedScene) {
@@ -384,7 +376,7 @@ namespace render {
       VulkanPreparedPackedWavefrontClosestHitFrontier(
         std::vector<WavefrontClosestHitQuery> queries,
         std::shared_ptr<const VulkanWavefrontPreparedScene> preparedScene)
-          : m_states(closestHitStates(queries)),
+          : m_states(queryStates(queries)),
             m_packedRays(packClosestHitQueries(queries)),
             m_preparedScene(std::move(preparedScene)) {
         if (m_preparedScene) {
@@ -474,7 +466,7 @@ namespace render {
       VulkanPreparedPackedWavefrontAnyHitFrontier(
         std::vector<WavefrontAnyHitQuery> queries,
         std::shared_ptr<const VulkanWavefrontPreparedScene> preparedScene)
-          : m_states(anyHitStates(queries)),
+          : m_states(queryStates(queries)),
             m_packedRays(packAnyHitQueries(queries)),
             m_preparedScene(std::move(preparedScene)) {
         if (m_preparedScene) {
