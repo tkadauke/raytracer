@@ -117,11 +117,11 @@ grade:
         fi && \
         echo "opengl-egl lane: $passed tests passed through EGL surfaceless"
       # Configures build/coverage independently because Syrus graders may
-      # start from a fresh workspace or run before the coverage lane. A cold
-      # The focused target keeps this lane independent of the full unit suite's
-      # compile cost; keep enough headroom for an independently scheduled cold
-      # build of the raytracer library and the OpenGL test subset.
-      timeout_minutes: 45
+      # start from a fresh workspace or run before the coverage lane. The
+      # focused target avoids the full unit suite, but its cache-free cold build
+      # still compiles the raytracer library, so use the coverage lane's cold
+      # build budget.
+      timeout_minutes: 150
 
     - name: benchmark-build
       # Compile-only benchmark gate. Full benchmark timing runs are too
