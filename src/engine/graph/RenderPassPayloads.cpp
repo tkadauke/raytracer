@@ -2039,7 +2039,7 @@ namespace engine::graph {
         if (point.isUndefined()) {
           return;
         }
-        context.storage().color(resource)[y][x] = Colord(point.x(), point.y(), point.z());
+        context.storage().color(resource)[y][x] = Colord(point.toArray());
       }
     };
 
@@ -2614,7 +2614,7 @@ namespace engine::graph {
         for (int y = 0; y != color.height(); ++y) {
           for (int x = 0; x != color.width(); ++x) {
             const Vector3d& point = positions[y][x];
-            color[y][x] = point.isDefined() ? Colord(point.x(), point.y(), point.z())
+            color[y][x] = point.isDefined() ? Colord(point.toArray())
                                             : Colord(missing, missing, missing);
           }
         }
