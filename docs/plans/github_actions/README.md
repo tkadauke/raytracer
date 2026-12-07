@@ -53,7 +53,7 @@ See `.syrus.yml` at the repo root for the full configuration.
 
 | Gate | Blocker | Trigger to revisit |
 |---|---|---|
-| Sanitize (ASan + UBSan), Fuzz (60s libfuzzer smoke), Lint (clang-format + clang-tidy advisory), Coverage (gcovr with 60% floor), SBOM (per-commit anchore/sbom-action) | Each adds significant per-iteration cost; running them on every implement→grade pass would balloon the agent's wall time. | When Syrus ships a post-grade primitive that runs gates once per workflow rather than per iteration (see `~/code/syrus/docs/plans/syrus-native-ci.md` "M3 scope"). |
+| Sanitize (ASan + UBSan), Fuzz (60s libfuzzer smoke), Lint (clang-format + clang-tidy advisory), Docker image build, SBOM (per-commit anchore/sbom-action) | Each adds significant per-iteration cost; running them on every implement→grade pass would balloon the agent's wall time. Coverage is intentionally absent here because its build, test, and 60% floor already run in the per-iteration `coverage` grader. | When Syrus ships a post-grade primitive that runs gates once per workflow rather than per iteration (see `~/code/syrus/docs/plans/syrus-native-ci.md` "M3 scope"). |
 | Multi-platform build matrix (macOS, gcc-13 on Linux) | Syrus today is one worker pod (Linux x86_64 on the user's K3s cluster). | When CI fans out to additional runners, or when a separate macOS/Linux smoke runner is wired up. |
 | CodeQL SARIF upload | Security-tab integration is a GitHub-only sink. | Possibly a separate vulnerability scanner with a non-GitHub report sink (Sonar, semgrep-cloud, etc.). |
 | Doxygen + textbook publish | Static-site deploy needs a hosting target. | Move to Cloudflare Pages, Netlify, or self-hosted. The `rake docs:textbook:html` step is hosting-agnostic; only the upload changes. |
