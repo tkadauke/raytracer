@@ -110,6 +110,11 @@ namespace render {
     [[nodiscard]] GpuDiffusePathLoopResult
     makeResult(std::uint64_t initialPathCount, const GpuDiffusePathLoopSettings& settings,
                GpuDiffusePathLoopPlatformResult&& platformResult) const;
+
+    template<class KernelResult>
+    [[nodiscard]] GpuDiffusePathLoopResult
+    makeResultFromKernel(std::uint64_t initialPathCount, const GpuDiffusePathLoopSettings& settings,
+                         KernelResult&& kernelResult) const;
   };
 
   /**
@@ -144,6 +149,15 @@ namespace render {
     platform.kernelWorkerSeconds = result.kernelWorkerSeconds;
     platform.readbackWorkerSeconds = result.readbackWorkerSeconds;
     return platform;
+  }
+
+  template<class KernelResult>
+  GpuDiffusePathLoopResult
+  GpuDiffusePathLoopPlatform::makeResultFromKernel(std::uint64_t initialPathCount,
+                                                   const GpuDiffusePathLoopSettings& settings,
+                                                   KernelResult&& kernelResult) const {
+    return makeResult(initialPathCount, settings,
+                      platformResultFromKernelResult(std::forward<KernelResult>(kernelResult)));
   }
   [[nodiscard]] GpuDiffusePathLoopBackendChoice selectFullGpuDiffusePathLoopBackend(
     const std::vector<std::shared_ptr<const GpuDiffusePathLoopBackend>>& backends,
