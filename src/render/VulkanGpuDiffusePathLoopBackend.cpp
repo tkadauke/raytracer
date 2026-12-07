@@ -13,13 +13,6 @@ namespace render {
     constexpr GpuDiffusePathLoopPlatform kVulkanPlatform{
       "Vulkan", "vulkan", "vulkan_host_visible_diffuse_path_state", "vulkan_diffuse_path_loop",
       "vulkan_accumulation_buffer"};
-
-    [[nodiscard]] GpuDiffusePathLoopResult
-    makeVulkanLoopResult(std::uint64_t initialPathCount, const GpuDiffusePathLoopSettings& settings,
-                         VulkanGpuDiffusePathLoopKernelResult&& vulkanResult) {
-      return kVulkanPlatform.makeResult(initialPathCount, settings,
-                                        platformResultFromKernelResult(std::move(vulkanResult)));
-    }
 #endif
   }
 
@@ -113,8 +106,8 @@ namespace render {
       VulkanGpuDiffusePathLoopKernel().runWavefrontPathLoop(plan, initialPathStates,
                                                             settings.capturePlatformAccumulation,
                                                             settings.captureResolvedDisplay);
-    return makeVulkanLoopResult(static_cast<std::uint64_t>(initialPathStates.size()), settings,
-                                std::move(vulkanResult));
+    return kVulkanPlatform.makeResultFromKernel(
+      static_cast<std::uint64_t>(initialPathStates.size()), settings, std::move(vulkanResult));
 #else
     (void)scene;
     (void)initialPathStates;
@@ -179,8 +172,8 @@ namespace render {
       VulkanGpuDiffusePathLoopKernel().runWavefrontPathLoop(plan, initialPathStates,
                                                             settings.capturePlatformAccumulation,
                                                             settings.captureResolvedDisplay);
-    return makeVulkanLoopResult(plan.parameters.initialPathCount, settings,
-                                std::move(vulkanResult));
+    return kVulkanPlatform.makeResultFromKernel(plan.parameters.initialPathCount, settings,
+                                                std::move(vulkanResult));
 #else
     (void)scene;
     (void)primaryPathGeneration;
