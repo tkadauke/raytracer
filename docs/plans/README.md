@@ -3,13 +3,14 @@
 This directory contains active or parked plans. Plans that have met their
 acceptance criteria live in [`complete/`](complete/).
 
-> **Implementation audit:** 2026-11-30, through `51016f03`. Every plan's
+> **Implementation audit:** 2026-12-07, through `b9895d8a`. Every plan's
 > status, checklist, and the table below were re-checked against the code.
-> The changes since the previous audit (`f931caa3`, 2026-11-23) consolidate
-> test helpers, raster enum parsing, GPU path-loop record conversion, and
-> Vulkan compute-buffer operations. They preserve behavior and do not complete
-> any open plan phase, so the "Still missing" columns are unchanged and no
-> plan moved to `complete/` in this audit.
+> Since the previous audit (`33499736`, 2026-11-30), the scheduled math
+> mutation lane produced its first committed report and closed the remaining
+> automation gap in `modernize.md` section 3.4. The other changes consolidate
+> helpers, strengthen tests, or make grader builds independent of the remote
+> compiler cache; they do not complete an active plan phase. The "Still
+> missing" columns are therefore unchanged and no plan moved to `complete/`.
 
 ## Active plans
 

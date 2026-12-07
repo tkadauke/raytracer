@@ -28,7 +28,7 @@ let those workflows migrate too.
 | `.github/workflows/ci.yml` | Replaced (partially) by `.syrus.yml` | `coverage` (build+test+60% line-coverage floor, replacing the old `build-test` job), `opengl-egl`, `benchmark-build`, and `textbook` graders run in Syrus — see "What lives in Syrus" below. ✅ **Done: the coverage floor.** `docs/plans/github_actions/ci.yml`'s `COVERAGE_LINE_FLOOR` is now enforced per-iteration by the `coverage` grader in `.syrus.yml` rather than awaiting a post-grade primitive. The sanitize/fuzz/lint/docker/sbom jobs remain parked, still awaiting Syrus's post-grade primitive (see "What's missing" below). |
 | `.github/workflows/codeql.yml` | Parked | CodeQL uploads SARIF to GitHub's Security tab, which is a GitHub-only sink. No Syrus equivalent. |
 | `.github/workflows/docs.yml` | Parked | Doxygen + textbook publish to GitHub Pages. Pages deploy is a GitHub-only primitive. |
-| `.github/workflows/mutation.yml` | Parked | Monthly `mull-runner` against the math module. Cron-triggered; Syrus has no cron equivalent. |
+| `.github/workflows/mutation.yml` | Replaced by a scheduled Syrus task | Monthly `mull-runner` against the math module now runs outside the per-iteration graders. The December 2026 run committed `mutation-report/math.{txt,json,html}` and the resulting assertion improvements (`ff4ea8ec`, `ca082e38`). The YAML remains parked because Syrus owns the schedule. |
 | `.github/workflows/release.yml` | Parked | Tag-driven SBOM + Sigstore cosign + GitHub release. Needs GitHub OIDC + write access to the release API; not portable to Syrus. |
 | `.github/dependabot.yml` | Parked | Dependabot is a GitHub-only service. Doesn't apply to a non-GitHub-CI repo. |
 
@@ -41,6 +41,12 @@ Four graders run in the implement → grade iteration loop:
 3. **`benchmark-build`** — `cmake --preset benchmark && cmake --build --preset benchmark --target benchmarks --parallel && ./build/benchmark/benchmarks/benchmarks --benchmark_list_tests=true`. Catches compile/link errors and benchmark registration drift for sources excluded from the default release build, without running timing-sensitive measurements.
 4. **`textbook`** — `rake docs:textbook:check && rake docs:textbook:source-map && git diff --exit-code -- docs/markdown/appendix/c-source-map.md`. Catches markdown drift and stale generated source-map appendix.
 
+Mutation testing deliberately stays outside that loop: a recurring monthly
+Syrus task runs `mull-runner` against `include/core/math/` and `src/core/math/`,
+commits the reports under `mutation-report/`, and turns actionable survivors
+into focused assertions. The December 2026 report is the first repository
+artifact from that lane.
+
 See `.syrus.yml` at the repo root for the full configuration.
 
 ## What's missing (and what unblocks bringing it back)
@@ -52,7 +58,6 @@ See `.syrus.yml` at the repo root for the full configuration.
 | CodeQL SARIF upload | Security-tab integration is a GitHub-only sink. | Possibly a separate vulnerability scanner with a non-GitHub report sink (Sonar, semgrep-cloud, etc.). |
 | Doxygen + textbook publish | Static-site deploy needs a hosting target. | Move to Cloudflare Pages, Netlify, or self-hosted. The `rake docs:textbook:html` step is hosting-agnostic; only the upload changes. |
 | Tag-driven SBOM signing + GitHub release | Needs Sigstore OIDC + GitHub's release API. | Different signing flow (e.g. private cosign key + S3 upload + manual GitHub release) when releases resume. |
-| Monthly mutation testing | Needs a cron scheduler. | Either a system cron that pokes Syrus's API, or restore `mutation.yml` when GH Actions billing returns. |
 | Dependabot bumps | Dependabot is a GitHub service. | Replace with [Renovate](https://github.com/renovatebot/renovate) (self-hosted) or accept manual dependency updates. |
 
 ## Restoring any of these
