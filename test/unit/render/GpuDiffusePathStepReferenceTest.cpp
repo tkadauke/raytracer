@@ -3508,9 +3508,10 @@ namespace GpuDiffusePathStepReferenceTest {
     platform.stepRecords[0].directLightContributingSampleCount = 2;
     platform.stepRecords[0].directLightOccludedSampleCount = 1;
 
-    GpuDiffusePathLoopResult result = makePlatformGpuDiffusePathLoopResult(
-      1, settings, std::move(platform), "Test", "test", "test_path_state", "test_accumulation",
-      "test_accumulation_residency");
+    const GpuDiffusePathLoopPlatform testPlatform{
+      "Test", "test", "test_path_state", "test_accumulation", "test_accumulation_residency"};
+    GpuDiffusePathLoopResult result =
+      testPlatform.makeResultFromKernel(1, settings, std::move(platform));
 
     EXPECT_EQ(4u, result.metrics.directLightSamples);
     EXPECT_EQ(3u, result.metrics.directLightVisibilityRays);

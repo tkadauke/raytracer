@@ -13,13 +13,6 @@ namespace render {
     constexpr GpuDiffusePathLoopPlatform kMetalPlatform{
       "Metal", "metal", "metal_shared_diffuse_path_state", "metal_diffuse_path_loop",
       "metal_accumulation_buffer"};
-
-    [[nodiscard]] GpuDiffusePathLoopResult
-    makeMetalLoopResult(std::uint64_t initialPathCount, const GpuDiffusePathLoopSettings& settings,
-                        MetalGpuDiffusePathLoopKernelResult&& metalResult) {
-      return kMetalPlatform.makeResult(initialPathCount, settings,
-                                       platformResultFromKernelResult(std::move(metalResult)));
-    }
 #endif
   }
 
@@ -113,8 +106,8 @@ namespace render {
       MetalGpuDiffusePathLoopKernel().runWavefrontPathLoop(plan, initialPathStates,
                                                            settings.capturePlatformAccumulation,
                                                            settings.captureResolvedDisplay);
-    return makeMetalLoopResult(static_cast<std::uint64_t>(initialPathStates.size()), settings,
-                               std::move(metalResult));
+    return kMetalPlatform.makeResultFromKernel(static_cast<std::uint64_t>(initialPathStates.size()),
+                                               settings, std::move(metalResult));
 #else
     (void)scene;
     (void)initialPathStates;
@@ -179,7 +172,8 @@ namespace render {
       MetalGpuDiffusePathLoopKernel().runWavefrontPathLoop(plan, initialPathStates,
                                                            settings.capturePlatformAccumulation,
                                                            settings.captureResolvedDisplay);
-    return makeMetalLoopResult(plan.parameters.initialPathCount, settings, std::move(metalResult));
+    return kMetalPlatform.makeResultFromKernel(plan.parameters.initialPathCount, settings,
+                                               std::move(metalResult));
 #else
     (void)scene;
     (void)primaryPathGeneration;
