@@ -186,7 +186,7 @@ endif()
 
 ### 3.4 Testing
 
-**Current state:** ~~138 test files~~ 325 test files (`find test -name '*Test.cpp' | wc -l`; see §2's test-count row for the up-to-date figure — not re-counted here to avoid a second stale number), GoogleTest/GMock, two runners (unit, functional), `lcov`/`gcovr` coverage. A 60% line-coverage floor is now enforced in Syrus CI via the `coverage` grader in `.syrus.yml` (added 2026-07; matches the floor in `docs/plans/github_actions/ci.yml`). ~~No mutation testing. No fuzz tests.~~ Both now exist in some form and were stale by the time of this edit — PLY fuzzing via LibFuzzer is done (item 3 below) and mutation testing is partially wired via `mull` (item 5 below).
+**Current state:** ~~138 test files~~ 325 test files (`find test -name '*Test.cpp' | wc -l`; see §2's test-count row for the up-to-date figure — not re-counted here to avoid a second stale number), GoogleTest/GMock, two runners (unit, functional), `lcov`/`gcovr` coverage. A 60% line-coverage floor is now enforced in Syrus CI via the `coverage` grader in `.syrus.yml` (added 2026-07; matches the floor in `docs/plans/github_actions/ci.yml`). ~~No mutation testing. No fuzz tests.~~ Both are now implemented — PLY fuzzing via LibFuzzer is done (item 3 below), and a scheduled Syrus task runs `mull` against the math module (item 5 below).
 
 **Recommendations:**
 
@@ -217,7 +217,7 @@ feature macros.
    )
    ```
 
-5. **Mutation testing with `mull-runner`** (LLVM-based). Run quarterly, not on every PR — it is slow but reveals gaps in test assertions. Target the `include/core/math/` directory first. ⏳ **Partially done.** `b10778e0` ("ci: wire mutation testing via mull, closes #28", 2026-05-02) added the `RAYTRACER_ENABLE_MUTATION` CMake option (`-fpass-plugin=$MULL_PLUGIN -O0 -g`, Clang-only), a `mutation` CMake preset, and `mull.yml` scoping the run to `include/core/math/` + `src/core/math/` (SSE3 specializations excluded as fragile-mutant sources). The actual monthly cron job (`docs/plans/github_actions/mutation.yml`) is parked with the rest of GitHub Actions — Syrus has no cron-equivalent trigger, so mutation runs currently have to be kicked off manually with `cmake --preset mutation` + `mull-runner`.
+~~5. **Mutation testing with `mull-runner`** (LLVM-based). Run quarterly, not on every PR — it is slow but reveals gaps in test assertions. Target the `include/core/math/` directory first.~~ ✅ **Done.** `b10778e0` ("ci: wire mutation testing via mull, closes #28", 2026-05-02) added the `RAYTRACER_ENABLE_MUTATION` CMake option (`-fpass-plugin=$MULL_PLUGIN -O0 -g`, Clang-only), a `mutation` CMake preset, and `mull.yml` scoping the run to `include/core/math/` + `src/core/math/` (SSE3 specializations excluded as fragile-mutant sources). Syrus now runs that surface as a recurring monthly task rather than on every implementation iteration. The December 2026 run committed `mutation-report/math.{txt,json,html}` and tightened assertions for the surviving reachable mutants (`ff4ea8ec`, `ca082e38`), providing both the scheduled execution and the durable triage artifact this recommendation required.
 
 ---
 
@@ -574,7 +574,7 @@ But its "Tech Stack" section still describes `QtCore, QtGui, QtWidgets, QtScript
 | P2 | Generate and publish SBOM (`syft`) on release | S (half day) | Medium — supply chain hygiene, increasingly required |
 | ~~P2~~ | ~~Multi-stage Dockerfile + publish to ghcr.io~~ ✅ **Done** (Dockerfile present; ghcr.io publishing parked) | ~~M (1–2 days)~~ | ~~Low-Medium — useful for headless/cloud rendering workflows~~ |
 | P2 | Doxygen → GitHub Pages publishing in CI | S (1 day) | Low — nice to have; docs already exist in Doxyfile; parked pending GitHub Pages hosting |
-| P2 | Mutation testing with `mull-runner` | L (3+ days) | Low — high effort, useful for identifying test gaps quarterly; ⏳ **partially done** — `RAYTRACER_ENABLE_MUTATION` CMake option + `mutation` preset + `mull.yml` shipped (`b10778e0`), but the monthly cron job is parked (no Syrus cron equivalent), so it doesn't run automatically |
+| ~~P2~~ | ~~Mutation testing with `mull-runner`~~ ✅ **Done** | ~~L (3+ days)~~ | ~~Low — high effort, useful for identifying test gaps quarterly~~; the recurring Syrus task produced and triaged `mutation-report/math.*` in December 2026 (`ff4ea8ec`, `ca082e38`) |
 
 **Effort key:** S = small (<1 day), M = medium (1–3 days), L = large (3–5+ days)
 
