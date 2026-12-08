@@ -42,6 +42,8 @@ see `docs/modernize.md` §3.11 and `CLAUDE.md` for the rules.
 
 ### Changed
 
+- `Vector::isFinite()` replaces duplicated component-by-component finiteness
+  checks in the STL importer; parsing behavior is unchanged. — Codex
 - Monthly mull mutation run on `core/math`: 1287 mutants, 929 killed, 358 surviving.
   Added deterministic tests for `isAlmost` boundaries, `HitPoint::operator<` ties,
   `Ray::projectedDistance` with non-unit directions, and `SmallVector` heap copy/growth;
