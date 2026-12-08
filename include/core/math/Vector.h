@@ -481,6 +481,18 @@ public:
   }
 
   /**
+    * @returns true if every component is finite, false if any component is
+    * NaN, +inf, or -inf.
+    */
+  [[nodiscard]] inline bool isFinite() const noexcept {
+    for (int i = 0; i != Dimensions; ++i) {
+      if (!std::isfinite(coordinate(i)))
+        return false;
+    }
+    return true;
+  }
+
+  /**
     * @returns true if the vector is defined, false otherwise. Opposite of
     * isUndefined().
     */

@@ -390,6 +390,21 @@ namespace VectorTest {
     ASSERT_FALSE(vector.isInfinite());
   }
 
+  TYPED_TEST(VectorTest, ShouldReturnTrueForFiniteIfEveryComponentIsFinite) {
+    Vector<3, TypeParam> vector({-1, 0, 1});
+    ASSERT_TRUE(vector.isFinite());
+  }
+
+  TYPED_TEST(VectorTest, ShouldReturnFalseForFiniteIfVectorIsUndefined) {
+    Vector<3, TypeParam> vector({numeric_limits<TypeParam>::quiet_NaN(), 0, 0});
+    ASSERT_FALSE(vector.isFinite());
+  }
+
+  TYPED_TEST(VectorTest, ShouldReturnFalseForFiniteIfVectorIsInfinite) {
+    Vector<3, TypeParam> vector({0, -numeric_limits<TypeParam>::infinity(), 0});
+    ASSERT_FALSE(vector.isFinite());
+  }
+
   TYPED_TEST(VectorTest, ShouldReturnTrueForIsNullIfVectorIsNullVector) {
     Vector<3, TypeParam> vector;
     ASSERT_TRUE(vector.isNull());
