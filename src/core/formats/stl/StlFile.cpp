@@ -45,13 +45,9 @@ namespace {
     return normal;
   }
 
-  bool finiteVector(const Vector3d& vector) {
-    return std::isfinite(vector.x()) && std::isfinite(vector.y()) && std::isfinite(vector.z());
-  }
-
   Vector3d normalizedFacetNormal(const Vector3d& facetNormal,
                                  const std::array<Vector3d, 3>& vertices) {
-    if (finiteVector(facetNormal) && facetNormal.length() > kNormalEpsilon)
+    if (facetNormal.isFinite() && facetNormal.length() > kNormalEpsilon)
       return facetNormal.normalized();
     return normalFromWinding(vertices);
   }
@@ -178,7 +174,7 @@ namespace core::formats::stl {
         readVector3fLe(cursor + 36),
       };
 
-      if (!finiteVector(vertices[0]) || !finiteVector(vertices[1]) || !finiteVector(vertices[2]))
+      if (!vertices[0].isFinite() || !vertices[1].isFinite() || !vertices[2].isFinite())
         parseError("Binary STL contains a non-finite vertex coordinate");
 
       const Vector3d normal = normalizedFacetNormal(facetNormal, vertices);
