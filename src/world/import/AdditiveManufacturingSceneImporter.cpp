@@ -1,6 +1,6 @@
 #include "world/import/AdditiveManufacturingSceneImporter.h"
 
-#include "core/formats/BinaryRead.h"
+#include "core/formats/stl/StlFile.h"
 #include "core/formats/threemf/ThreeMfPackage.h"
 #include "core/geometry/Mesh.h"
 #include "render/materials/MatteMaterial.h"
@@ -16,19 +16,14 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonObject>
-#include <QRegularExpression>
 #include <QXmlStreamReader>
 
-#include <cstdint>
 #include <memory>
-#include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <vector>
 
 namespace {
-  using core::formats::readUint32Le;
-  using core::formats::readVector3fLe;
-
   struct MeshDocument {
     Mesh mesh;
     QString formatName;
@@ -112,82 +107,13 @@ namespace {
     return document;
   }
 
-  std::optional<Vector3d> parseVector3Tokens(const QStringList& tokens, int firstIndex) {
-    bool okX = false;
-    bool okY = false;
-    bool okZ = false;
-    const double x = tokens[firstIndex].toDouble(&okX);
-    const double y = tokens[firstIndex + 1].toDouble(&okY);
-    const double z = tokens[firstIndex + 2].toDouble(&okZ);
-    if (!okX || !okY || !okZ)
-      return std::nullopt;
-    return Vector3d(x, y, z);
-  }
-
-  Mesh parseAsciiStl(const QByteArray& bytes) {
-    Mesh mesh;
-    const QString text = QString::fromUtf8(bytes);
-    QStringList tokens = text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
-    std::optional<Vector3d> facetNormal;
-    std::vector<Vector3d> facetVertices;
-
-    for (int i = 0; i < tokens.size(); ++i) {
-      const QString token = tokens[i].toLower();
-      if (token == QStringLiteral("facet") && i + 4 < tokens.size() &&
-          tokens[i + 1].toLower() == QStringLiteral("normal")) {
-        facetNormal = parseVector3Tokens(tokens, i + 2);
-        i += 4;
-      } else if (token == QStringLiteral("vertex") && i + 3 < tokens.size()) {
-        const std::optional<Vector3d> vertex = parseVector3Tokens(tokens, i + 1);
-        if (!vertex) {
-          throw std::runtime_error("STL vertex coordinate is not numeric");
-        }
-        facetVertices.push_back(*vertex);
-        if (facetVertices.size() == 3) {
-          mesh.addTriangle(facetVertices[0], facetVertices[1], facetVertices[2], facetNormal);
-          facetVertices.clear();
-          facetNormal.reset();
-        }
-        i += 3;
-      }
-    }
-
-    if (mesh.faces().empty()) {
-      throw std::runtime_error("ASCII STL did not contain any facets");
-    }
-    return mesh;
-  }
-
-  Mesh parseBinaryStl(const QByteArray& bytes) {
-    if (bytes.size() < 84) {
-      throw std::runtime_error("binary STL is too short");
-    }
-    const std::uint32_t triangleCount = readUint32Le(bytes, 80);
-    const std::uint64_t expectedSize = 84ull + static_cast<std::uint64_t>(triangleCount) * 50ull;
-    if (expectedSize > static_cast<std::uint64_t>(bytes.size())) {
-      throw std::runtime_error("binary STL triangle table is truncated");
-    }
-
-    Mesh mesh;
-    int offset = 84;
-    for (std::uint32_t triangle = 0; triangle != triangleCount; ++triangle) {
-      const Vector3d normal = readVector3fLe(bytes, offset);
-      const Vector3d a = readVector3fLe(bytes, offset + 12);
-      const Vector3d b = readVector3fLe(bytes, offset + 24);
-      const Vector3d c = readVector3fLe(bytes, offset + 36);
-      mesh.addTriangle(a, b, c, normal);
-      offset += 50;
-    }
-
-    if (mesh.faces().empty()) {
-      throw std::runtime_error("binary STL did not contain any triangles");
-    }
-    return mesh;
-  }
-
   MeshDocument parseStl(const QByteArray& bytes) {
     MeshDocument document;
-    document.mesh = bytes.startsWith("solid") ? parseAsciiStl(bytes) : parseBinaryStl(bytes);
+    const std::string contents(bytes.constData(), static_cast<std::size_t>(bytes.size()));
+    std::istringstream input(contents);
+    core::formats::stl::StlFile(input, document.mesh);
+    if (document.mesh.faces().empty())
+      throw std::runtime_error("STL did not contain any triangles");
     document.formatName = QStringLiteral("STL mesh");
     document.properties = QJsonObject{{"sourceFormat", "stl"}};
     return document;
