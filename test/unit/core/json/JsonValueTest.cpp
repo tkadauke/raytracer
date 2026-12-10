@@ -3,6 +3,7 @@
 #include "core/json/JsonValue.h"
 
 #include <array>
+#include <cstdint>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -64,6 +65,31 @@ TEST(JsonValueTest, RejectsNonFiniteFractionalAndOutOfRangeIntegers) {
   EXPECT_FALSE(core::json::integerValue<int>(
                  QJsonValue(static_cast<double>(std::numeric_limits<int>::max()) + 1.0))
                  .has_value());
+}
+
+TEST(JsonValueTest, ExtractsSigned64BitValuesAtRepresentableBoundaries) {
+  const double upperExclusive = std::ldexp(1.0, 63);
+  const double largestRepresentable = std::nextafter(upperExclusive, 0.0);
+
+  EXPECT_EQ(static_cast<std::int64_t>(largestRepresentable),
+            core::json::integerValue<std::int64_t>(QJsonValue(largestRepresentable)));
+  EXPECT_EQ(std::numeric_limits<std::int64_t>::min(),
+            core::json::integerValue<std::int64_t>(QJsonValue(-upperExclusive)));
+  EXPECT_FALSE(core::json::integerValue<std::int64_t>(QJsonValue(upperExclusive)).has_value());
+  EXPECT_FALSE(core::json::integerValue<std::int64_t>(QJsonValue(-std::nextafter(
+                 upperExclusive, std::numeric_limits<double>::infinity())))
+                 .has_value());
+}
+
+TEST(JsonValueTest, ExtractsUnsigned64BitValuesAtRepresentableBoundaries) {
+  const double upperExclusive = std::ldexp(1.0, 64);
+  const double largestRepresentable = std::nextafter(upperExclusive, 0.0);
+
+  EXPECT_EQ(static_cast<std::uint64_t>(largestRepresentable),
+            core::json::integerValue<std::uint64_t>(QJsonValue(largestRepresentable)));
+  EXPECT_EQ(0u, core::json::integerValue<std::uint64_t>(QJsonValue(0.0)));
+  EXPECT_FALSE(core::json::integerValue<std::uint64_t>(QJsonValue(upperExclusive)).has_value());
+  EXPECT_FALSE(core::json::integerValue<std::uint64_t>(QJsonValue(-1.0)).has_value());
 }
 
 TEST(JsonValueTest, ConvertsRangeWithTransformationToJsonArray) {
