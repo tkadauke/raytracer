@@ -3,6 +3,7 @@
 #include "core/json/JsonValue.h"
 
 #include <array>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -38,6 +39,31 @@ TEST(JsonValueTest, ConvertsColorToAndFromJsonArray) {
   EXPECT_DOUBLE_EQ(0.5, json[1].toDouble());
   EXPECT_DOUBLE_EQ(0.75, json[2].toDouble());
   EXPECT_EQ(color, core::json::colorFromJsonArray(json));
+}
+
+TEST(JsonValueTest, ExtractsStrictScalarValues) {
+  EXPECT_EQ(true, core::json::booleanValue(QJsonValue(true)));
+  EXPECT_EQ(2.5, core::json::numberValue(QJsonValue(2.5)));
+  EXPECT_EQ(2.5, core::json::finiteNumberValue(QJsonValue(2.5)));
+  EXPECT_EQ(42, core::json::integerValue<int>(QJsonValue(42.0)));
+  EXPECT_EQ(QString("value"), core::json::stringValue(QJsonValue("value")));
+}
+
+TEST(JsonValueTest, RejectsScalarValuesWithWrongJsonTypes) {
+  EXPECT_FALSE(core::json::booleanValue(QJsonValue(1)).has_value());
+  EXPECT_FALSE(core::json::numberValue(QJsonValue("2.5")).has_value());
+  EXPECT_FALSE(core::json::finiteNumberValue(QJsonValue("2.5")).has_value());
+  EXPECT_FALSE(core::json::integerValue<int>(QJsonValue(true)).has_value());
+  EXPECT_FALSE(core::json::stringValue(QJsonValue(42)).has_value());
+}
+
+TEST(JsonValueTest, RejectsNonFiniteFractionalAndOutOfRangeIntegers) {
+  EXPECT_FALSE(
+    core::json::finiteNumberValue(QJsonValue(std::numeric_limits<double>::infinity())).has_value());
+  EXPECT_FALSE(core::json::integerValue<int>(QJsonValue(1.5)).has_value());
+  EXPECT_FALSE(core::json::integerValue<int>(
+                 QJsonValue(static_cast<double>(std::numeric_limits<int>::max()) + 1.0))
+                 .has_value());
 }
 
 TEST(JsonValueTest, ConvertsRangeWithTransformationToJsonArray) {

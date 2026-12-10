@@ -11,40 +11,7 @@
 #include "render/primitives/Instance.h"
 #include "render/primitives/Scene.h"
 
-#include <cmath>
-#include <limits>
-
 namespace {
-  std::optional<int> metadataInt(const QJsonObject& metadata, const QString& key) {
-    const auto value = metadata.value(key);
-    if (!value.isDouble())
-      return std::nullopt;
-
-    const auto number = value.toDouble();
-    if (!core::json::isIntegerValued(number))
-      return std::nullopt;
-    if (number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max())
-      return std::nullopt;
-
-    return static_cast<int>(number);
-  }
-
-  std::optional<double> metadataDouble(const QJsonObject& metadata, const QString& key) {
-    const auto value = metadata.value(key);
-    if (!value.isDouble())
-      return std::nullopt;
-
-    return value.toDouble();
-  }
-
-  std::optional<QString> metadataString(const QJsonObject& metadata, const QString& key) {
-    const auto value = metadata.value(key);
-    if (!value.isString())
-      return std::nullopt;
-
-    return value.toString();
-  }
-
   std::shared_ptr<render::Material> stepPlaybackMaterial(const Colord& color) {
     auto material = std::make_shared<render::MatteMaterial>(
       std::make_shared<render::ConstantColorTexture>(color));
@@ -70,7 +37,7 @@ Group::Group(Element* parent)
 }
 
 std::optional<int> Group::stepIndex() const {
-  return metadataInt(metadata(), GroupMetadata::stepIndexKey());
+  return core::json::integerValue<int>(metadata().value(GroupMetadata::stepIndexKey()));
 }
 
 void Group::setStepIndex(std::optional<int> index) {
@@ -82,7 +49,7 @@ void Group::setStepIndex(std::optional<int> index) {
 }
 
 std::optional<int> Group::layerIndex() const {
-  return metadataInt(metadata(), GroupMetadata::layerIndexKey());
+  return core::json::integerValue<int>(metadata().value(GroupMetadata::layerIndexKey()));
 }
 
 void Group::setLayerIndex(std::optional<int> index) {
@@ -94,11 +61,11 @@ void Group::setLayerIndex(std::optional<int> index) {
 }
 
 std::optional<double> Group::startTime() const {
-  return metadataDouble(metadata(), GroupMetadata::startTimeKey());
+  return core::json::numberValue(metadata().value(GroupMetadata::startTimeKey()));
 }
 
 std::optional<double> Group::endTime() const {
-  return metadataDouble(metadata(), GroupMetadata::endTimeKey());
+  return core::json::numberValue(metadata().value(GroupMetadata::endTimeKey()));
 }
 
 void Group::setTimeRange(std::optional<double> startTime, std::optional<double> endTime) {
@@ -116,7 +83,7 @@ void Group::setTimeRange(std::optional<double> startTime, std::optional<double> 
 }
 
 std::optional<QString> Group::label() const {
-  return metadataString(metadata(), GroupMetadata::labelKey());
+  return core::json::stringValue(metadata().value(GroupMetadata::labelKey()));
 }
 
 void Group::setLabel(const std::optional<QString>& label) {

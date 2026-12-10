@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cmath>
+#include <limits>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -22,6 +23,46 @@ namespace core::json {
     */
   inline bool isIntegerValued(double value) {
     return std::isfinite(value) && std::floor(value) == value;
+  }
+
+  /** Returns a boolean only when @p value is a JSON boolean. */
+  inline std::optional<bool> booleanValue(const QJsonValue& value) {
+    return value.isBool() ? std::optional<bool>(value.toBool()) : std::nullopt;
+  }
+
+  /** Returns a number only when @p value is a JSON number. */
+  inline std::optional<double> numberValue(const QJsonValue& value) {
+    return value.isDouble() ? std::optional<double>(value.toDouble()) : std::nullopt;
+  }
+
+  /** Returns a finite number only when @p value is a JSON number. */
+  inline std::optional<double> finiteNumberValue(const QJsonValue& value) {
+    const auto number = numberValue(value);
+    if (!number)
+      return std::nullopt;
+    return std::isfinite(*number) ? number : std::nullopt;
+  }
+
+  /**
+    * Returns an integer when @p value is an exactly integral JSON number that
+    * fits in the requested integer type.
+    */
+  template<class Integer>
+  inline std::optional<Integer> integerValue(const QJsonValue& value) {
+    static_assert(std::is_integral_v<Integer>, "Integer must be an integral type");
+    if (!value.isDouble())
+      return std::nullopt;
+    const double number = value.toDouble();
+    if (!isIntegerValued(number) ||
+        number < static_cast<double>(std::numeric_limits<Integer>::min()) ||
+        number > static_cast<double>(std::numeric_limits<Integer>::max()))
+      return std::nullopt;
+    return static_cast<Integer>(number);
+  }
+
+  /** Returns a string only when @p value is a JSON string. */
+  inline std::optional<QString> stringValue(const QJsonValue& value) {
+    return value.isString() ? std::optional<QString>(value.toString()) : std::nullopt;
   }
 
   template<class Message, class ErrorHandler>
