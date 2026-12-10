@@ -19,7 +19,6 @@
 #include <QJsonObject>
 #include <QJsonValue>
 
-#include <cmath>
 #include <fstream>
 #include <memory>
 #include <sstream>
@@ -49,35 +48,13 @@ namespace {
     return filePath.isString() && !filePath.toString().trimmed().isEmpty();
   }
 
-  bool boolValue(const QJsonObject& metadata, const QString& key, bool fallback) {
-    const QJsonValue value = metadata.value(key);
-    return value.isBool() ? value.toBool() : fallback;
-  }
-
-  int intValue(const QJsonObject& metadata, const QString& key, int fallback) {
-    const QJsonValue value = metadata.value(key);
-    if (!value.isDouble())
-      return fallback;
-    const double number = value.toDouble();
-    if (!core::json::isIntegerValued(number))
-      return fallback;
-    return static_cast<int>(number);
-  }
-
-  double doubleValue(const QJsonObject& metadata, const QString& key, double fallback) {
-    const QJsonValue value = metadata.value(key);
-    return value.isDouble() && std::isfinite(value.toDouble()) ? value.toDouble() : fallback;
-  }
-
   QString stringValue(const QJsonObject& metadata, const QString& primary,
                       const QString& secondary = QString()) {
-    const QJsonValue primaryValue = metadata.value(primary);
-    if (primaryValue.isString())
-      return primaryValue.toString();
+    if (const auto value = core::json::stringValue(metadata.value(primary)))
+      return *value;
     if (!secondary.isEmpty()) {
-      const QJsonValue secondaryValue = metadata.value(secondary);
-      if (secondaryValue.isString())
-        return secondaryValue.toString();
+      if (const auto value = core::json::stringValue(metadata.value(secondary)))
+        return *value;
     }
     return QString();
   }
@@ -121,19 +98,21 @@ namespace {
                                   ? stringValue(metadata, "libraryRoot", "libraryPath")
                                   : libraryRootOverride;
     options.libraryPath = resolvedPath(libraryPath, sourceDirectory);
-    options.scale = doubleValue(metadata, "scale", options.scale);
+    options.scale = core::json::finiteNumberValue(metadata.value("scale")).value_or(options.scale);
     if (options.scale <= 0.0)
       options.scale = 1.0;
     options.coordinateConversion =
       coordinateConversionFromString(stringValue(metadata, "coordinateConversion"));
-    options.preserveHierarchy = boolValue(metadata, "preserveHierarchy", options.preserveHierarchy);
+    options.preserveHierarchy = core::json::booleanValue(metadata.value("preserveHierarchy"))
+                                  .value_or(options.preserveHierarchy);
 
     const QString normalMode = stringValue(metadata, "normalMode");
     options.smoothNormals = normalMode.compare("smooth", Qt::CaseInsensitive) == 0 ||
                             metadata.value("smoothNormals").toBool(false);
-    options.includeEdgeOverlays =
-      boolValue(metadata, "includeEdgeOverlays", options.includeEdgeOverlays);
-    options.maxRecursion = intValue(metadata, "maxRecursion", options.maxRecursion);
+    options.includeEdgeOverlays = core::json::booleanValue(metadata.value("includeEdgeOverlays"))
+                                    .value_or(options.includeEdgeOverlays);
+    options.maxRecursion =
+      core::json::integerValue<int>(metadata.value("maxRecursion")).value_or(options.maxRecursion);
     if (options.maxRecursion <= 0)
       options.maxRecursion = 64;
     options.missingPartPolicy =
