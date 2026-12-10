@@ -50,13 +50,26 @@ namespace core::json {
   template<class Integer>
   inline std::optional<Integer> integerValue(const QJsonValue& value) {
     static_assert(std::is_integral_v<Integer>, "Integer must be an integral type");
+    static_assert(std::numeric_limits<Integer>::digits < std::numeric_limits<double>::max_exponent,
+                  "Integer range must be representable as double bounds");
     if (!value.isDouble())
       return std::nullopt;
     const double number = value.toDouble();
-    if (!isIntegerValued(number) ||
-        number < static_cast<double>(std::numeric_limits<Integer>::min()) ||
-        number > static_cast<double>(std::numeric_limits<Integer>::max()))
+    if (!isIntegerValued(number))
       return std::nullopt;
+
+    // Integer maxima such as INT64_MAX are not exactly representable as
+    // double: converting them rounds up to the first invalid value (2^63).
+    // Power-of-two exclusive upper bounds are exact for every binary integer
+    // type and keep the subsequent floating-to-integer conversion in range.
+    const double upperExclusive =
+      std::ldexp(1.0, static_cast<int>(std::numeric_limits<Integer>::digits));
+    if constexpr (std::is_signed_v<Integer>) {
+      if (number < -upperExclusive || number >= upperExclusive)
+        return std::nullopt;
+    } else if (number < 0.0 || number >= upperExclusive) {
+      return std::nullopt;
+    }
     return static_cast<Integer>(number);
   }
 
