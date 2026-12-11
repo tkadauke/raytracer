@@ -28,7 +28,7 @@ namespace engine::graph {
                                " yet; use raster backend 'cpu'");
     }
 
-
+    const detail::RasterEnumParser enumParser(stateError);
     const char* toString(Rasterizer::CullMode mode) {
       return detail::enumName<Rasterizer::CullMode>(mode,
                                             {{Rasterizer::CullMode::Both, "both"},
@@ -46,24 +46,12 @@ namespace engine::graph {
         "balanced");
     }
 
-    Rasterizer::TessellationQuality tessellationQualityFromString(const std::string& value, const std::string& path) {
-      return detail::tessellationQualityFromString(value, path, stateError);
-    }
-
-    Rasterizer::CullMode cullModeFromString(const std::string& value, const std::string& path) {
-      return detail::cullModeFromString(value, path, stateError);
-    }
-
     const char* toString(Rasterizer::MSAAShadingMode mode) {
       return detail::enumName<Rasterizer::MSAAShadingMode>(
         mode,
         {{Rasterizer::MSAAShadingMode::PerSample, "per_sample"},
          {Rasterizer::MSAAShadingMode::PerFragment, "per_fragment"}},
         "per_sample");
-    }
-
-    Rasterizer::MSAAShadingMode msaaShadingModeFromString(const std::string& value, const std::string& path) {
-      return detail::msaaShadingModeFromString(value, path, stateError);
     }
 
     const char* toString(Rasterizer::DepthPrepassMode mode) {
@@ -125,10 +113,6 @@ namespace engine::graph {
         "one");
     }
 
-    Rasterizer::BlendFactor blendFactorFromString(const std::string& value, const std::string& path) {
-      return detail::blendFactorFromString(value, path, stateError);
-    }
-
     const char* toString(Rasterizer::BlendOp op) {
       return detail::enumName<Rasterizer::BlendOp>(
         op,
@@ -138,10 +122,6 @@ namespace engine::graph {
          {Rasterizer::BlendOp::Min, "min"},
          {Rasterizer::BlendOp::Max, "max"}},
         "add");
-    }
-
-    Rasterizer::BlendOp blendOpFromString(const std::string& value, const std::string& path) {
-      return detail::blendOpFromString(value, path, stateError);
     }
 
     const char* toString(Rasterizer::DepthFunc func) {
@@ -190,10 +170,6 @@ namespace engine::graph {
          {Rasterizer::AlphaFunc::NotEqual, "not_equal"},
          {Rasterizer::AlphaFunc::Always, "always"}},
         "always");
-    }
-
-    Rasterizer::AlphaFunc alphaFuncFromString(const std::string& value, const std::string& path) {
-      return detail::alphaFuncFromString(value, path, stateError);
     }
 
     const char* toString(Rasterizer::StencilFunc func) {
@@ -299,13 +275,6 @@ namespace engine::graph {
         "pcf");
     }
 
-    Rasterizer::ShadowFilterMode shadowFilterModeFromString(const std::string& value, const std::string& path) {
-      return detail::shadowFilterModeFromString(value, path, stateError);
-    }
-
-    std::uint8_t colorWriteMaskFromString(const std::string& value, const std::string& path) {
-      return detail::colorWriteMaskFromString(value, path, stateError);
-    }
   }
 
   RasterExecutionState RasterExecutionState::fromJson(const QJsonObject& object,
@@ -371,12 +340,12 @@ namespace engine::graph {
       state.setLod(detail::intField(object, "lod", path, stateError));
     if (detail::hasField(object, "quality"))
       state.setTessellationQuality(
-        tessellationQualityFromString(detail::stringField(object, "quality", path, stateError), path + ".quality"));
+        enumParser.tessellationQuality(detail::stringField(object, "quality", path, stateError), path + ".quality"));
     if (detail::hasField(object, "maxScreenSpaceError"))
       state.setMaximumScreenSpaceError(detail::doubleField(object, "maxScreenSpaceError", path, stateError));
     if (detail::hasField(object, "cullMode"))
       state.setCullMode(
-        cullModeFromString(detail::stringField(object, "cullMode", path, stateError), path + ".cullMode"));
+        enumParser.cullMode(detail::stringField(object, "cullMode", path, stateError), path + ".cullMode"));
     return state;
   }
 
@@ -483,7 +452,7 @@ namespace engine::graph {
     if (detail::hasField(object, "msaaSamples"))
       state.setMSAASamples(detail::intField(object, "msaaSamples", path, stateError));
     if (detail::hasField(object, "msaaShadingMode"))
-      state.setMSAAShadingMode(msaaShadingModeFromString(
+      state.setMSAAShadingMode(enumParser.msaaShadingMode(
         detail::stringField(object, "msaaShadingMode", path, stateError), path + ".msaaShadingMode"));
     if (detail::hasField(object, "postProcessAA"))
       state.setPostProcessAA(postProcessAAFromString(detail::stringField(object, "postProcessAA", path, stateError),
@@ -643,24 +612,24 @@ namespace engine::graph {
     if (detail::hasField(object, "depthWrite"))
       state.setDepthWriteEnabled(detail::boolField(object, "depthWrite", path, stateError));
     if (detail::hasField(object, "colorWriteMask"))
-      state.setColorWriteMask(colorWriteMaskFromString(detail::stringField(object, "colorWriteMask", path, stateError),
+      state.setColorWriteMask(enumParser.colorWriteMask(detail::stringField(object, "colorWriteMask", path, stateError),
                                                        path + ".colorWriteMask"));
     if (detail::hasField(object, "blending"))
       state.setBlendingEnabled(detail::boolField(object, "blending", path, stateError));
     if (detail::hasField(object, "blendSource") || detail::hasField(object, "blendDestination")) {
       const auto source =
         detail::hasField(object, "blendSource")
-          ? blendFactorFromString(detail::stringField(object, "blendSource", path, stateError), path + ".blendSource")
+          ? enumParser.blendFactor(detail::stringField(object, "blendSource", path, stateError), path + ".blendSource")
           : Rasterizer::BlendFactor::One;
       const auto destination =
         detail::hasField(object, "blendDestination")
-          ? blendFactorFromString(detail::stringField(object, "blendDestination", path, stateError),
+          ? enumParser.blendFactor(detail::stringField(object, "blendDestination", path, stateError),
                                   path + ".blendDestination")
           : Rasterizer::BlendFactor::Zero;
       state.setBlendFactors(source, destination);
     }
     if (detail::hasField(object, "blendOp"))
-      state.setBlendOp(blendOpFromString(detail::stringField(object, "blendOp", path, stateError), path + ".blendOp"));
+      state.setBlendOp(enumParser.blendOp(detail::stringField(object, "blendOp", path, stateError), path + ".blendOp"));
     if (detail::hasField(object, "blendConstantColor") || detail::hasField(object, "blendConstantAlpha")) {
       const Colord color = detail::hasField(object, "blendConstantColor")
                              ? detail::colorFromJson(object, "blendConstantColor", path, stateError)
@@ -675,7 +644,7 @@ namespace engine::graph {
     if (detail::hasField(object, "alphaFunc") || detail::hasField(object, "alphaReference")) {
       const auto func =
         detail::hasField(object, "alphaFunc")
-          ? alphaFuncFromString(detail::stringField(object, "alphaFunc", path, stateError), path + ".alphaFunc")
+          ? enumParser.alphaFunc(detail::stringField(object, "alphaFunc", path, stateError), path + ".alphaFunc")
           : Rasterizer::AlphaFunc::Always;
       const double reference =
         detail::hasField(object, "alphaReference") ? detail::doubleField(object, "alphaReference", path, stateError) : 0.0;
@@ -1030,7 +999,7 @@ namespace engine::graph {
       state.setShadowFilterRadius(detail::intField(object, "filterRadius", path, stateError));
     if (detail::hasField(object, "filterMode"))
       state.setShadowFilterMode(
-        shadowFilterModeFromString(detail::stringField(object, "filterMode", path, stateError), path + ".filterMode"));
+        enumParser.shadowFilterMode(detail::stringField(object, "filterMode", path, stateError), path + ".filterMode"));
     return state;
   }
 
