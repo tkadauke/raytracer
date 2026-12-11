@@ -24,22 +24,7 @@ namespace engine::graph {
       throw std::runtime_error("Invalid render engine options at " + path + ": " + message);
     }
 
-
-    std::uint8_t colorWriteMaskFromString(const std::string& value, const std::string& path) {
-      return detail::colorWriteMaskFromString(value, path, optionsError);
-    }
-
-    Rasterizer::CullMode cullModeFromString(const std::string& value, const std::string& path) {
-      return detail::cullModeFromString(value, path, optionsError);
-    }
-
-    Rasterizer::TessellationQuality tessellationQualityFromString(const std::string& value, const std::string& path) {
-      return detail::tessellationQualityFromString(value, path, optionsError);
-    }
-
-    Rasterizer::MSAAShadingMode msaaShadingModeFromString(const std::string& value, const std::string& path) {
-      return detail::msaaShadingModeFromString(value, path, optionsError);
-    }
+    const detail::RasterEnumParser enumParser(optionsError);
 
     Rasterizer::PostProcessAA rasterPostProcessAA(RenderPostProcessAA aa) {
       if (aa == RenderPostProcessAA::FXAA)
@@ -49,22 +34,6 @@ namespace engine::graph {
       if (aa == RenderPostProcessAA::TAA)
         return Rasterizer::PostProcessAA::TAA;
       return Rasterizer::PostProcessAA::None;
-    }
-
-    Rasterizer::BlendFactor blendFactorFromString(const std::string& value, const std::string& path) {
-      return detail::blendFactorFromString(value, path, optionsError);
-    }
-
-    Rasterizer::BlendOp blendOpFromString(const std::string& value, const std::string& path) {
-      return detail::blendOpFromString(value, path, optionsError);
-    }
-
-    Rasterizer::AlphaFunc alphaFuncFromString(const std::string& value, const std::string& path) {
-      return detail::alphaFuncFromString(value, path, optionsError);
-    }
-
-    Rasterizer::ShadowFilterMode shadowFilterModeFromString(const std::string& value, const std::string& path) {
-      return detail::shadowFilterModeFromString(value, path, optionsError);
     }
 
     template<class T>
@@ -633,7 +602,7 @@ namespace engine::graph {
       options.setDepthBias(detail::doubleField(framebuffer, "depthBias", path + ".framebuffer", optionsError));
     if (detail::hasField(framebuffer, "colorWriteMask"))
       options.setColorWriteMask(
-        colorWriteMaskFromString(detail::stringField(framebuffer, "colorWriteMask", path + ".framebuffer", optionsError),
+        enumParser.colorWriteMask(detail::stringField(framebuffer, "colorWriteMask", path + ".framebuffer", optionsError),
                                  path + ".framebuffer.colorWriteMask"));
     if (detail::hasField(framebuffer, "blending"))
       options.setBlendingEnabled(detail::boolField(framebuffer, "blending", path + ".framebuffer", optionsError));
@@ -765,17 +734,17 @@ namespace engine::graph {
       state.geometry().setLod(*m_lod);
     if (m_tessellationQuality) {
       state.geometry().setTessellationQuality(
-        tessellationQualityFromString(*m_tessellationQuality, "rasterizer.geometry.quality"));
+        enumParser.tessellationQuality(*m_tessellationQuality, "rasterizer.geometry.quality"));
     }
     if (m_maximumScreenSpaceError)
       state.geometry().setMaximumScreenSpaceError(*m_maximumScreenSpaceError);
     if (m_cullMode)
-      state.geometry().setCullMode(cullModeFromString(*m_cullMode, "rasterizer.geometry.cullMode"));
+      state.geometry().setCullMode(enumParser.cullMode(*m_cullMode, "rasterizer.geometry.cullMode"));
     if (m_msaaSamples)
       state.sampling().setMSAASamples(*m_msaaSamples);
     if (m_msaaShadingMode) {
       state.sampling().setMSAAShadingMode(
-        msaaShadingModeFromString(*m_msaaShadingMode, "rasterizer.sampling.msaaShadingMode"));
+        enumParser.msaaShadingMode(*m_msaaShadingMode, "rasterizer.sampling.msaaShadingMode"));
     } else if (m_backend && m_backend->isOpenGL() && state.sampling().msaaSamples() > 1) {
       state.sampling().setMSAAShadingMode(Rasterizer::MSAAShadingMode::PerFragment);
     }
@@ -804,14 +773,14 @@ namespace engine::graph {
       state.framebuffer().setBlendingEnabled(*m_blendingEnabled);
     if (m_sourceBlendFactor || m_destinationBlendFactor) {
       state.framebuffer().setBlendFactors(
-        blendFactorFromString(m_sourceBlendFactor.value_or("one"),
+        enumParser.blendFactor(m_sourceBlendFactor.value_or("one"),
                               "rasterizer.framebuffer.blendSource"),
-        blendFactorFromString(m_destinationBlendFactor.value_or("zero"),
+        enumParser.blendFactor(m_destinationBlendFactor.value_or("zero"),
                               "rasterizer.framebuffer.blendDestination"));
     }
     if (m_blendOp)
       state.framebuffer().setBlendOp(
-        blendOpFromString(*m_blendOp, "rasterizer.framebuffer.blendOp"));
+        enumParser.blendOp(*m_blendOp, "rasterizer.framebuffer.blendOp"));
     if (m_blendConstantColor || m_blendConstantAlpha) {
       state.framebuffer().setBlendConstant(m_blendConstantColor.value_or(Colord::white()),
                                            m_blendConstantAlpha.value_or(1.0));
@@ -820,7 +789,7 @@ namespace engine::graph {
       state.framebuffer().setAlphaTestEnabled(*m_alphaTestEnabled);
     if (m_alphaFunc || m_alphaReference) {
       state.framebuffer().setAlphaFunc(
-        alphaFuncFromString(m_alphaFunc.value_or("always"), "rasterizer.framebuffer.alphaFunc"),
+        enumParser.alphaFunc(m_alphaFunc.value_or("always"), "rasterizer.framebuffer.alphaFunc"),
         m_alphaReference.value_or(0.0));
     }
     if (includeShadowMapEnable) {
@@ -838,7 +807,7 @@ namespace engine::graph {
         state.shadows().setShadowFilterRadius(*m_shadowFilterRadius);
       if (m_shadowFilterMode) {
         state.shadows().setShadowFilterMode(
-          shadowFilterModeFromString(*m_shadowFilterMode, "rasterizer.shadows.filterMode"));
+          enumParser.shadowFilterMode(*m_shadowFilterMode, "rasterizer.shadows.filterMode"));
       }
     }
     return state;
@@ -860,7 +829,7 @@ namespace engine::graph {
       state.shadows().setShadowFilterRadius(*m_shadowFilterRadius);
     if (m_shadowFilterMode)
       state.shadows().setShadowFilterMode(
-        shadowFilterModeFromString(*m_shadowFilterMode, "rasterizer.shadows.filterMode"));
+        enumParser.shadowFilterMode(*m_shadowFilterMode, "rasterizer.shadows.filterMode"));
     return state;
   }
 
@@ -870,12 +839,12 @@ namespace engine::graph {
       state.geometry().setLod(*m_lod);
     if (m_tessellationQuality) {
       state.geometry().setTessellationQuality(
-        tessellationQualityFromString(*m_tessellationQuality, "rasterizer.geometry.quality"));
+        enumParser.tessellationQuality(*m_tessellationQuality, "rasterizer.geometry.quality"));
     }
     if (m_maximumScreenSpaceError)
       state.geometry().setMaximumScreenSpaceError(*m_maximumScreenSpaceError);
     if (m_cullMode)
-      state.geometry().setCullMode(cullModeFromString(*m_cullMode, "rasterizer.geometry.cullMode"));
+      state.geometry().setCullMode(enumParser.cullMode(*m_cullMode, "rasterizer.geometry.cullMode"));
     const RasterBeautyPassState beautyState =
       beautyPassState(1, RenderPostProcessAA::None, false, false);
     state.setFrontToBackOrderingEnabled(
@@ -905,7 +874,7 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setTessellationQuality(std::string quality) {
-    tessellationQualityFromString(quality, "rasterizer.geometry.quality");
+    enumParser.tessellationQuality(quality, "rasterizer.geometry.quality");
     m_tessellationQuality = std::move(quality);
   }
 
@@ -914,7 +883,7 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setCullMode(std::string mode) {
-    cullModeFromString(mode, "rasterizer.geometry.cullMode");
+    enumParser.cullMode(mode, "rasterizer.geometry.cullMode");
     m_cullMode = std::move(mode);
   }
 
@@ -977,7 +946,7 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setMSAAShadingMode(std::string mode) {
-    msaaShadingModeFromString(mode, "rasterizer.sampling.msaaShadingMode");
+    enumParser.msaaShadingMode(mode, "rasterizer.sampling.msaaShadingMode");
     m_msaaShadingMode = std::move(mode);
   }
 
@@ -1002,14 +971,14 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setBlendFactors(std::string source, std::string destination) {
-    blendFactorFromString(source, "rasterizer.framebuffer.blendSource");
-    blendFactorFromString(destination, "rasterizer.framebuffer.blendDestination");
+    enumParser.blendFactor(source, "rasterizer.framebuffer.blendSource");
+    enumParser.blendFactor(destination, "rasterizer.framebuffer.blendDestination");
     m_sourceBlendFactor = std::move(source);
     m_destinationBlendFactor = std::move(destination);
   }
 
   void RenderRasterizerOptions::setBlendOp(std::string op) {
-    blendOpFromString(op, "rasterizer.framebuffer.blendOp");
+    enumParser.blendOp(op, "rasterizer.framebuffer.blendOp");
     m_blendOp = std::move(op);
   }
 
@@ -1023,7 +992,7 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setAlphaFunc(std::string func, double reference) {
-    alphaFuncFromString(func, "rasterizer.framebuffer.alphaFunc");
+    enumParser.alphaFunc(func, "rasterizer.framebuffer.alphaFunc");
     m_alphaFunc = std::move(func);
     m_alphaReference = finiteClampedUnit(reference, 0.0);
   }
@@ -1053,7 +1022,7 @@ namespace engine::graph {
   }
 
   void RenderRasterizerOptions::setShadowFilterMode(std::string mode) {
-    shadowFilterModeFromString(mode, "rasterizer.shadows.filterMode");
+    enumParser.shadowFilterMode(mode, "rasterizer.shadows.filterMode");
     m_shadowFilterMode = std::move(mode);
   }
 
