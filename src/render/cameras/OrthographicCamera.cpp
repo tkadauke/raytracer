@@ -182,16 +182,7 @@ Vector2d OrthographicCamera::projectPoint(const Vector3d& worldPoint) const {
     return Vector2d::undefined;
   }
 
-  auto plane = viewPlane();
-  double pxSize = plane->pixelSize();
-  double halfH = plane->hSpan() / 2.0;
-  double halfV = plane->vSpan() / 2.0;
-  double lx = pCam.x() / pxSize;
-  double ly = pCam.y() / pxSize;
-  const Recti& inner = plane->innerRect();
-  double x = (lx + halfH) * inner.width() / plane->hSpan() + inner.left();
-  double y = (ly + halfV) * inner.height() / plane->vSpan() + inner.top();
-  return Vector2d(x, y);
+  return viewPlane()->pixelForCameraPoint(Vector2d(pCam.x(), pCam.y()));
 }
 
 Vector3d OrthographicCamera::projectPointWithDepth(const Vector3d& worldPoint) const {
@@ -202,20 +193,12 @@ Vector3d OrthographicCamera::projectPointWithDepth(const Vector3d& worldPoint) c
     return Vector3d::undefined;
   }
 
-  auto plane = viewPlane();
-  double pxSize = plane->pixelSize();
-  double halfH = plane->hSpan() / 2.0;
-  double halfV = plane->vSpan() / 2.0;
-  double lx = pCam.x() / pxSize;
-  double ly = pCam.y() / pxSize;
-  const Recti& inner = plane->innerRect();
-  double x = (lx + halfH) * inner.width() / plane->hSpan() + inner.left();
-  double y = (ly + halfV) * inner.height() / plane->vSpan() + inner.top();
+  const Vector2d pixel = viewPlane()->pixelForCameraPoint(Vector2d(pCam.x(), pCam.y()));
   // For orthographic projection, depth IS the camera-space z; no
   // m_distance offset since there's no perspective eye point. The
   // rasterizer uses clip.w for projective interpolation, and our
   // clip.w is always 1, so depth and attributes interpolate linearly.
-  return Vector3d(x, y, pCam.z());
+  return Vector3d(pixel.x(), pixel.y(), pCam.z());
 }
 
 Matrix4d OrthographicCamera::projectionMatrix() const {
