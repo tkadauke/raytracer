@@ -358,6 +358,20 @@ namespace render {
     }
 
     /**
+      * Convert a point on the camera-space view plane into framebuffer
+      * pixel coordinates. This is the inverse of the camera-space portion
+      * of `pixelAt` and accounts for zoom and any letterbox / pillarbox
+      * offset in `innerRect`.
+      */
+    inline Vector2d pixelForCameraPoint(const Vector2d& point) const {
+      const double localX = point.x() / m_pixelSize;
+      const double localY = point.y() / m_pixelSize;
+      return Vector2d(m_innerRect.left() + (localX + m_hSpan / 2.0) * m_innerRect.width() / m_hSpan,
+                      m_innerRect.top() +
+                        (localY + m_vSpan / 2.0) * m_innerRect.height() / m_vSpan);
+    }
+
+    /**
       * Replace the active sampler. Cameras like ThinLens that need
       * a multi-sample sampler call this from their `setViewPlane`
       * override; rendercli wires the user's `--sampler` choice

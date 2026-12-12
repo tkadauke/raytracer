@@ -29,17 +29,7 @@ Vector2d PinholeProjection::projectPoint(const Vector3d& worldPoint) const {
   double qxCam = pCam.x() * t;
   double qyCam = pCam.y() * t;
 
-  auto plane = m_camera.viewPlane();
-  double pxSize = plane->pixelSize();
-  double halfH = plane->hSpan() / 2.0;
-  double halfV = plane->vSpan() / 2.0;
-  double lx = qxCam / pxSize;
-  double ly = qyCam / pxSize;
-
-  const Recti& inner = plane->innerRect();
-  double x = (lx + halfH) * inner.width() / plane->hSpan() + inner.left();
-  double y = (ly + halfV) * inner.height() / plane->vSpan() + inner.top();
-  return Vector2d(x, y);
+  return m_camera.viewPlane()->pixelForCameraPoint(Vector2d(qxCam, qyCam));
 }
 
 Vector3d PinholeProjection::projectPointWithDepth(const Vector3d& worldPoint) const {
@@ -55,17 +45,8 @@ Vector3d PinholeProjection::projectPointWithDepth(const Vector3d& worldPoint) co
   double qxCam = pCam.x() * t;
   double qyCam = pCam.y() * t;
 
-  auto plane = m_camera.viewPlane();
-  double pxSize = plane->pixelSize();
-  double halfH = plane->hSpan() / 2.0;
-  double halfV = plane->vSpan() / 2.0;
-  double lx = qxCam / pxSize;
-  double ly = qyCam / pxSize;
-
-  const Recti& inner = plane->innerRect();
-  double x = (lx + halfH) * inner.width() / plane->hSpan() + inner.left();
-  double y = (ly + halfV) * inner.height() / plane->vSpan() + inner.top();
-  return Vector3d(x, y, depth);
+  const Vector2d pixel = m_camera.viewPlane()->pixelForCameraPoint(Vector2d(qxCam, qyCam));
+  return Vector3d(pixel.x(), pixel.y(), depth);
 }
 
 Matrix4d PinholeProjection::projectionMatrix() const {
