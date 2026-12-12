@@ -50,6 +50,17 @@ namespace ViewPlaneTest {
     ASSERT_VECTOR_NEAR(Vector3d(2, -6, 0), plane.pixelAt(0, 0), 0.001);
   }
 
+  TEST(ViewPlane, ShouldConvertCameraPlanePointToPixelWithZoomAndPillarbox) {
+    ViewPlane plane;
+    plane.setAspectMode(AspectMode::FitExact);
+    plane.setAspectRatio(4.0 / 3.0);
+    plane.setup(Matrix4d(), Recti(16, 9));
+    plane.setPixelSize(2.0);
+
+    ASSERT_VECTOR_NEAR(Vector2d(2.0, 0.0), plane.pixelForCameraPoint(Vector2d(-8.0, -6.0)), 0.001);
+    ASSERT_VECTOR_NEAR(Vector2d(14.0, 9.0), plane.pixelForCameraPoint(Vector2d(8.0, 6.0)), 0.001);
+  }
+
   TEST(ViewPlane, ShouldConvertClipCoordinatesToScreenCoordinates) {
     ViewPlane plane(Matrix4d(), Recti(200, 150));
     ASSERT_VECTOR_NEAR(Vector3d(150, 37.5, 4.0),
