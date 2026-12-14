@@ -3,14 +3,13 @@
 This directory contains active or parked plans. Plans that have met their
 acceptance criteria live in [`complete/`](complete/).
 
-> **Implementation audit:** 2026-12-07, through `b9895d8a`. Every plan's
+> **Implementation audit:** 2026-12-14, through `18633ab8`. Every plan's
 > status, checklist, and the table below were re-checked against the code.
-> Since the previous audit (`33499736`, 2026-11-30), the scheduled math
-> mutation lane produced its first committed report and closed the remaining
-> automation gap in `modernize.md` section 3.4. The other changes consolidate
-> helpers, strengthen tests, or make grader builds independent of the remote
-> compiler cache; they do not complete an active plan phase. The "Still
-> missing" columns are therefore unchanged and no plan moved to `complete/`.
+> Since the previous audit (`b9895d8a`, 2026-12-07), changes have consolidated
+> JSON, STL, glTF, raster-enum, vector, and camera/view-plane helpers and added
+> focused regression tests. They do not implement any remaining active-plan
+> acceptance criterion. The "Still missing" columns are therefore unchanged
+> and no plan moved to `complete/`.
 
 ## Active plans
 
