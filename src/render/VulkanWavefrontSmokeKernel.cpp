@@ -710,6 +710,8 @@ namespace render {
 
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
   struct VulkanWavefrontPreparedScene::Private : render::detail::VulkanComputeHelper {
+    using SmokeBuffer = VulkanPreparedSmokeBuffer;
+
     explicit Private(const GpuIntersectionSceneBuffers& scene)
       : VulkanComputeHelper("Vulkan prepared wavefront", "raytracer Vulkan prepared wavefront",
                             "Vulkan prepared wavefront found no physical device with a compute "
@@ -900,13 +902,6 @@ namespace render {
       return result;
     }
 
-    struct DeviceSelection {
-      VkPhysicalDevice device{VK_NULL_HANDLE};
-      std::uint32_t queueFamily{kInvalidQueueFamily};
-    };
-
-    using SmokeBuffer = VulkanPreparedSmokeBuffer;
-
     struct QueryBuffers {
       SmokeBuffer rays;
       SmokeBuffer output;
@@ -954,8 +949,6 @@ namespace render {
       std::vector<Record> records;
       WavefrontIntersectionQueryTiming timing;
     };
-
-    static constexpr std::uint32_t kInvalidQueueFamily = std::numeric_limits<std::uint32_t>::max();
 
     void dispatchRayCompaction(const SmokeBuffer& sourceRays, const SmokeBuffer& retainedIndices,
                                const SmokeBuffer& compactedRays,
