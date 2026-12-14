@@ -25,7 +25,7 @@
 | Build system | CMake 3.25+ with Ninja (`CMakePresets.json`, `cmakeMinimumRequired` 3.25.0); Rakefile kept as thin project-utility layer |
 | CI | Syrus-native graders (`coverage`, `opengl-egl`, `benchmark-build`, `textbook`) per `.syrus.yml`; GitHub Actions parked in `docs/plans/github_actions/`. The old `build-test` grader was removed and folded into `coverage`, and an `opengl-egl` lane was added (`cb63d5ce`, 2026-07-27, same day as but after this file's prior edit) |
 | Test framework | GoogleTest 1.14 + GoogleMock via CMake `FetchContent` (vendored `gtest/` and `gmock/` directories removed) |
-| Test count | 313 test files across unit and functional suites (273 unit + 40 functional; `find test -name '*Test.cpp' \| wc -l`) — well above the previously recorded 138; that count was already stale (312 at this file's last edit, `e203081a`) and had not been refreshed |
+| Test count | 333 test files across unit and functional suites (292 unit + 41 functional; `find test -name '*Test.cpp' \| wc -l`, audited 2026-12-14) — well above the previously recorded 138 |
 | GUI toolkit | Qt 6 (`CMakeLists.txt` targets `Qt6` — Core, Gui, Widgets, Qml, OpenGL; `QtScript` replaced by `QJSEngine`) — README and CLAUDE.md's tech-stack summary have not fully caught up (CLAUDE.md's "Qt 5 ... QtScript" line is stale; out of scope for this file) |
 | Static analysis | `cppcheck` (invoked via `rake check:cpp`); suppression list uses project-relative paths |
 | Coverage | `lcov` + `genhtml`, via `cmake --preset coverage`; `gcovr` adopted — 60% line-coverage floor enforced in Syrus CI via `.syrus.yml` `coverage` grader |
@@ -46,7 +46,7 @@
    `include/core/color/sse3/`, packet traversal, and matrix hot paths are gated
    through `include/core/SimdFeatures.h` project macros, with regression tests
    covering the current SSE/SSE3 selections.
-4. ~~There is only one commit in the visible log, so git history depth is shallow; this is likely a mirror rather than the full history.~~ ✅ **Resolved.** No longer true — `git log --oneline | wc -l` now reports 2,490 commits; the clone has full history depth.
+4. ~~There is only one commit in the visible log, so git history depth is shallow; this is likely a mirror rather than the full history.~~ ✅ **Resolved.** No longer true — `git rev-list --count HEAD` reports 2,661 commits as of the 2026-12-14 audit; the clone has full history depth.
 
 ---
 
