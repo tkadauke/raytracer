@@ -1151,96 +1151,16 @@ namespace render {
     }
 
     VkInstance createInstance() const {
-      VkApplicationInfo applicationInfo{};
-      applicationInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-      applicationInfo.pApplicationName = "raytracer Vulkan prepared wavefront";
-      applicationInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
-      applicationInfo.pEngineName = "raytracer";
-      applicationInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-      applicationInfo.apiVersion = VK_API_VERSION_1_0;
-
-      VkInstanceCreateInfo createInfo{};
-      createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-      createInfo.pApplicationInfo = &applicationInfo;
-
-      VkInstance createdInstance = VK_NULL_HANDLE;
-      check(vkCreateInstance(&createInfo, nullptr, &createdInstance),
-            "Vulkan prepared wavefront instance creation");
-      return createdInstance;
-    }
-
-    std::uint32_t computeQueueFamily(VkPhysicalDevice candidate) const {
-      std::uint32_t queueFamilyCount = 0;
-      vkGetPhysicalDeviceQueueFamilyProperties(candidate, &queueFamilyCount, nullptr);
-      if (queueFamilyCount == 0) {
-        return kInvalidQueueFamily;
-      }
-
-      std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
-      vkGetPhysicalDeviceQueueFamilyProperties(candidate, &queueFamilyCount, queueFamilies.data());
-      for (std::uint32_t index = 0; index != queueFamilyCount; ++index) {
-        const VkQueueFamilyProperties& queueFamilyProperties = queueFamilies[index];
-        if ((queueFamilyProperties.queueFlags & VK_QUEUE_COMPUTE_BIT) != 0 &&
-            queueFamilyProperties.queueCount > 0) {
-          return index;
-        }
-      }
-      return kInvalidQueueFamily;
-    }
-
-    DeviceSelection selectDevice(VkInstance sourceInstance) const {
-      std::uint32_t deviceCount = 0;
-      if (vkEnumeratePhysicalDevices(sourceInstance, &deviceCount, nullptr) != VK_SUCCESS ||
-          deviceCount == 0) {
-        return {};
-      }
-
-      std::vector<VkPhysicalDevice> devices(deviceCount, VK_NULL_HANDLE);
-      if (vkEnumeratePhysicalDevices(sourceInstance, &deviceCount, devices.data()) != VK_SUCCESS) {
-        return {};
-      }
-
-      for (VkPhysicalDevice candidate : devices) {
-        const std::uint32_t candidateQueueFamily = computeQueueFamily(candidate);
-        if (candidateQueueFamily != kInvalidQueueFamily) {
-          return {candidate, candidateQueueFamily};
-        }
-      }
-      return {};
+      return VulkanComputeHelper::createInstance();
     }
 
     VkDevice createDevice(VkPhysicalDevice selectedDevice,
                           std::uint32_t selectedQueueFamily) const {
-      const float queuePriority = 1.0f;
-      VkDeviceQueueCreateInfo queueCreateInfo{};
-      queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-      queueCreateInfo.queueFamilyIndex = selectedQueueFamily;
-      queueCreateInfo.queueCount = 1;
-      queueCreateInfo.pQueuePriorities = &queuePriority;
-
-      VkDeviceCreateInfo deviceCreateInfo{};
-      deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-      deviceCreateInfo.queueCreateInfoCount = 1;
-      deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
-
-      VkDevice createdDevice = VK_NULL_HANDLE;
-      check(vkCreateDevice(selectedDevice, &deviceCreateInfo, nullptr, &createdDevice),
-            "Vulkan prepared wavefront logical device creation");
-      return createdDevice;
+      return VulkanComputeHelper::createDevice(selectedDevice, selectedQueueFamily);
     }
 
     std::uint32_t findHostVisibleMemoryType(std::uint32_t memoryTypeBits) const {
-      VkPhysicalDeviceMemoryProperties properties{};
-      vkGetPhysicalDeviceMemoryProperties(physicalDevice, &properties);
-      for (std::uint32_t index = 0; index != properties.memoryTypeCount; ++index) {
-        const bool typeSupported = (memoryTypeBits & (1u << index)) != 0;
-        const VkMemoryPropertyFlags flags = properties.memoryTypes[index].propertyFlags;
-        if (typeSupported && (flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) != 0 &&
-            (flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT) != 0) {
-          return index;
-        }
-      }
-      throw std::runtime_error("Vulkan prepared wavefront requires host-coherent buffer memory");
+      return VulkanComputeHelper::findHostVisibleMemoryType(physicalDevice, memoryTypeBits);
     }
 
     SmokeBuffer createStorageBuffer(VkDeviceSize byteCount, const void* initialData) const {
@@ -1298,80 +1218,24 @@ namespace render {
     }
 
     VkShaderModule createShaderModule(const std::uint32_t* words, std::size_t wordCount) const {
-      VkShaderModuleCreateInfo shaderInfo{};
-      shaderInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-      shaderInfo.codeSize = wordCount * sizeof(std::uint32_t);
-      shaderInfo.pCode = words;
-
-      VkShaderModule shaderModule = VK_NULL_HANDLE;
-      check(vkCreateShaderModule(device, &shaderInfo, nullptr, &shaderModule),
-            "Vulkan prepared wavefront shader module creation");
-      return shaderModule;
+      return VulkanComputeHelper::createShaderModule(device, words, wordCount);
     }
 
     VkDescriptorSetLayout createDescriptorLayout(std::uint32_t bindingCount) const {
-      std::vector<VkDescriptorSetLayoutBinding> bindings(bindingCount);
-      for (std::uint32_t index = 0; index != bindingCount; ++index) {
-        bindings[index].binding = index;
-        bindings[index].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-        bindings[index].descriptorCount = 1;
-        bindings[index].stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
-      }
-
-      VkDescriptorSetLayoutCreateInfo descriptorLayoutInfo{};
-      descriptorLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-      descriptorLayoutInfo.bindingCount = static_cast<std::uint32_t>(bindings.size());
-      descriptorLayoutInfo.pBindings = bindings.data();
-
-      VkDescriptorSetLayout layout = VK_NULL_HANDLE;
-      check(vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &layout),
-            "Vulkan prepared wavefront descriptor layout creation");
-      return layout;
+      return VulkanComputeHelper::createDescriptorLayout(device, bindingCount);
     }
 
     VkPipelineLayout createPipelineLayout(VkDescriptorSetLayout layout) const {
-      VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
-      pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-      pipelineLayoutInfo.setLayoutCount = 1;
-      pipelineLayoutInfo.pSetLayouts = &layout;
-
-      VkPipelineLayout createdLayout = VK_NULL_HANDLE;
-      check(vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &createdLayout),
-            "Vulkan prepared wavefront pipeline layout creation");
-      return createdLayout;
+      return VulkanComputeHelper::createPipelineLayout(device, layout);
     }
 
     VkPipeline createPipeline(VkShaderModule shaderModule,
                               VkPipelineLayout targetPipelineLayout) const {
-      VkComputePipelineCreateInfo pipelineInfo{};
-      pipelineInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-      pipelineInfo.stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      pipelineInfo.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
-      pipelineInfo.stage.module = shaderModule;
-      pipelineInfo.stage.pName = "main";
-      pipelineInfo.layout = targetPipelineLayout;
-
-      VkPipeline pipeline = VK_NULL_HANDLE;
-      check(vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline),
-            "Vulkan prepared wavefront compute pipeline creation");
-      return pipeline;
+      return VulkanComputeHelper::createPipeline(device, shaderModule, targetPipelineLayout);
     }
 
     VkDescriptorPool createDescriptorPool(std::uint32_t descriptorCount) const {
-      VkDescriptorPoolSize poolSize{};
-      poolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-      poolSize.descriptorCount = descriptorCount;
-
-      VkDescriptorPoolCreateInfo poolInfo{};
-      poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-      poolInfo.maxSets = 1;
-      poolInfo.poolSizeCount = 1;
-      poolInfo.pPoolSizes = &poolSize;
-
-      VkDescriptorPool pool = VK_NULL_HANDLE;
-      check(vkCreateDescriptorPool(device, &poolInfo, nullptr, &pool),
-            "Vulkan prepared wavefront descriptor pool creation");
-      return pool;
+      return VulkanComputeHelper::createDescriptorPool(device, descriptorCount);
     }
 
     VkDescriptorSet allocateDescriptorSet(VkDescriptorPool descriptorPool) const {
@@ -1380,40 +1244,16 @@ namespace render {
 
     VkDescriptorSet allocateDescriptorSet(VkDescriptorPool descriptorPool,
                                           VkDescriptorSetLayout targetDescriptorLayout) const {
-      VkDescriptorSetAllocateInfo descriptorAllocateInfo{};
-      descriptorAllocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-      descriptorAllocateInfo.descriptorPool = descriptorPool;
-      descriptorAllocateInfo.descriptorSetCount = 1;
-      descriptorAllocateInfo.pSetLayouts = &targetDescriptorLayout;
-
-      VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
-      check(vkAllocateDescriptorSets(device, &descriptorAllocateInfo, &descriptorSet),
-            "Vulkan prepared wavefront descriptor set allocation");
-      return descriptorSet;
+      return VulkanComputeHelper::allocateDescriptorSet(device, descriptorPool,
+                                                        targetDescriptorLayout);
     }
 
     VkCommandPool createCommandPool() const {
-      VkCommandPoolCreateInfo commandPoolInfo{};
-      commandPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-      commandPoolInfo.queueFamilyIndex = queueFamily;
-
-      VkCommandPool pool = VK_NULL_HANDLE;
-      check(vkCreateCommandPool(device, &commandPoolInfo, nullptr, &pool),
-            "Vulkan prepared wavefront command pool creation");
-      return pool;
+      return VulkanComputeHelper::createCommandPool(device, queueFamily);
     }
 
     VkCommandBuffer allocateCommandBuffer(VkCommandPool sourceCommandPool) const {
-      VkCommandBufferAllocateInfo commandAllocateInfo{};
-      commandAllocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-      commandAllocateInfo.commandPool = sourceCommandPool;
-      commandAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-      commandAllocateInfo.commandBufferCount = 1;
-
-      VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
-      check(vkAllocateCommandBuffers(device, &commandAllocateInfo, &commandBuffer),
-            "Vulkan prepared wavefront command buffer allocation");
-      return commandBuffer;
+      return VulkanComputeHelper::allocateCommandBuffer(device, sourceCommandPool);
     }
 
     void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
