@@ -32,7 +32,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstring>
 #include <limits>
 #include <memory>
 #include <stdexcept>
@@ -109,8 +108,7 @@ namespace world {
       if (offset > buffer.data.size() || sizeof(float) > buffer.data.size() - offset)
         return std::nullopt;
 
-      float value = 0.0f;
-      std::memcpy(&value, buffer.data.data() + offset, sizeof(float));
+      const float value = core::formats::readFloat32Le(buffer.data.data() + offset);
       if (!std::isfinite(value))
         return std::nullopt;
       return static_cast<double>(value);
