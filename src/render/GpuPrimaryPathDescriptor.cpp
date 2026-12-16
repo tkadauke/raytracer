@@ -3,7 +3,6 @@
 #include "CountArithmetic.h"
 
 #include <stdexcept>
-#include <string>
 
 namespace render {
   namespace {
@@ -15,10 +14,6 @@ namespace render {
              mode == gpuPrimaryPathGenerationModeSpherical ||
              mode == gpuPrimaryPathGenerationModeFishEye ||
              mode == gpuPrimaryPathGenerationModeTiltShift;
-    }
-
-    std::uint64_t checkedProduct(std::uint64_t left, std::uint64_t right, const char* label) {
-      return render::detail::checkedProduct(left, right, std::string(label) + " count overflows");
     }
   }
 
@@ -46,9 +41,10 @@ namespace render {
 
   std::uint64_t GpuPrimaryPathDescriptor::pathCount() const {
     if (isRectangularPixelDomainMode(mode)) {
-      const std::uint64_t pixelCount =
-        checkedProduct(rectilinear.actualWidth, rectilinear.actualHeight, "GPU primary pixel");
-      return checkedProduct(pixelCount, rectilinear.samplesPerPixel, "GPU primary path");
+      const std::uint64_t pixelCount = detail::checkedCountProduct(
+        rectilinear.actualWidth, rectilinear.actualHeight, "GPU primary pixel");
+      return detail::checkedCountProduct(pixelCount, rectilinear.samplesPerPixel,
+                                         "GPU primary path");
     }
     return 0;
   }

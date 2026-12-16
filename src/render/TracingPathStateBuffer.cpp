@@ -28,20 +28,6 @@ namespace render {
       return capacity;
     }
 
-    std::uint64_t checkedProduct(std::uint64_t count, std::size_t bytesPerRecord) {
-      return render::detail::checkedProduct(count, static_cast<std::uint64_t>(bytesPerRecord),
-                                            "tracing path-state layout byte size overflows");
-    }
-
-    std::uint64_t checkedByteProduct(std::uint64_t count, std::uint64_t bytesPerItem) {
-      return render::detail::checkedProduct(count, bytesPerItem,
-                                            "resident path compaction byte size overflows");
-    }
-
-    std::uint64_t checkedAdd(std::uint64_t a, std::uint64_t b) {
-      return render::detail::checkedAdd(a, b, "tracing path-state layout byte size overflows");
-    }
-
     using core::util::nonEmptyLabel;
 
     std::uint64_t pathCountFor(std::size_t size) {
@@ -71,19 +57,22 @@ namespace render {
   }
 
   std::uint64_t TracingPathStateLayout::pathStateBytes() const {
-    return checkedProduct(1, bytesPerPathState(activeFormat));
+    return detail::checkedByteSizeProduct(1, bytesPerPathState(activeFormat),
+                                          "tracing path-state layout");
   }
 
   std::uint64_t TracingPathStateLayout::activeBytes() const {
-    return checkedProduct(checkedCapacity(capacity), bytesPerPathState(activeFormat));
+    return detail::checkedByteSizeProduct(
+      checkedCapacity(capacity), bytesPerPathState(activeFormat), "tracing path-state layout");
   }
 
   std::uint64_t TracingPathStateLayout::nextBytes() const {
-    return checkedProduct(checkedCapacity(capacity), bytesPerPathState(nextFormat));
+    return detail::checkedByteSizeProduct(checkedCapacity(capacity), bytesPerPathState(nextFormat),
+                                          "tracing path-state layout");
   }
 
   std::uint64_t TracingPathStateLayout::totalBytes() const {
-    return checkedAdd(activeBytes(), nextBytes());
+    return detail::checkedByteSizeAdd(activeBytes(), nextBytes(), "tracing path-state layout");
   }
 
   void TracingPathStateLayout::validate() const {
@@ -176,19 +165,23 @@ namespace render {
   }
 
   std::uint64_t ResidentPathCompactionContract::retainedIndexBytes() const {
-    return checkedByteProduct(retainedPathCount(), sizeof(std::uint32_t));
+    return detail::checkedByteSizeProduct(retainedPathCount(), sizeof(std::uint32_t),
+                                          "resident path compaction");
   }
 
   std::uint64_t ResidentPathCompactionContract::inputResidentPathStateBytes() const {
-    return checkedByteProduct(m_inputPathCount, m_pathStateBytesPerPath);
+    return detail::checkedByteSizeProduct(m_inputPathCount, m_pathStateBytesPerPath,
+                                          "resident path compaction");
   }
 
   std::uint64_t ResidentPathCompactionContract::retainedResidentPathStateBytes() const {
-    return checkedByteProduct(retainedPathCount(), m_pathStateBytesPerPath);
+    return detail::checkedByteSizeProduct(retainedPathCount(), m_pathStateBytesPerPath,
+                                          "resident path compaction");
   }
 
   std::uint64_t ResidentPathCompactionContract::removedResidentPathStateBytes() const {
-    return checkedByteProduct(removedPathCount(), m_pathStateBytesPerPath);
+    return detail::checkedByteSizeProduct(removedPathCount(), m_pathStateBytesPerPath,
+                                          "resident path compaction");
   }
 
   ResidentPathCompactionContract::ResidentPathCompactionContract(

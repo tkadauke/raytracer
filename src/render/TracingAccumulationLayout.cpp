@@ -3,8 +3,6 @@
 #include "CountArithmetic.h"
 #include "core/util/StringUtil.h"
 
-#include <limits>
-
 namespace render {
   namespace {
     using core::util::nonEmptyLabel;
@@ -15,14 +13,7 @@ namespace render {
       }
       const auto w = static_cast<std::uint64_t>(width);
       const auto h = static_cast<std::uint64_t>(height);
-      if (w > std::numeric_limits<std::uint64_t>::max() / h) {
-        throw std::overflow_error("tracing accumulation layout dimensions overflow");
-      }
-      return w * h;
-    }
-
-    std::uint64_t checkedAdd(std::uint64_t a, std::uint64_t b) {
-      return render::detail::checkedAdd(a, b, "tracing accumulation layout byte size overflows");
+      return detail::checkedProduct(w, h, "tracing accumulation layout dimensions overflow");
     }
 
   }
@@ -64,11 +55,15 @@ namespace render {
   }
 
   std::uint64_t TracingAccumulationLayout::accumulationBytes() const {
-    return checkedAdd(checkedAdd(colorSumBytes(), sampleCountBytes()), momentBytes());
+    return detail::checkedByteSizeAdd(detail::checkedByteSizeAdd(colorSumBytes(),
+                                                                 sampleCountBytes(),
+                                                                 "tracing accumulation layout"),
+                                      momentBytes(), "tracing accumulation layout");
   }
 
   std::uint64_t TracingAccumulationLayout::totalBytes() const {
-    return checkedAdd(accumulationBytes(), resolveBytes());
+    return detail::checkedByteSizeAdd(accumulationBytes(), resolveBytes(),
+                                      "tracing accumulation layout");
   }
 
   void TracingAccumulationLayout::validate() const {
