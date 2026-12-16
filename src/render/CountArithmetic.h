@@ -53,6 +53,21 @@ namespace render::detail {
     return count * bytesPerItem;
   }
 
+  inline std::uint64_t checkedCountProduct(std::uint64_t left, std::uint64_t right,
+                                           const std::string& label) {
+    return checkedProduct(left, right, label + " count overflows");
+  }
+
+  inline std::uint64_t checkedByteSizeAdd(std::uint64_t left, std::uint64_t right,
+                                          const std::string& label) {
+    return checkedAdd(left, right, label + " byte size overflows");
+  }
+
+  inline std::uint64_t checkedByteSizeProduct(std::uint64_t count, std::uint64_t bytesPerItem,
+                                              const std::string& label) {
+    return checkedProduct(count, bytesPerItem, label + " byte size overflows");
+  }
+
   template<typename Actual>
   inline void validateResultCount(Actual actual, std::uint64_t expected, const char* message) {
     if (static_cast<std::uint64_t>(actual) != expected) {
