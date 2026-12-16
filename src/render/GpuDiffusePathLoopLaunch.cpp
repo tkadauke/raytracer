@@ -19,37 +19,33 @@ namespace render {
 
     using render::detail::checkedU32;
 
-    std::uint64_t checkedAdd(std::uint64_t left, std::uint64_t right, const char* label) {
-      return render::detail::checkedAdd(left, right, std::string(label) + " byte size overflows");
-    }
-
-    std::uint64_t checkedProduct(std::uint64_t count, std::uint64_t bytes, const char* label) {
-      return render::detail::checkedProduct(count, bytes, std::string(label) + " byte size overflows");
-    }
+    using render::detail::checkedByteSizeAdd;
+    using render::detail::checkedByteSizeProduct;
 
     std::uint64_t pathStateBytes(std::uint64_t pathCount, const char* label) {
-      return checkedProduct(pathCount, sizeof(GpuDiffusePathStateRecord), label);
+      return checkedByteSizeProduct(pathCount, sizeof(GpuDiffusePathStateRecord), label);
     }
 
     std::uint64_t denoiserFeatureRecordBytes(std::uint64_t pixelCount) {
-      return checkedProduct(pixelCount, sizeof(GpuDiffusePathDenoiserFeatureRecord),
-                            "denoiser feature record");
+      return checkedByteSizeProduct(pixelCount, sizeof(GpuDiffusePathDenoiserFeatureRecord),
+                                    "denoiser feature record");
     }
 
     std::uint64_t activePathCountBytes(std::uint64_t maxDepth) {
-      return checkedProduct(maxDepth, sizeof(std::uint32_t), "active path depth count");
+      return checkedByteSizeProduct(maxDepth, sizeof(std::uint32_t), "active path depth count");
     }
 
     std::uint64_t radianceDeltaSquaredBytes(std::uint64_t pathCount, std::uint64_t maxDepth) {
       const std::uint64_t recordCount =
-        checkedProduct(pathCount, maxDepth, "radiance-delta record count");
-      return checkedProduct(recordCount, sizeof(float), "radiance-delta squared");
+        checkedByteSizeProduct(pathCount, maxDepth, "radiance-delta record count");
+      return checkedByteSizeProduct(recordCount, sizeof(float), "radiance-delta squared");
     }
 
     std::uint64_t retainedIndexBytes(std::uint64_t pathCount) {
       const std::uint64_t retainedIndexCount =
-        checkedAdd(pathCount, 1u, "retained path index count");
-      return checkedProduct(retainedIndexCount, sizeof(std::uint32_t), "retained path index");
+        checkedByteSizeAdd(pathCount, 1u, "retained path index count");
+      return checkedByteSizeProduct(retainedIndexCount, sizeof(std::uint32_t),
+                                    "retained path index");
     }
 
     template<typename Record>
@@ -135,9 +131,9 @@ namespace render {
       if (settings.captureDiagnostics) {
         plan.buffers.activePathStateBytes = pathStateBytes(initialPathCount, "active path state");
         plan.buffers.nextPathStateBytes = pathStateBytes(initialPathCount, "next path state");
-        plan.buffers.stepRecordBytes =
-          checkedProduct(checkedProduct(initialPathCount, maxDepth, "path-step record count"),
-                         sizeof(GpuDiffusePathStepRecord), "path-step record");
+        plan.buffers.stepRecordBytes = checkedByteSizeProduct(
+          checkedByteSizeProduct(initialPathCount, maxDepth, "path-step record count"),
+          sizeof(GpuDiffusePathStepRecord), "path-step record");
       }
       plan.buffers.retainedIndexBytes = retainedIndexBytes(initialPathCount);
       if (settings.captureDenoiserFeatures) {
@@ -152,26 +148,26 @@ namespace render {
       plan.buffers.accumulationBytes = accumulationLayout.totalBytes();
 
       plan.buffers.totalUploadBytes =
-        checkedAdd(plan.buffers.sceneUploadBytes, plan.buffers.initialPathStateBytes,
-                   "GPU diffuse path-loop upload");
+        checkedByteSizeAdd(plan.buffers.sceneUploadBytes, plan.buffers.initialPathStateBytes,
+                           "GPU diffuse path-loop upload");
 
       std::uint64_t residentBytes = plan.buffers.sceneUploadBytes;
-      residentBytes = checkedAdd(residentBytes, plan.buffers.activePathStateBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes = checkedAdd(residentBytes, plan.buffers.nextPathStateBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes =
-        checkedAdd(residentBytes, plan.buffers.stepRecordBytes, "GPU diffuse path-loop resident");
-      residentBytes = checkedAdd(residentBytes, plan.buffers.retainedIndexBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes = checkedAdd(residentBytes, plan.buffers.denoiserFeatureRecordBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes = checkedAdd(residentBytes, plan.buffers.activePathCountBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes = checkedAdd(residentBytes, plan.buffers.radianceDeltaSquaredBytes,
-                                 "GPU diffuse path-loop resident");
-      residentBytes =
-        checkedAdd(residentBytes, plan.buffers.accumulationBytes, "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.activePathStateBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.nextPathStateBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.stepRecordBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.retainedIndexBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.denoiserFeatureRecordBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.activePathCountBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.radianceDeltaSquaredBytes,
+                                         "GPU diffuse path-loop resident");
+      residentBytes = checkedByteSizeAdd(residentBytes, plan.buffers.accumulationBytes,
+                                         "GPU diffuse path-loop resident");
       plan.buffers.totalResidentBytes = residentBytes;
 
       return plan;
@@ -224,8 +220,8 @@ namespace render {
       const std::string countLabel = std::string(label) + " count";
       const std::uint32_t result = checkedU32(byteOffset, offsetLabel.c_str());
       countField = checkedU32(count, countLabel.c_str());
-      byteOffset =
-        checkedAdd(byteOffset, checkedProduct(count, sizeof(Record), label), "geometry section");
+      byteOffset = checkedByteSizeAdd(
+        byteOffset, checkedByteSizeProduct(count, sizeof(Record), label), "geometry section");
       return result;
     }
   }
