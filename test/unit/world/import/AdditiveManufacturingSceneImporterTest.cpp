@@ -2,6 +2,7 @@
 
 #include "core/geometry/Mesh.h"
 #include "render/primitives/MeshPrimitive.h"
+#include "test/helpers/TempTree.h"
 #include "world/import/AdditiveManufacturingSceneImporter.h"
 #include "world/objects/CompiledPrimitive.h"
 #include "world/objects/Scene.h"
@@ -49,5 +50,30 @@ namespace AdditiveManufacturingSceneImporterTest {
     ASSERT_NE(nullptr, primitive);
     ASSERT_NE(nullptr, primitive->mesh());
     EXPECT_EQ(2u, primitive->mesh()->faces().size());
+  }
+
+  TEST(AdditiveManufacturingSceneImporter, RejectsAsciiStlWithoutTriangles) {
+    test::TempTree tree("additive-empty-ascii-stl-");
+    const auto path = tree.write("empty.stl", "solid empty\nendsolid empty\n");
+    world::AdditiveManufacturingSceneImporter importer;
+
+    const auto result = importer.importFile(QString::fromStdString(path.string()));
+
+    ASSERT_TRUE(result.failed());
+    ASSERT_EQ(1u, result.diagnostics().size());
+    EXPECT_TRUE(result.diagnostics().front().message.contains("ASCII STL did not contain any facets"));
+  }
+
+  TEST(AdditiveManufacturingSceneImporter, RejectsBinaryStlWithoutTriangles) {
+    test::TempTree tree("additive-empty-binary-stl-");
+    const auto path = tree.write("empty.stl", std::string(84, '\0'));
+    world::AdditiveManufacturingSceneImporter importer;
+
+    const auto result = importer.importFile(QString::fromStdString(path.string()));
+
+    ASSERT_TRUE(result.failed());
+    ASSERT_EQ(1u, result.diagnostics().size());
+    EXPECT_TRUE(
+      result.diagnostics().front().message.contains("binary STL did not contain any triangles"));
   }
 }
