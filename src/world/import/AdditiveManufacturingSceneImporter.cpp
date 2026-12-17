@@ -110,7 +110,12 @@ namespace {
   MeshDocument parseStl(const QByteArray& bytes) {
     std::istringstream input(std::string(bytes.constData(), static_cast<std::size_t>(bytes.size())));
     MeshDocument document;
-    core::formats::stl::StlFile(input, document.mesh);
+    const core::formats::stl::StlFile file(input, document.mesh);
+    if (document.mesh.faces().empty()) {
+      if (file.encoding() == core::formats::stl::StlEncoding::Ascii)
+        throw std::runtime_error("ASCII STL did not contain any facets");
+      throw std::runtime_error("binary STL did not contain any triangles");
+    }
     document.formatName = QStringLiteral("STL mesh");
     document.properties = QJsonObject{{"sourceFormat", "stl"}};
     return document;
