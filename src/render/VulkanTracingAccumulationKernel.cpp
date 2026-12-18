@@ -42,21 +42,9 @@ namespace render {
     }
 
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
-    struct Rgba32f {
-      float r{0.0f};
-      float g{0.0f};
-      float b{0.0f};
-      float a{0.0f};
-    };
+    using Rgba32f = std::array<float, 4>;
 
-    Rgba32f toRgba32f(const Colord& color) {
-      return {static_cast<float>(color.r()), static_cast<float>(color.g()),
-              static_cast<float>(color.b()), 0.0f};
-    }
-
-    Colord toColor(const Rgba32f& color) {
-      return Colord(color.r, color.g, color.b);
-    }
+    static_assert(sizeof(Rgba32f) == 4 * sizeof(float));
 
     class VulkanAccumulationRuntime final : public render::detail::VulkanComputeHelper {
     public:
@@ -269,7 +257,7 @@ namespace render {
           std::vector<Rgba32f> samples;
           samples.reserve(frame.size());
           for (const Colord& color : frame) {
-            samples.push_back(toRgba32f(color));
+            samples.push_back(color.toFloat4(0.0f));
           }
 
           SmokeBuffer sampleBuffer =
@@ -316,7 +304,7 @@ namespace render {
         result.diagnostics.recordReadback(byteCount<Rgba32f>(pixels));
         result.colorSums.reserve(colorSums.size());
         for (const Rgba32f& color : colorSums) {
-          result.colorSums.push_back(toColor(color));
+          result.colorSums.emplace_back(color);
         }
 
         result.sampleCounts = readBackRecords<std::uint32_t>(
@@ -331,7 +319,7 @@ namespace render {
           result.diagnostics.recordReadback(byteCount<Rgba32f>(pixels));
           result.secondMoments.reserve(moments.size());
           for (const Rgba32f& color : moments) {
-            result.secondMoments.push_back(toColor(color));
+            result.secondMoments.emplace_back(color);
           }
         }
 
