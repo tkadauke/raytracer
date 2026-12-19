@@ -303,9 +303,18 @@ namespace engine::graph {
         path, jsonError);
     }
 
-    std::vector<RenderFeatureKind> featureArrayFromJson(const QJsonObject& object, const char* key,
-                                                        const std::string& path) {
-      std::vector<RenderFeatureKind> result;
+    template<class Value>
+    void reserveForArray(std::vector<Value>& result, int size) {
+      result.reserve(static_cast<std::size_t>(size));
+    }
+
+    template<class Value>
+    void reserveForArray(std::set<Value>&, int) {}
+
+    template<class Container, class Transform>
+    Container stringArrayFromJson(const QJsonObject& object, const char* key,
+                                  const std::string& path, Transform&& transform) {
+      Container result;
       const auto value = object.value(key);
       if (value.isUndefined())
         return result;
@@ -313,90 +322,55 @@ namespace engine::graph {
         jsonError(path + "." + key, "expected array");
 
       const auto array = value.toArray();
-      result.reserve(static_cast<std::size_t>(array.size()));
+      reserveForArray(result, array.size());
       for (int i = 0; i < array.size(); ++i) {
+        const std::string elementPath = path + "." + key + "[" + std::to_string(i) + "]";
         if (!array.at(i).isString())
-          jsonError(path + "." + key + "[" + std::to_string(i) + "]", "expected string");
-        result.push_back(array.at(i).toString().toStdString());
+          jsonError(elementPath, "expected string");
+        result.insert(result.end(), transform(array.at(i).toString().toStdString(), elementPath));
       }
       return result;
+    }
+
+    std::vector<RenderFeatureKind> featureArrayFromJson(const QJsonObject& object, const char* key,
+                                                        const std::string& path) {
+      return stringArrayFromJson<std::vector<RenderFeatureKind>>(
+        object, key, path, [](std::string value, const std::string&) { return value; });
     }
 
     std::vector<RenderViewMode> viewModeArrayFromJson(const QJsonObject& object, const char* key,
                                                       const std::string& path) {
-      std::vector<RenderViewMode> result;
-      const auto value = object.value(key);
-      if (value.isUndefined())
-        return result;
-      if (!value.isArray())
-        jsonError(path + "." + key, "expected array");
-
-      const auto array = value.toArray();
-      result.reserve(static_cast<std::size_t>(array.size()));
-      for (int i = 0; i < array.size(); ++i) {
-        if (!array.at(i).isString())
-          jsonError(path + "." + key + "[" + std::to_string(i) + "]", "expected string");
-        result.push_back(viewModeFromJson(array.at(i).toString().toStdString(),
-                                          path + "." + key + "[" + std::to_string(i) + "]"));
-      }
-      return result;
+      return stringArrayFromJson<std::vector<RenderViewMode>>(
+        object, key, path,
+        [](const std::string& value, const std::string& elementPath) {
+          return viewModeFromJson(value, elementPath);
+        });
     }
 
     std::vector<ResourceRead> readsFromJson(const QJsonObject& object, const char* key,
                                             const std::string& path) {
-      std::vector<ResourceRead> result;
-      const auto value = object.value(key);
-      if (value.isUndefined())
-        return result;
-      if (!value.isArray())
-        jsonError(path + "." + key, "expected array");
-
-      const auto array = value.toArray();
-      result.reserve(static_cast<std::size_t>(array.size()));
-      for (int i = 0; i < array.size(); ++i) {
-        if (!array.at(i).isString())
-          jsonError(path + "." + key + "[" + std::to_string(i) + "]", "expected string");
-        result.push_back({array.at(i).toString().toStdString()});
-      }
-      return result;
+      return stringArrayFromJson<std::vector<ResourceRead>>(
+        object, key, path,
+        [](std::string value, const std::string&) { return ResourceRead{std::move(value)}; });
     }
 
     std::vector<ResourceWrite> writesFromJson(const QJsonObject& object, const char* key,
                                               const std::string& path) {
-      std::vector<ResourceWrite> result;
-      const auto value = object.value(key);
-      if (value.isUndefined())
-        return result;
-      if (!value.isArray())
-        jsonError(path + "." + key, "expected array");
-
-      const auto array = value.toArray();
-      result.reserve(static_cast<std::size_t>(array.size()));
-      for (int i = 0; i < array.size(); ++i) {
-        if (!array.at(i).isString())
-          jsonError(path + "." + key + "[" + std::to_string(i) + "]", "expected string");
-        result.push_back({array.at(i).toString().toStdString()});
-      }
-      return result;
+      return stringArrayFromJson<std::vector<ResourceWrite>>(
+        object, key, path,
+        [](std::string value, const std::string&) { return ResourceWrite{std::move(value)}; });
     }
 
     std::set<RenderResourceDomain>
     resourceDomainSetFromJson(const QJsonObject& object, const char* key, const std::string& path) {
-      std::set<RenderResourceDomain> result;
       const auto value = object.value(key);
       if (value.isUndefined())
         return {RenderResourceDomain::CPU};
-      if (!value.isArray())
-        jsonError(path + "." + key, "expected array");
-
-      const auto array = value.toArray();
-      for (int i = 0; i < array.size(); ++i) {
-        if (!array.at(i).isString())
-          jsonError(path + "." + key + "[" + std::to_string(i) + "]", "expected string");
-        result.insert(resourceDomainFromJson(array.at(i).toString().toStdString(),
-                                             path + "." + key + "[" + std::to_string(i) + "]"));
-      }
-      return result;
+      return stringArrayFromJson<std::set<RenderResourceDomain>>(
+        object, key, path,
+        [](const std::string& domain, const std::string& elementPath) {
+          return resourceDomainFromJson(domain, elementPath);
+        });
     }
   }
 
