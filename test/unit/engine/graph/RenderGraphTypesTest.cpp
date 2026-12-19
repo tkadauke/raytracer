@@ -752,6 +752,19 @@ namespace RenderGraphTypesTest {
     EXPECT_FALSE(legacy.canRunConcurrently);
   }
 
+  TEST(RenderPassNode, RejectsNonStringArrayElementsWithIndexedPath) {
+    const QJsonObject json{{"reads", QJsonArray{"color", 7.0}}};
+
+    try {
+      static_cast<void>(RenderPassNode::fromJson(json));
+      FAIL() << "Expected malformed resource read rejection";
+    } catch (const std::runtime_error& error) {
+      const std::string message = error.what();
+      EXPECT_NE(std::string::npos, message.find("pass.reads[1]"));
+      EXPECT_NE(std::string::npos, message.find("expected string"));
+    }
+  }
+
   TEST(RenderIntent, RejectsUnknownPostProcessAA) {
     QJsonObject json;
     json["postProcessAA"] = "mlaa";
