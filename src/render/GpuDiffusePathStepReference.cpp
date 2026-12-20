@@ -127,17 +127,6 @@ namespace {
     result.maxRadianceDeltaPerDepth.push_back(step.maxRadianceDelta);
   }
 
-  double sample1D(const GpuDiffusePathStateRecord& pathState, std::uint32_t dimension) {
-    return GpuSampleStream::sample1D(GpuSampleCoordinate{pathState.sampleSeed, pathState.pixelIndex,
-                                                         pathState.primarySampleIndex, dimension,
-                                                         /*component=*/0});
-  }
-
-  Vector2d sample2D(const GpuDiffusePathStateRecord& pathState, std::uint32_t dimension) {
-    return GpuSampleStream::sample2D(pathState.sampleSeed, pathState.pixelIndex,
-                                     pathState.primarySampleIndex, dimension);
-  }
-
   using render::detail::concentricMapToDisc;
 
   struct PrimaryPathBasis {
@@ -1656,8 +1645,9 @@ GpuDiffusePathStepReference::step(const GpuTracingSceneSections& scene,
       const std::uint32_t configuredDirectLightSamples = directLightSampleCount(settings);
       for (std::uint32_t sampleIndex = 0; sampleIndex != configuredDirectLightSamples;
            ++sampleIndex) {
-        const double selectionSample =
-          sample1D(pathState, directLightSelectionDimension(pathState, sampleIndex));
+        const double selectionSample = GpuSampleStream::sample1D(
+          pathState.sampleSeed, pathState.pixelIndex, pathState.primarySampleIndex,
+          directLightSelectionDimension(pathState, sampleIndex));
         const GpuCompiledLightSelection selectedLight =
           selectGpuCompiledLight(scene, lightSelection, selectionSample);
         if (!selectedLight.valid || selectedLight.lightIndex >= scene.lights.size() ||
@@ -1666,8 +1656,9 @@ GpuDiffusePathStepReference::step(const GpuTracingSceneSections& scene,
         }
         const GpuCompiledLightSample light = sampleLight(
           scene.lights[selectedLight.lightIndex], point,
-          sample2D(pathState,
-                   directLightSurfaceDimension(pathState, selectedLight.lightIndex, sampleIndex)));
+          GpuSampleStream::sample2D(
+            pathState.sampleSeed, pathState.pixelIndex, pathState.primarySampleIndex,
+            directLightSurfaceDimension(pathState, selectedLight.lightIndex, sampleIndex)));
         if (light.valid()) {
           result.metrics.directLightVisibilityExecutionPath = kPackedCpuExecutionPath;
           result.metrics.directLightContributionExecutionPath = kCpuRecordExecutionPath;
@@ -1751,8 +1742,9 @@ GpuDiffusePathStepReference::step(const GpuTracingSceneSections& scene,
     }
 
     if (materialKind == GpuTracingMaterialKind::Transparent) {
-      const Vector2d bsdfSample =
-        sample2D(pathState, sampleDimension(pathState, kBsdfSampleDimensionOffset));
+      const Vector2d bsdfSample = GpuSampleStream::sample2D(
+        pathState.sampleSeed, pathState.pixelIndex, pathState.primarySampleIndex,
+        sampleDimension(pathState, kBsdfSampleDimensionOffset));
       const DeltaContinuation delta =
         transparentContinuation(material, wi, normal, std::clamp(bsdfSample.x(), 0.0, 1.0));
       Colord nextThroughput = throughput * delta.weight;
@@ -1787,8 +1779,9 @@ GpuDiffusePathStepReference::step(const GpuTracingSceneSections& scene,
       continue;
     }
 
-    const Vector2d bsdfSample =
-      sample2D(pathState, sampleDimension(pathState, kBsdfSampleDimensionOffset));
+    const Vector2d bsdfSample = GpuSampleStream::sample2D(
+      pathState.sampleSeed, pathState.pixelIndex, pathState.primarySampleIndex,
+      sampleDimension(pathState, kBsdfSampleDimensionOffset));
     const Vector3d wo = sampleFiniteBsdfDirection(material, normal, wi, bsdfSample);
     const double pdf = GpuTracingBsdfEvaluator::finiteBsdfPdf(material, normal, wi, wo);
     const double normalDotOut = normal * wo;
@@ -1796,8 +1789,9 @@ GpuDiffusePathStepReference::step(const GpuTracingSceneSections& scene,
     Colord nextThroughput =
       pdf <= 0.0 ? Colord::black() : throughput * (bsdf * (normalDotOut / pdf));
     if (pathState.depth >= settings.russianRouletteDepth) {
-      const double roulette =
-        sample1D(pathState, sampleDimension(pathState, kContinuationDimensionOffset));
+      const double roulette = GpuSampleStream::sample1D(
+        pathState.sampleSeed, pathState.pixelIndex, pathState.primarySampleIndex,
+        sampleDimension(pathState, kContinuationDimensionOffset));
       const PathContinuation continuation = pathContinuation(nextThroughput, roulette);
       nextThroughput = continuedThroughput(nextThroughput, continuation);
     }

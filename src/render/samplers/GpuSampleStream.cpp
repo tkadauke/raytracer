@@ -41,11 +41,17 @@ namespace render {
     return static_cast<double>(hash(coordinate) >> 8u) * kOneOverTwoTo24;
   }
 
+  double GpuSampleStream::sample1D(std::uint32_t seed, std::uint32_t pixelIndex,
+                                   std::uint32_t primarySampleIndex,
+                                   std::uint32_t dimension) noexcept {
+    return sample1D(GpuSampleCoordinate{seed, pixelIndex, primarySampleIndex, dimension,
+                                        /*component=*/0});
+  }
+
   Vector2d GpuSampleStream::sample2D(std::uint32_t seed, std::uint32_t pixelIndex,
                                      std::uint32_t primarySampleIndex,
                                      std::uint32_t dimension) noexcept {
-    return Vector2d(sample1D(GpuSampleCoordinate{seed, pixelIndex, primarySampleIndex, dimension,
-                                                 /*component=*/0}),
+    return Vector2d(sample1D(seed, pixelIndex, primarySampleIndex, dimension),
                     sample1D(GpuSampleCoordinate{seed, pixelIndex, primarySampleIndex, dimension,
                                                  /*component=*/1}));
   }
@@ -57,17 +63,14 @@ namespace render {
   }
 
   double GpuSampleStream::next1D() {
-    const double sample = sample1D(
-      GpuSampleCoordinate{m_seed, m_pixelIndex, m_primarySampleIndex, m_dim, /*component=*/0});
+    const double sample = sample1D(m_seed, m_pixelIndex, m_primarySampleIndex, m_dim);
     ++m_dim;
     return sample;
   }
 
   SampleStream::PrimarySample GpuSampleStream::primarySample() {
     const Vector2d pixelSample = sample2D(m_seed, m_pixelIndex, m_primarySampleIndex, m_dim);
-    const double timeSample =
-      sample1D(GpuSampleCoordinate{m_seed, m_pixelIndex, m_primarySampleIndex, m_dim + 1u,
-                                   /*component=*/0});
+    const double timeSample = sample1D(m_seed, m_pixelIndex, m_primarySampleIndex, m_dim + 1u);
     m_dim += 2u;
     return SampleStream::PrimarySample{pixelSample, timeSample};
   }

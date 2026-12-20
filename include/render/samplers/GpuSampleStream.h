@@ -33,6 +33,8 @@ namespace render {
     static std::uint32_t pcgHash32(std::uint32_t input) noexcept;
     static std::uint32_t hash(const GpuSampleCoordinate& coordinate) noexcept;
     static double sample1D(const GpuSampleCoordinate& coordinate) noexcept;
+    static double sample1D(std::uint32_t seed, std::uint32_t pixelIndex,
+                           std::uint32_t primarySampleIndex, std::uint32_t dimension) noexcept;
     static Vector2d sample2D(std::uint32_t seed, std::uint32_t pixelIndex,
                              std::uint32_t primarySampleIndex, std::uint32_t dimension) noexcept;
     static std::uint32_t narrowDimension(std::uint64_t dimension) noexcept;
@@ -44,7 +46,6 @@ namespace render {
     double sample1D(SampleDimension dimension, std::uint64_t index = 0) override;
 
   private:
-
     std::uint32_t m_seed;
     std::uint32_t m_pixelIndex;
     std::uint32_t m_primarySampleIndex;

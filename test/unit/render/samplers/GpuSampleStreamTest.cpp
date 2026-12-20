@@ -37,6 +37,10 @@ namespace GpuSampleStreamTest {
 
     EXPECT_EQ(1925028672u, GpuSampleStream::hash(coordinate));
     EXPECT_DOUBLE_EQ(7519643.0 / 16777216.0, GpuSampleStream::sample1D(coordinate));
+    EXPECT_DOUBLE_EQ(GpuSampleStream::sample1D(coordinate),
+                     GpuSampleStream::sample1D(coordinate.seed, coordinate.pixelIndex,
+                                               coordinate.primarySampleIndex,
+                                               coordinate.dimension));
     EXPECT_EQ(GpuSampleStream::hash(coordinate), GpuSampleStream::hash(coordinate));
     EXPECT_DOUBLE_EQ(GpuSampleStream::sample1D(coordinate), GpuSampleStream::sample1D(coordinate));
 

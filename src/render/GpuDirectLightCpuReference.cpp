@@ -19,17 +19,6 @@ namespace render {
     static_assert(alignof(GpuDirectLightContributionRecord) == 16);
     static_assert(sizeof(GpuDirectLightContributionRecord) % 16 == 0);
 
-    Vector2d gpuSample2D(const GpuDirectLightSampleStateRecord& sample, std::uint32_t dimension) {
-      return GpuSampleStream::sample2D(sample.seed, sample.pixelIndex, sample.primarySampleIndex,
-                                       dimension);
-    }
-
-    double gpuSample1D(const GpuDirectLightSampleStateRecord& sample, std::uint32_t dimension) {
-      return GpuSampleStream::sample1D(GpuSampleCoordinate{sample.seed, sample.pixelIndex,
-                                                           sample.primarySampleIndex, dimension,
-                                                           /*component=*/0});
-    }
-
     GpuDirectLightVisibilityRecord invalidVisibility(std::uint32_t workIndex,
                                                      std::uint32_t lightIndex = 0) {
       GpuDirectLightVisibilityRecord visibility;
@@ -53,7 +42,8 @@ namespace render {
         const std::uint32_t surfaceDimension =
           static_cast<std::uint32_t>(gpuDirectLightSurfaceSampleDimension(
             work.sample.bounce, lightIndex, work.sample.directSampleIndex));
-        lightSample = gpuSample2D(work.sample, surfaceDimension);
+        lightSample = GpuSampleStream::sample2D(work.sample.seed, work.sample.pixelIndex,
+                                                work.sample.primarySampleIndex, surfaceDimension);
       }
 
       const GpuCompiledLightSample sample = sampleGpuCompiledLight(light, point, lightSample);
@@ -107,7 +97,9 @@ namespace render {
   makeGpuDirectLightCpuVisibilityRecord(const GpuTracingSceneSections& scene,
                                         const GpuDirectLightWorkRecord& work,
                                         std::uint32_t workIndex) {
-    const double selectionSample = gpuSample1D(work.sample, work.sample.lightSelectionDimension);
+    const double selectionSample = GpuSampleStream::sample1D(
+      work.sample.seed, work.sample.pixelIndex, work.sample.primarySampleIndex,
+      work.sample.lightSelectionDimension);
     const GpuCompiledLightSelection selection =
       selectGpuCompiledLight(scene, work.lightSelection, selectionSample);
     if (!selection.valid || selection.lightIndex >= scene.lights.size()) {
