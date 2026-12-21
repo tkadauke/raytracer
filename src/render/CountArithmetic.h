@@ -20,6 +20,15 @@ namespace render::detail {
     return lhs * rhs;
   }
 
+  inline std::uint64_t saturatedByteSize(std::uint64_t count, std::uint64_t bytesPerItem) {
+    return saturatedProduct(count, bytesPerItem);
+  }
+
+  template<typename Value>
+  inline std::uint64_t saturatedByteSize(std::uint64_t count) {
+    return saturatedByteSize(count, sizeof(Value));
+  }
+
   inline std::uint64_t saturatedSubtract(std::uint64_t value, std::uint64_t amount) {
     return value > amount ? value - amount : 0;
   }

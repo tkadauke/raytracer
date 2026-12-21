@@ -3,13 +3,15 @@
 This directory contains active or parked plans. Plans that have met their
 acceptance criteria live in [`complete/`](complete/).
 
-> **Implementation audit:** 2026-12-14, through `18633ab8`. Every plan's
+> **Implementation audit:** 2026-12-21, through `38302aca`. Every plan's
 > status, checklist, and the table below were re-checked against the code.
-> Since the previous audit (`b9895d8a`, 2026-12-07), changes have consolidated
-> JSON, STL, glTF, raster-enum, vector, and camera/view-plane helpers and added
-> focused regression tests. They do not implement any remaining active-plan
-> acceptance criterion. The "Still missing" columns are therefore unchanged
-> and no plan moved to `complete/`.
+> Since the previous audit (`18633ab8`, 2026-12-14), changes have consolidated
+> checked render-count arithmetic, STL/additive-import parsing, glTF/vector
+> conversion, render-graph JSON attachment handling, Vulkan tracing helpers,
+> and GPU sample-coordinate helpers, with focused regression coverage. These
+> behavior-preserving changes do not implement any remaining active-plan or
+> roadmap acceptance criterion. The "Still missing" columns are therefore
+> unchanged and no plan moved to `complete/`.
 
 ## Active plans
 

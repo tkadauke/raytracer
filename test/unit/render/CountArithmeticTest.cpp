@@ -41,4 +41,16 @@ namespace render::detail {
     EXPECT_EQ(13u, checkedByteSizeAdd(6, 7, "bytes"));
     EXPECT_EQ(42u, checkedByteSizeProduct(6, 7, "bytes"));
   }
+
+  TEST(CountArithmeticTest, SaturatedByteSizeAcceptsRuntimeAndRecordSizes) {
+    EXPECT_EQ(42u, saturatedByteSize(6, 7));
+    EXPECT_EQ(6u * sizeof(std::uint32_t), saturatedByteSize<std::uint32_t>(6));
+  }
+
+  TEST(CountArithmeticTest, SaturatedByteSizeClampsOverflow) {
+    const auto maximum = std::numeric_limits<std::uint64_t>::max();
+
+    EXPECT_EQ(maximum, saturatedByteSize(maximum, 2));
+    EXPECT_EQ(maximum, saturatedByteSize<std::uint32_t>(maximum));
+  }
 }

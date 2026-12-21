@@ -110,10 +110,6 @@ namespace {
     return std::max(1u, settings.directLightSamples);
   }
 
-  std::uint64_t saturatedPathStateBytes(std::uint64_t count) {
-    return render::detail::saturatedProduct(count, sizeof(GpuDiffusePathStateRecord));
-  }
-
   void recordStepRadianceDelta(GpuDiffusePathStepResult& result, const Colord& before,
                                const GpuDiffusePathStateRecord& after) {
     const double deltaSquared = before.squaredDistanceTo(Colord(after.accumulatedRadiance));
@@ -1246,19 +1242,19 @@ std::uint64_t GpuDiffusePathLoopResult::pathStateBytesPerPath() const {
 }
 
 std::uint64_t GpuDiffusePathLoopResult::residentPathStateBytes() const {
-  return saturatedPathStateBytes(initialPathCount);
+  return detail::saturatedByteSize<GpuDiffusePathStateRecord>(initialPathCount);
 }
 
 std::uint64_t GpuDiffusePathLoopResult::inputPathStateBytes() const {
-  return saturatedPathStateBytes(inputPathCount());
+  return detail::saturatedByteSize<GpuDiffusePathStateRecord>(inputPathCount());
 }
 
 std::uint64_t GpuDiffusePathLoopResult::retainedPathStateBytes() const {
-  return saturatedPathStateBytes(retainedPathCount());
+  return detail::saturatedByteSize<GpuDiffusePathStateRecord>(retainedPathCount());
 }
 
 std::uint64_t GpuDiffusePathLoopResult::removedPathStateBytes() const {
-  return saturatedPathStateBytes(removedPathCount());
+  return detail::saturatedByteSize<GpuDiffusePathStateRecord>(removedPathCount());
 }
 
 std::uint64_t GpuDiffusePathLoopResult::retainedPathIndexBytes() const {
