@@ -9,16 +9,6 @@
 #include <utility>
 
 namespace render {
-  namespace {
-    std::uint64_t saturatedByteProduct(std::size_t count, std::uint64_t bytesPerItem) {
-      return detail::saturatedProduct(static_cast<std::uint64_t>(count), bytesPerItem);
-    }
-
-    std::uint64_t retainedIndexBytesFor(std::size_t retainedPathCount) {
-      return saturatedByteProduct(retainedPathCount, sizeof(std::uint32_t));
-    }
-  }
-
   void WavefrontFrontierCompactionTiming::add(const WavefrontFrontierCompactionTiming& other) {
     uploadSeconds += other.uploadSeconds;
     kernelSeconds += other.kernelSeconds;
@@ -70,22 +60,22 @@ namespace render {
   }
 
   std::uint64_t WavefrontFrontierCompactionRequest::inputPathStateBytes() const {
-    return saturatedByteProduct(m_inputPathCount, m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(m_inputPathCount, m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionRequest::retainedPathStateBytes() const {
-    return saturatedByteProduct(m_retainedPathIndices.size(), m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(m_retainedPathIndices.size(), m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionRequest::removedPathStateBytes() const {
     const std::size_t removed = m_inputPathCount > m_retainedPathIndices.size()
                                   ? m_inputPathCount - m_retainedPathIndices.size()
                                   : 0;
-    return saturatedByteProduct(removed, m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(removed, m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionRequest::retainedIndexBytes() const {
-    return retainedIndexBytesFor(m_retainedPathIndices.size());
+    return detail::saturatedByteSize<std::uint32_t>(m_retainedPathIndices.size());
   }
 
   WavefrontFrontierCompactionResult WavefrontFrontierCompactionResult::hostCompaction(
@@ -144,19 +134,19 @@ namespace render {
   }
 
   std::uint64_t WavefrontFrontierCompactionResult::inputPathStateBytes() const {
-    return saturatedByteProduct(m_inputPathCount, m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(m_inputPathCount, m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionResult::retainedPathStateBytes() const {
-    return saturatedByteProduct(m_retainedPathIndices.size(), m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(m_retainedPathIndices.size(), m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionResult::removedPathStateBytes() const {
-    return saturatedByteProduct(removedPathCount(), m_pathStateBytesPerPath);
+    return detail::saturatedByteSize(removedPathCount(), m_pathStateBytesPerPath);
   }
 
   std::uint64_t WavefrontFrontierCompactionResult::retainedIndexBytes() const {
-    return retainedIndexBytesFor(m_retainedPathIndices.size());
+    return detail::saturatedByteSize<std::uint32_t>(m_retainedPathIndices.size());
   }
 
   const std::string& WavefrontFrontierCompactionResult::executionPath() const {
