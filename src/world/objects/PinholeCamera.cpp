@@ -14,10 +14,7 @@ namespace {
   constexpr double kMinimumViewPlaneTargetGap = 1.0;
 
   Vector3d normalizedOrDefault(const Vector3d& direction) {
-    if (direction.isUndefined() || direction.length() <= 1e-9) {
-      return Vector3d(0.75, 0.45, -1.0).normalized();
-    }
-    return direction.normalized();
+    return direction.normalizedOr(Vector3d(0.75, 0.45, -1.0).normalized(), 1e-9);
   }
 
   Vector3d cameraRightFor(const Vector3d& forward) {

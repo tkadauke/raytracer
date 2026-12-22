@@ -11,6 +11,9 @@ see `docs/modernize.md` §3.11 and `CLAUDE.md` for the rules.
 
 ### Added
 
+- `Vector::normalizedOr(fallback, tolerance)` replaces duplicated local
+  "normalize or use default direction" helpers in the pinhole camera wrapper and
+  glTF importer; behavior unchanged. — Claude Sonnet 5.5
 - Add rendercli CTest coverage for `--disable_feature` and drop it and `--sampler`
   from the option-coverage audit allowlist. — Claude Sonnet 5.5
 - `core::ArchiveAssetResolver` resolves importer asset references inside ZIP
