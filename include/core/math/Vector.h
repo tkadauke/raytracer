@@ -442,6 +442,22 @@ public:
   }
 
   /**
+    * @returns the normalized vector, or fallback when any component is NaN or
+    * the length is no larger than tolerance.
+    */
+  [[nodiscard]] inline VectorType normalizedOr(const VectorType& fallback,
+                                               const T& tolerance) const {
+    if (isUndefined()) {
+      return fallback;
+    }
+    const T len = length();
+    if (len <= tolerance) {
+      return fallback;
+    }
+    return derived() / len;
+  }
+
+  /**
     * For vector \f$v\f$, turns this into vector \f$\frac{v}{|v|}\f$, i.e. the
     * vector devided by its length, which is a unit vector with the same
     * direction as the original, but length 1. This method mutates the object.
