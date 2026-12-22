@@ -321,10 +321,7 @@ namespace world {
     }
 
     Vector3d normalizedDirectionOrDefault(const Matrix4d& transform, const Vector3d& local) {
-      const Vector3d direction = transform.transformDirection(local);
-      if (direction.length() <= 1e-9 || direction.isUndefined())
-        return Vector3d(0.0, 0.0, 1.0);
-      return direction.normalized();
+      return transform.transformDirection(local).normalizedOr(Vector3d(0.0, 0.0, 1.0), 1e-9);
     }
 
     std::size_t accessorStride(const core::gltf::Asset& asset,

@@ -1323,4 +1323,21 @@ namespace Vector4Test {
     vec.setW(5);
     ASSERT_EQ(Vector4<TypeParam>(3, 4, 2, 5), vec);
   }
+
+  TEST(Vector3NormalizedOr, NormalizesRegularVectors) {
+    const Vector3d fallback(0.0, 0.0, 1.0);
+    ASSERT_EQ(Vector3d(0.0, 1.0, 0.0), Vector3d(0.0, 5.0, 0.0).normalizedOr(fallback, 1e-9));
+  }
+
+  TEST(Vector3NormalizedOr, ReturnsFallbackForTinyOrZeroVectors) {
+    const Vector3d fallback(0.0, 0.0, 1.0);
+    ASSERT_EQ(fallback, Vector3d(0.0, 0.0, 0.0).normalizedOr(fallback, 1e-9));
+    ASSERT_EQ(fallback, Vector3d(1e-10, 0.0, 0.0).normalizedOr(fallback, 1e-9));
+  }
+
+  TEST(Vector3NormalizedOr, ReturnsFallbackForNaN) {
+    const Vector3d fallback(0.0, 0.0, 1.0);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    ASSERT_EQ(fallback, Vector3d(nan, 1.0, 0.0).normalizedOr(fallback, 1e-9));
+  }
 }
