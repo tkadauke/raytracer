@@ -35,6 +35,12 @@ bool Transformable::canHaveChild(Element* child) const {
   return dynamic_cast<Transformable*>(child) != nullptr;
 }
 
+bool Transformable::canContainSceneObject(const Element* child) const {
+  return dynamic_cast<const Surface*>(child) != nullptr ||
+         dynamic_cast<const Light*>(child) != nullptr ||
+         dynamic_cast<const Group*>(child) != nullptr;
+}
+
 void Transformable::leaveParent() {
   if (isGenerated())
     return;

@@ -30,9 +30,8 @@ namespace render {
                        int sampleY) const;
     double colorDistanceSquared(const Colord& a, const Colord& b) const;
     double gaussian(double distanceSquared, double sigma) const;
-    bool hasFeatureDimensions(const Buffer<Colord>* buffer, const DenoiserFrame& frame) const;
-    bool hasFeatureDimensions(const Buffer<Vector3d>* buffer, const DenoiserFrame& frame) const;
-    bool hasFeatureDimensions(const Buffer<double>* buffer, const DenoiserFrame& frame) const;
+    template<typename T>
+    bool hasFeatureDimensions(const Buffer<T>* buffer, const DenoiserFrame& frame) const;
 
     int m_radius;
     double m_colorSigma;

@@ -134,6 +134,12 @@ public:
   void moveBy(const Vector3d& vector, bool global = false);
 
 protected:
+  /**
+    * @returns true if child is a Surface, Light or Group, i.e. one of the
+    * element kinds that grouping containers (Group, Surface) accept.
+    */
+  bool canContainSceneObject(const Element* child) const;
+
   void leaveParent() override;
   void joinParent() override;
 
