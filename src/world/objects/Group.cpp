@@ -133,8 +133,7 @@ void Group::applyMaterialOverride(std::shared_ptr<render::Primitive>) const {
 }
 
 bool Group::canHaveChild(Element* child) const {
-  return dynamic_cast<Surface*>(child) != nullptr || dynamic_cast<Light*>(child) != nullptr ||
-         dynamic_cast<Group*>(child) != nullptr;
+  return canContainSceneObject(child);
 }
 
 void Group::contributeToRenderGraphAnalysis(engine::graph::RenderSceneAnalysis& analysis) const {

@@ -81,8 +81,7 @@ std::shared_ptr<render::Primitive> Surface::toRaytracer(render::Scene* scene,
 }
 
 bool Surface::canHaveChild(Element* child) const {
-  return dynamic_cast<Surface*>(child) != nullptr || dynamic_cast<Light*>(child) != nullptr ||
-         dynamic_cast<Group*>(child) != nullptr;
+  return canContainSceneObject(child);
 }
 
 void Surface::contributeToRenderGraphAnalysis(engine::graph::RenderSceneAnalysis& analysis) const {

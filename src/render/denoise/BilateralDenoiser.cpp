@@ -148,19 +148,8 @@ namespace render {
     return std::exp(-distanceSquared / (2.0 * sigma * sigma));
   }
 
-  bool BilateralDenoiser::hasFeatureDimensions(const Buffer<Colord>* buffer,
-                                               const DenoiserFrame& frame) const {
-    return buffer && buffer->width() == frame.beauty.width() &&
-           buffer->height() == frame.beauty.height();
-  }
-
-  bool BilateralDenoiser::hasFeatureDimensions(const Buffer<Vector3d>* buffer,
-                                               const DenoiserFrame& frame) const {
-    return buffer && buffer->width() == frame.beauty.width() &&
-           buffer->height() == frame.beauty.height();
-  }
-
-  bool BilateralDenoiser::hasFeatureDimensions(const Buffer<double>* buffer,
+  template<typename T>
+  bool BilateralDenoiser::hasFeatureDimensions(const Buffer<T>* buffer,
                                                const DenoiserFrame& frame) const {
     return buffer && buffer->width() == frame.beauty.width() &&
            buffer->height() == frame.beauty.height();
