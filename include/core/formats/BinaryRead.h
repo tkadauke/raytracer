@@ -35,12 +35,19 @@ namespace core::formats {
     return result;
   }
 
+  namespace detail {
+    template<typename Vector>
+    inline Vector readVectorfLe(const std::uint8_t* data) {
+      return Vector(readFloat32ArrayLe<Vector::Dim>(data));
+    }
+  }
+
   inline Vector2d readVector2fLe(const std::uint8_t* data) {
-    return Vector2d(readFloat32ArrayLe<2>(data));
+    return detail::readVectorfLe<Vector2d>(data);
   }
 
   inline Vector3d readVector3fLe(const std::uint8_t* data) {
-    return Vector3d(readFloat32ArrayLe<3>(data));
+    return detail::readVectorfLe<Vector3d>(data);
   }
 
   // Unchecked little-endian reads from a QByteArray at a byte offset. Callers
@@ -67,11 +74,13 @@ namespace core::formats {
   }
 
   inline Vector2d readVector2fLe(const QByteArray& bytes, qsizetype offset) {
-    return Vector2d(readFloat32ArrayLe<2>(bytes, offset));
+    const auto* data = reinterpret_cast<const std::uint8_t*>(bytes.constData() + offset);
+    return readVector2fLe(data);
   }
 
   inline Vector3d readVector3fLe(const QByteArray& bytes, qsizetype offset) {
-    return Vector3d(readFloat32ArrayLe<3>(bytes, offset));
+    const auto* data = reinterpret_cast<const std::uint8_t*>(bytes.constData() + offset);
+    return readVector3fLe(data);
   }
 
 }
