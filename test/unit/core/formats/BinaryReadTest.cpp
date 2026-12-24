@@ -72,4 +72,17 @@ namespace BinaryReadTest {
     EXPECT_EQ(Vector3d(1.5, -2.5, 4.25), value);
   }
 
+  TEST(BinaryRead, ReadsVector2fLittleEndianFromQByteArrayOffset) {
+    const std::array<std::uint8_t, 12> bytes{
+      0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0xc0, 0x3f, // 1.5f
+      0x00, 0x00, 0x10, 0xc0,                         // -2.25f
+    };
+    const QByteArray array(reinterpret_cast<const char*>(bytes.data()),
+                           static_cast<qsizetype>(bytes.size()));
+
+    const Vector2d value = core::formats::readVector2fLe(array, 4);
+
+    EXPECT_EQ(Vector2d(1.5, -2.25), value);
+  }
+
 }
