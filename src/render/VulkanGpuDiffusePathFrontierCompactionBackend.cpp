@@ -5,6 +5,7 @@
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
 #include "render/VulkanDiffusePathFrontierCompaction.generated.h"
 
+#include "CountArithmetic.h"
 #include "VulkanComputeHelper.h"
 
 #include <vulkan/vulkan.h>
@@ -44,13 +45,6 @@ namespace render {
     }
 
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
-    void validateDispatchCount(std::size_t retainedPathCount) {
-      if (retainedPathCount > std::numeric_limits<std::uint32_t>::max()) {
-        throw std::runtime_error(
-          "Vulkan diffuse frontier compaction retained path count exceeds shader index range");
-      }
-    }
-
     class VulkanDiffuseFrontierCompactionRuntime final
       : public render::detail::VulkanComputeHelper {
     public:
@@ -119,7 +113,8 @@ namespace render {
         if (retainedPathIndices.empty()) {
           return result;
         }
-        validateDispatchCount(retainedPathIndices.size());
+        render::detail::validateShaderIndexCount(retainedPathIndices.size(),
+                                              "Vulkan diffuse frontier compaction");
 
         const auto uploadStart = std::chrono::steady_clock::now();
         VkInstance instance = createInstance();

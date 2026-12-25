@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
@@ -75,6 +76,15 @@ namespace render::detail {
   inline std::uint64_t checkedByteSizeProduct(std::uint64_t count, std::uint64_t bytesPerItem,
                                               const std::string& label) {
     return checkedProduct(count, bytesPerItem, label + " byte size overflows");
+  }
+
+  // Throws std::runtime_error when a retained path count cannot be addressed by a 32-bit shader
+  // index. `label` names the backend, e.g. "Metal diffuse frontier compaction".
+  inline void validateShaderIndexCount(std::size_t retainedPathCount, const char* label) {
+    if (retainedPathCount > std::numeric_limits<std::uint32_t>::max()) {
+      throw std::runtime_error(std::string(label) +
+                               " retained path count exceeds shader index range");
+    }
   }
 
   template<typename Actual>
