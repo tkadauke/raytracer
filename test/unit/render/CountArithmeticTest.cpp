@@ -53,4 +53,22 @@ namespace render::detail {
     EXPECT_EQ(maximum, saturatedByteSize(maximum, 2));
     EXPECT_EQ(maximum, saturatedByteSize<std::uint32_t>(maximum));
   }
+
+  TEST(CountArithmeticTest, ValidateShaderIndexCountAcceptsAddressableCounts) {
+    EXPECT_NO_THROW(validateShaderIndexCount(0, "backend"));
+    EXPECT_NO_THROW(validateShaderIndexCount(std::numeric_limits<std::uint32_t>::max(), "backend"));
+  }
+
+  TEST(CountArithmeticTest, ValidateShaderIndexCountThrowsRuntimeErrorWithLabel) {
+    if constexpr (sizeof(std::size_t) > sizeof(std::uint32_t)) {
+      const std::size_t tooLarge =
+        static_cast<std::size_t>(std::numeric_limits<std::uint32_t>::max()) + 1;
+      try {
+        validateShaderIndexCount(tooLarge, "Test backend");
+        FAIL() << "expected std::runtime_error";
+      } catch (const std::runtime_error& error) {
+        EXPECT_STREQ("Test backend retained path count exceeds shader index range", error.what());
+      }
+    }
+  }
 }

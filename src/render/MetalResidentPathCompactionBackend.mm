@@ -1,5 +1,6 @@
 #include "render/MetalResidentPathCompactionBackend.h"
 
+#include "CountArithmetic.h"
 #include "MetalComputeHelper.h"
 
 #include <algorithm>
@@ -83,13 +84,6 @@ namespace render {
       const MTLSize threadgroupSize = MTLSizeMake(std::min<NSUInteger>(count, maxThreads), 1, 1);
       [encoder dispatchThreads:gridSize threadsPerThreadgroup:threadgroupSize];
     }
-
-    void validateDispatchCount(std::size_t retainedPathCount) {
-      if (retainedPathCount > std::numeric_limits<std::uint32_t>::max()) {
-        throw std::runtime_error(
-          "Metal resident path compaction retained path count exceeds shader index range");
-      }
-    }
   }
 
   bool MetalResidentPathCompactionBackend::deviceAvailable() const {
@@ -146,7 +140,8 @@ namespace render {
     if (retainedPathIndices.empty()) {
       return result;
     }
-    validateDispatchCount(retainedPathIndices.size());
+    render::detail::validateShaderIndexCount(retainedPathIndices.size(),
+                                              "Metal resident path compaction");
 
     @autoreleasepool {
       if (!compactionPathAvailable()) {

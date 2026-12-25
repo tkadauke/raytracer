@@ -1,5 +1,6 @@
 #include "render/MetalGpuDiffusePathFrontierCompactionBackend.h"
 
+#include "CountArithmetic.h"
 #include "MetalComputeHelper.h"
 #include "render/TimingHelpers.h"
 
@@ -125,13 +126,6 @@ namespace render {
         hasPrevious = true;
       }
     }
-
-    void validateDispatchCount(std::size_t retainedPathCount) {
-      if (retainedPathCount > std::numeric_limits<std::uint32_t>::max()) {
-        throw std::runtime_error(
-          "Metal diffuse frontier compaction retained path count exceeds shader index range");
-      }
-    }
   }
 
   bool MetalGpuDiffusePathFrontierCompactionBackend::deviceAvailable() const {
@@ -192,7 +186,8 @@ namespace render {
     if (retainedPathIndices.empty()) {
       return result;
     }
-    validateDispatchCount(retainedPathIndices.size());
+    render::detail::validateShaderIndexCount(retainedPathIndices.size(),
+                                              "Metal diffuse frontier compaction");
 
     @autoreleasepool {
       if (!compactionPathAvailable()) {
