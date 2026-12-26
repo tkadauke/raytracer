@@ -4,6 +4,7 @@
 #include "DirectLightContributionStorage.h"
 #include "DirectLightVisibilityStorage.h"
 #include "FrontierDepthMetrics.h"
+#include "SampleColorBuffer.h"
 #include "core/ScopeExit.h"
 #include "core/math/Constants.h"
 #include "core/math/HitPoint.h"
@@ -67,31 +68,7 @@ namespace render {
     State state;
   };
 
-  class WhittedIntegrator::SampleColorBuffer {
-  public:
-    void resize(std::size_t sampleCount) {
-      m_colors.resize(sampleCount, Colord::black());
-    }
-
-    Colord& operator[](std::size_t sampleIndex) {
-      return m_colors[sampleIndex];
-    }
-
-    const Colord& operator[](std::size_t sampleIndex) const {
-      return m_colors[sampleIndex];
-    }
-
-    [[nodiscard]] const std::vector<Colord>& colors() const {
-      return m_colors;
-    }
-
-    [[nodiscard]] std::vector<Colord> release() {
-      return std::move(m_colors);
-    }
-
-  private:
-    std::vector<Colord> m_colors;
-  };
+  class WhittedIntegrator::SampleColorBuffer : public detail::SampleColorBuffer {};
 
   class WhittedIntegrator::QueuedRayFrontier {
   public:
