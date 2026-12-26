@@ -4,6 +4,7 @@
 #include "DirectLightContributionStorage.h"
 #include "DirectLightVisibilityStorage.h"
 #include "FrontierDepthMetrics.h"
+#include "SampleColorBuffer.h"
 #include "core/math/Constants.h"
 #include "core/math/HitPoint.h"
 #include "core/math/HitPointInterval.h"
@@ -87,31 +88,7 @@ namespace render {
     Colord* m_accumulated;
   };
 
-  class PathTracingIntegrator::SampleColorBuffer {
-  public:
-    void resize(std::size_t sampleCount) {
-      m_colors.resize(sampleCount, Colord::black());
-    }
-
-    [[nodiscard]] std::size_t size() const {
-      return m_colors.size();
-    }
-
-    Colord& operator[](std::size_t sampleIndex) {
-      return m_colors[sampleIndex];
-    }
-
-    [[nodiscard]] const std::vector<Colord>& colors() const {
-      return m_colors;
-    }
-
-    [[nodiscard]] std::vector<Colord> release() {
-      return std::move(m_colors);
-    }
-
-  private:
-    std::vector<Colord> m_colors;
-  };
+  class PathTracingIntegrator::SampleColorBuffer : public detail::SampleColorBuffer {};
 
   class PathTracingIntegrator::HostBatchPathFrontier {
   public:
