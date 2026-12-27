@@ -600,6 +600,41 @@ namespace GltfSceneImporterTest {
     EXPECT_EQ(render::SpatialIndexKind::BVH, runtime->accelerationDecision()->spatialIndexKind);
   }
 
+  TEST(GltfSceneImporter, ReportsTheRequiredVectorTypeForMeshAttributes) {
+    const auto importWithAttribute = [](const QString& attributes, const QString& accessorType) {
+      const QString source = QString(R"JSON({
+        "asset": {"version": "2.0"},
+        "buffers": [{
+          "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAACAPwAAAAAAAAAA",
+          "byteLength": 36
+        }],
+        "bufferViews": [{"buffer": 0, "byteLength": 36}],
+        "accessors": [
+          {"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3"},
+          {"bufferView": 0, "componentType": 5126, "count": 3, "type": "%2"}
+        ],
+        "meshes": [{"primitives": [{"attributes": %1}]}],
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0}]
+      })JSON")
+                               .arg(attributes, accessorType);
+      world::GltfSceneImporter importer;
+      return importer.importFile(writeGltf(source.toUtf8()));
+    };
+
+    const auto invalidPosition = importWithAttribute(R"({"POSITION": 1})", "VEC2");
+    ASSERT_TRUE(invalidPosition.failed());
+    ASSERT_EQ(1u, invalidPosition.diagnostics().size());
+    EXPECT_TRUE(invalidPosition.diagnostics()[0].message.contains(
+      "glTF POSITION accessor must be FLOAT VEC3"));
+
+    const auto invalidTexcoord = importWithAttribute(R"({"POSITION": 0, "TEXCOORD_0": 1})", "VEC3");
+    ASSERT_TRUE(invalidTexcoord.failed());
+    ASSERT_EQ(1u, invalidTexcoord.diagnostics().size());
+    EXPECT_TRUE(invalidTexcoord.diagnostics()[0].message.contains(
+      "glTF TEXCOORD_0 accessor must be FLOAT VEC2"));
+  }
+
   TEST(GltfSceneImporter, MapsPbrBaseColorFactorToMatteDiffuseTexture) {
     const QString path = writeGltf(R"JSON({
       "asset": {"version": "2.0"},

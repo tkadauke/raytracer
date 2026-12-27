@@ -352,52 +352,47 @@ namespace world {
     using core::formats::readVector2fLe;
     using core::formats::readVector3fLe;
 
-    std::vector<Vector3d> readVec3Accessor(const core::gltf::Asset& asset,
-                                           std::size_t accessorIndex, const char* semantic) {
+    template<class Vector, class Reader>
+    std::vector<Vector> readVectorAccessor(const core::gltf::Asset& asset,
+                                           std::size_t accessorIndex, const char* semantic,
+                                           core::gltf::AccessorType expectedType,
+                                           const char* expectedTypeName, Reader reader) {
       if (accessorIndex >= asset.accessors.size())
         throw std::runtime_error(
           QString("glTF %1 accessor is missing").arg(semantic).toStdString());
       const auto& accessor = asset.accessors[accessorIndex];
       if (accessor.componentType != core::gltf::ComponentType::Float32 ||
-          accessor.type != core::gltf::AccessorType::Vec3) {
-        throw std::runtime_error(
-          QString("glTF %1 accessor must be FLOAT VEC3").arg(semantic).toStdString());
+          accessor.type != expectedType) {
+        throw std::runtime_error(QString("glTF %1 accessor must be FLOAT %2")
+                                   .arg(semantic)
+                                   .arg(expectedTypeName)
+                                   .toStdString());
       }
 
-      std::vector<Vector3d> values;
+      std::vector<Vector> values;
       values.reserve(accessor.count);
       for (std::size_t i = 0; i < accessor.count; ++i) {
         const std::uint8_t* data = accessorElementData(asset, accessor, i);
         if (!data)
           throw std::runtime_error(
             QString("glTF %1 accessor data is unavailable").arg(semantic).toStdString());
-        values.push_back(readVector3fLe(data));
+        values.push_back(reader(data));
       }
       return values;
     }
 
+    std::vector<Vector3d> readVec3Accessor(const core::gltf::Asset& asset,
+                                           std::size_t accessorIndex, const char* semantic) {
+      return readVectorAccessor<Vector3d>(
+        asset, accessorIndex, semantic, core::gltf::AccessorType::Vec3, "VEC3",
+        [](const std::uint8_t* data) { return readVector3fLe(data); });
+    }
+
     std::vector<Vector2d> readVec2Accessor(const core::gltf::Asset& asset,
                                            std::size_t accessorIndex, const char* semantic) {
-      if (accessorIndex >= asset.accessors.size())
-        throw std::runtime_error(
-          QString("glTF %1 accessor is missing").arg(semantic).toStdString());
-      const auto& accessor = asset.accessors[accessorIndex];
-      if (accessor.componentType != core::gltf::ComponentType::Float32 ||
-          accessor.type != core::gltf::AccessorType::Vec2) {
-        throw std::runtime_error(
-          QString("glTF %1 accessor must be FLOAT VEC2").arg(semantic).toStdString());
-      }
-
-      std::vector<Vector2d> values;
-      values.reserve(accessor.count);
-      for (std::size_t i = 0; i < accessor.count; ++i) {
-        const std::uint8_t* data = accessorElementData(asset, accessor, i);
-        if (!data)
-          throw std::runtime_error(
-            QString("glTF %1 accessor data is unavailable").arg(semantic).toStdString());
-        values.push_back(readVector2fLe(data));
-      }
-      return values;
+      return readVectorAccessor<Vector2d>(
+        asset, accessorIndex, semantic, core::gltf::AccessorType::Vec2, "VEC2",
+        [](const std::uint8_t* data) { return readVector2fLe(data); });
     }
 
     std::vector<int> readIndexAccessor(const core::gltf::Asset& asset, std::size_t accessorIndex) {
