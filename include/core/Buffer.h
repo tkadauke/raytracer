@@ -103,9 +103,8 @@ public:
     const double tx = x - x0;
     const double ty = y - y0;
 
-    const T top = m_buffer[y0][x0] * (1.0 - tx) + m_buffer[y0][x1] * tx;
-    const T bottom = m_buffer[y1][x0] * (1.0 - tx) + m_buffer[y1][x1] * tx;
-    return top * (1.0 - ty) + bottom * ty;
+    return m_buffer[y0][x0] * ((1.0 - tx) * (1.0 - ty)) + m_buffer[y0][x1] * (tx * (1.0 - ty)) +
+           m_buffer[y1][x0] * ((1.0 - tx) * ty) + m_buffer[y1][x1] * (tx * ty);
   }
 
   /**

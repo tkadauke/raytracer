@@ -70,6 +70,16 @@ namespace BufferTest {
     EXPECT_DOUBLE_EQ(5.0, buffer.sampleBilinear(0.5, 3.0));
   }
 
+  TEST(BufferTest, ShouldConvertIntegralBilinearResultOnlyOnce) {
+    Buffer<int> buffer(2, 2);
+    buffer[0][0] = 0;
+    buffer[0][1] = 1;
+    buffer[1][0] = 1;
+    buffer[1][1] = 5;
+
+    EXPECT_EQ(1, buffer.sampleBilinear(0.2, 0.5));
+  }
+
   template<class T>
   class ColorBufferTest : public ::testing::Test {};
 
