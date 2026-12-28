@@ -2,6 +2,9 @@
 
 #include "core/math/Rect.h"
 
+#include <algorithm>
+#include <cmath>
+
 /**
   * Represents a two dimensional buffer with value type @p T. The width and
   * height of the buffer are set during construction time.
@@ -68,6 +71,41 @@ public:
     */
   inline int height() const {
     return m_height;
+  }
+
+  /**
+    * Returns the element at @p x and @p y, clamping coordinates to the
+    * nearest edge of the buffer.
+    *
+    * The buffer must have a positive width and height.
+    */
+  inline const T& sampleClamped(int x, int y) const {
+    x = std::clamp(x, 0, m_width - 1);
+    y = std::clamp(y, 0, m_height - 1);
+    return m_buffer[y][x];
+  }
+
+  /**
+    * Bilinearly samples the buffer at @p x and @p y, clamping coordinates to
+    * the nearest edge. The element type must support scalar multiplication
+    * and addition.
+    *
+    * The buffer must have a positive width and height.
+    */
+  inline T sampleBilinear(double x, double y) const {
+    x = std::clamp(x, 0.0, static_cast<double>(m_width - 1));
+    y = std::clamp(y, 0.0, static_cast<double>(m_height - 1));
+
+    const int x0 = static_cast<int>(std::floor(x));
+    const int y0 = static_cast<int>(std::floor(y));
+    const int x1 = std::min(x0 + 1, m_width - 1);
+    const int y1 = std::min(y0 + 1, m_height - 1);
+    const double tx = x - x0;
+    const double ty = y - y0;
+
+    const T top = m_buffer[y0][x0] * (1.0 - tx) + m_buffer[y0][x1] * tx;
+    const T bottom = m_buffer[y1][x0] * (1.0 - tx) + m_buffer[y1][x1] * tx;
+    return top * (1.0 - ty) + bottom * ty;
   }
 
   /**

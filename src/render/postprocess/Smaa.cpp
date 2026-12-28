@@ -18,12 +18,6 @@ namespace {
     int spanPositiveDy;
   };
 
-  Colord sampleClamped(const Buffer<Colord>& buffer, int x, int y) {
-    x = std::clamp(x, 0, buffer.width() - 1);
-    y = std::clamp(y, 0, buffer.height() - 1);
-    return buffer[y][x];
-  }
-
   double edgeSpan(const Buffer<Colord>& source, int x, int y, const EdgeAxis& axis,
                   double centerLuma) {
     constexpr int maxSearchSteps = 8;
@@ -34,14 +28,14 @@ namespace {
     for (int step = 1; step <= maxSearchSteps; ++step) {
       const int sx = x + axis.spanNegativeDx * step;
       const int sy = y + axis.spanNegativeDy * step;
-      if (std::abs(sampleClamped(source, sx, sy).luminance() - centerLuma) < searchThreshold)
+      if (std::abs(source.sampleClamped(sx, sy).luminance() - centerLuma) < searchThreshold)
         break;
       negativeSteps = step;
     }
     for (int step = 1; step <= maxSearchSteps; ++step) {
       const int sx = x + axis.spanPositiveDx * step;
       const int sy = y + axis.spanPositiveDy * step;
-      if (std::abs(sampleClamped(source, sx, sy).luminance() - centerLuma) < searchThreshold)
+      if (std::abs(source.sampleClamped(sx, sy).luminance() - centerLuma) < searchThreshold)
         break;
       positiveSteps = step;
     }
@@ -60,9 +54,9 @@ namespace {
     double bestContrast = -1.0;
     for (const auto& axis : axes) {
       const double negative =
-        sampleClamped(source, x + axis.negativeDx, y + axis.negativeDy).luminance();
+        source.sampleClamped(x + axis.negativeDx, y + axis.negativeDy).luminance();
       const double positive =
-        sampleClamped(source, x + axis.positiveDx, y + axis.positiveDy).luminance();
+        source.sampleClamped(x + axis.positiveDx, y + axis.positiveDy).luminance();
       const double contrast = std::abs(negative - positive);
       if (contrast > bestContrast) {
         best = &axis;
@@ -89,8 +83,8 @@ void render::postprocess::applySmaa(Buffer<Colord>& buffer) {
       const double center = source[y][x].luminance();
 
       const EdgeAxis& axis = strongestEdgeAxis(source, x, y);
-      const Colord negativeSide = sampleClamped(source, x + axis.negativeDx, y + axis.negativeDy);
-      const Colord positiveSide = sampleClamped(source, x + axis.positiveDx, y + axis.positiveDy);
+      const Colord negativeSide = source.sampleClamped(x + axis.negativeDx, y + axis.negativeDy);
+      const Colord positiveSide = source.sampleClamped(x + axis.positiveDx, y + axis.positiveDy);
       const double negative = negativeSide.luminance();
       const double positive = positiveSide.luminance();
       const double edgeDelta = std::max(std::abs(center - negative), std::abs(center - positive));

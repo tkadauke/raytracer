@@ -6,24 +6,6 @@
 #include <algorithm>
 #include <cmath>
 
-namespace {
-  Colord sampleBilinear(const Buffer<Colord>& buffer, double x, double y) {
-    x = std::clamp(x, 0.0, static_cast<double>(buffer.width() - 1));
-    y = std::clamp(y, 0.0, static_cast<double>(buffer.height() - 1));
-
-    const int x0 = static_cast<int>(std::floor(x));
-    const int y0 = static_cast<int>(std::floor(y));
-    const int x1 = std::min(x0 + 1, buffer.width() - 1);
-    const int y1 = std::min(y0 + 1, buffer.height() - 1);
-    const double tx = x - x0;
-    const double ty = y - y0;
-
-    const Colord top = buffer[y0][x0] * (1.0 - tx) + buffer[y0][x1] * tx;
-    const Colord bottom = buffer[y1][x0] * (1.0 - tx) + buffer[y1][x1] * tx;
-    return top * (1.0 - ty) + bottom * ty;
-  }
-}
-
 void render::postprocess::applyFxaa(Buffer<Colord>& buffer) {
   const int width = buffer.width();
   const int height = buffer.height();
@@ -60,11 +42,11 @@ void render::postprocess::applyFxaa(Buffer<Colord>& buffer) {
       dirY = std::clamp(dirY * rcpDirMin, -spanMax, spanMax);
 
       const Colord rgbA =
-        (sampleBilinear(source, x + dirX * (1.0 / 3.0 - 0.5), y + dirY * (1.0 / 3.0 - 0.5)) +
-         sampleBilinear(source, x + dirX * (2.0 / 3.0 - 0.5), y + dirY * (2.0 / 3.0 - 0.5))) *
+        (source.sampleBilinear(x + dirX * (1.0 / 3.0 - 0.5), y + dirY * (1.0 / 3.0 - 0.5)) +
+         source.sampleBilinear(x + dirX * (2.0 / 3.0 - 0.5), y + dirY * (2.0 / 3.0 - 0.5))) *
         0.5;
-      const Colord rgbB = rgbA * 0.5 + (sampleBilinear(source, x + dirX * -0.5, y + dirY * -0.5) +
-                                        sampleBilinear(source, x + dirX * 0.5, y + dirY * 0.5)) *
+      const Colord rgbB = rgbA * 0.5 + (source.sampleBilinear(x + dirX * -0.5, y + dirY * -0.5) +
+                                        source.sampleBilinear(x + dirX * 0.5, y + dirY * 0.5)) *
                                          0.25;
       const double lumaB = rgbB.luminance();
       buffer[y][x] = (lumaB < minLuma || lumaB > maxLuma) ? rgbA : rgbB;
