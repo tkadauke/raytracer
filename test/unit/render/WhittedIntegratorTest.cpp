@@ -19,6 +19,7 @@
 #include "core/math/HitPointInterval.h"
 
 #include "test/helpers/ColorTestHelper.h"
+#include "test/helpers/IntegratorIntersectionBackends.h"
 #include "test/helpers/IntegratorTestHelper.h"
 #include "test/helpers/RecordingRayCaster.h"
 #include "test/mocks/raytracer/MockPrimitive.h"
@@ -30,7 +31,13 @@ namespace WhittedIntegratorTest {
   using namespace ::testing;
   using namespace render;
   using test::helpers::FixedRayCaster;
+  using test::helpers::CountingIntersectionBackend;
+  using test::helpers::NullClosestHitFrontierBackend;
+  using test::helpers::NullDirectLightVisibilityFrontierBackend;
   using test::helpers::RecordingBatchObserver;
+  using test::helpers::ShortAnyHitFrontierBackend;
+  using test::helpers::ShortClosestHitFrontierBackend;
+  using test::helpers::ShortDirectLightVisibilityFrontierBackend;
 
   namespace {
     class IntegratorRayCaster final : public RayCaster {
@@ -191,193 +198,6 @@ namespace WhittedIntegratorTest {
 
       mutable int packet4HitCalls{0};
       mutable int packet8HitCalls{0};
-    };
-
-    class CountingIntersectionBackend : public WavefrontIntersectionBackend {
-    public:
-      const char* name() const override {
-        return "counting_cpu";
-      }
-
-      const Primitive*
-      intersectClosest(const Scene& scene, const Rayd& ray, HitPointInterval& hitPoints,
-                       State& state,
-                       WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++scalarQueries;
-        return CpuWavefrontIntersectionBackend::instance().intersectClosest(scene, ray, hitPoints,
-                                                                            state, timing);
-      }
-
-      bool intersectAny(const Scene& scene, const Rayd& ray, double maxDistance, State& state,
-                        WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++anyQueries;
-        return CpuWavefrontIntersectionBackend::instance().intersectAny(scene, ray, maxDistance,
-                                                                        state, timing);
-      }
-
-      bool prefersClosestHitBatch(std::uint64_t submittedRays) const override {
-        return preferClosestHitBatch && submittedRays > 1;
-      }
-
-      bool prefersAnyHitBatch(std::uint64_t submittedRays) const override {
-        return preferAnyHitBatch && submittedRays > 0;
-      }
-
-      std::vector<WavefrontClosestHitResult>
-      intersectClosestBatch(const Scene& scene,
-                            const std::vector<WavefrontClosestHitQuery>& queries,
-                            WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++closestHitBatchQueries;
-        closestHitBatchSizes.push_back(queries.size());
-        return WavefrontIntersectionBackend::intersectClosestBatch(scene, queries, timing);
-      }
-
-      std::unique_ptr<WavefrontAnyHitFrontier>
-      createAnyHitFrontier(std::vector<WavefrontAnyHitQuery> queries) const override {
-        return WavefrontIntersectionBackend::createAnyHitFrontier(std::move(queries));
-      }
-
-      WavefrontOcclusionFlags
-      intersectAnyFrontier(const Scene& scene, const WavefrontAnyHitFrontier& frontier,
-                           WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++anyHitFrontierQueries;
-        anyHitFrontierSizes.push_back(frontier.rayCount());
-        return WavefrontIntersectionBackend::intersectAnyFrontier(scene, frontier, timing);
-      }
-
-      WavefrontDirectLightVisibilityBatchResult
-      resolveDirectLightVisibilityBatch(const Scene& scene,
-                                        std::vector<WavefrontAnyHitQuery> queries) const override {
-        ++directLightVisibilityBatches;
-        directLightVisibilityBatchSizes.push_back(queries.size());
-        return WavefrontIntersectionBackend::resolveDirectLightVisibilityBatch(scene,
-                                                                               std::move(queries));
-      }
-
-      PrimitivePacketHit4
-      intersectPacketClosest(const Scene& scene, const Ray4& rays,
-                             const PrimitivePacketState4& states,
-                             WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++packet4Queries;
-        return CpuWavefrontIntersectionBackend::instance().intersectPacketClosest(scene, rays,
-                                                                                  states, timing);
-      }
-
-      PrimitivePacketHit8
-      intersectPacketClosest(const Scene& scene, const Ray8& rays,
-                             const PrimitivePacketState8& states,
-                             WavefrontIntersectionQueryTiming* timing = nullptr) const override {
-        ++packet8Queries;
-        return CpuWavefrontIntersectionBackend::instance().intersectPacketClosest(scene, rays,
-                                                                                  states, timing);
-      }
-
-      mutable int scalarQueries{0};
-      mutable int closestHitBatchQueries{0};
-      mutable std::vector<std::size_t> closestHitBatchSizes;
-      mutable int anyHitFrontierQueries{0};
-      mutable std::vector<std::uint64_t> anyHitFrontierSizes;
-      mutable int directLightVisibilityBatches{0};
-      mutable std::vector<std::size_t> directLightVisibilityBatchSizes;
-      mutable int packet4Queries{0};
-      mutable int packet8Queries{0};
-      mutable int anyQueries{0};
-      bool preferClosestHitBatch{false};
-      bool preferAnyHitBatch{false};
-    };
-
-    class ShortClosestHitFrontierBackend final : public CountingIntersectionBackend {
-    public:
-      bool prefersClosestHitBatch(std::uint64_t submittedRays) const override {
-        return submittedRays > 1;
-      }
-
-      std::unique_ptr<WavefrontClosestHitFrontier>
-      createClosestHitFrontier(std::vector<WavefrontClosestHitQuery> queries) const override {
-        return WavefrontIntersectionBackend::createClosestHitFrontier(std::move(queries));
-      }
-
-      std::vector<WavefrontClosestHitResult>
-      intersectClosestFrontier(const Scene&, const WavefrontClosestHitFrontier& frontier,
-                               WavefrontIntersectionQueryTiming* = nullptr) const override {
-        requestedRayCounts.push_back(frontier.rayCount());
-        if (frontier.rayCount() == 0) {
-          return {};
-        }
-        return std::vector<WavefrontClosestHitResult>(
-          static_cast<std::size_t>(frontier.rayCount() - 1));
-      }
-
-      mutable std::vector<std::uint64_t> requestedRayCounts;
-    };
-
-    class NullClosestHitFrontierBackend final : public CountingIntersectionBackend {
-    public:
-      bool prefersClosestHitBatch(std::uint64_t submittedRays) const override {
-        return submittedRays > 1;
-      }
-
-      std::unique_ptr<WavefrontClosestHitFrontier>
-      createClosestHitFrontier(std::vector<WavefrontClosestHitQuery> queries) const override {
-        requestedRayCounts.push_back(queries.size());
-        return nullptr;
-      }
-
-      mutable std::vector<std::size_t> requestedRayCounts;
-    };
-
-    class ShortAnyHitFrontierBackend final : public CountingIntersectionBackend {
-    public:
-      std::unique_ptr<WavefrontAnyHitFrontier>
-      createAnyHitFrontier(std::vector<WavefrontAnyHitQuery> queries) const override {
-        return WavefrontIntersectionBackend::createAnyHitFrontier(std::move(queries));
-      }
-
-      WavefrontOcclusionFlags
-      intersectAnyFrontier(const Scene&, const WavefrontAnyHitFrontier& frontier,
-                           WavefrontIntersectionQueryTiming* = nullptr) const override {
-        requestedRayCounts.push_back(frontier.rayCount());
-        if (frontier.rayCount() == 0) {
-          return {};
-        }
-        return WavefrontOcclusionFlags(static_cast<std::size_t>(frontier.rayCount() - 1));
-      }
-
-      mutable std::vector<std::uint64_t> requestedRayCounts;
-    };
-
-    class NullDirectLightVisibilityFrontierBackend final : public CountingIntersectionBackend {
-    public:
-      WavefrontDirectLightVisibilityBatchResult
-      resolveDirectLightVisibilityBatch(const Scene&,
-                                        std::vector<WavefrontAnyHitQuery> queries) const override {
-        requestedQueryCounts.push_back(queries.size());
-        WavefrontDirectLightVisibilityBatchResult result;
-        result.occluded = WavefrontOcclusionFlags(queries.size(), 0U);
-        return result;
-      }
-
-      mutable std::vector<std::size_t> requestedQueryCounts;
-    };
-
-    class ShortDirectLightVisibilityFrontierBackend final : public CountingIntersectionBackend {
-    public:
-      WavefrontDirectLightVisibilityBatchResult
-      resolveDirectLightVisibilityBatch(const Scene&,
-                                        std::vector<WavefrontAnyHitQuery> queries) const override {
-        requestedQueryCounts.push_back(queries.size());
-        std::vector<WavefrontAnyHitQuery> frontierQueries = queries;
-        if (!frontierQueries.empty()) {
-          frontierQueries.pop_back();
-        }
-        WavefrontDirectLightVisibilityBatchResult result;
-        result.frontier =
-          WavefrontIntersectionBackend::createAnyHitFrontier(std::move(frontierQueries));
-        result.occluded = WavefrontOcclusionFlags(queries.size(), 0U);
-        return result;
-      }
-
-      mutable std::vector<std::size_t> requestedQueryCounts;
     };
 
     std::shared_ptr<NiceMock<MockPrimitive>> makePrimaryOnlyHit() {
@@ -648,7 +468,7 @@ namespace WhittedIntegratorTest {
       ASSERT_COLOR_NEAR(scalarColor, color, 1e-12);
     }
     EXPECT_EQ(1, backend.anyHitFrontierQueries);
-    EXPECT_EQ((std::vector<std::uint64_t>{2u}), backend.anyHitFrontierSizes);
+    EXPECT_EQ((std::vector<std::uint64_t>{2u}), backend.anyHitFrontierQuerySizes);
     EXPECT_EQ(1, backend.directLightVisibilityBatches);
     EXPECT_EQ((std::vector<std::size_t>{2u}), backend.directLightVisibilityBatchSizes);
     EXPECT_EQ(2, backend.anyQueries);
@@ -707,7 +527,7 @@ namespace WhittedIntegratorTest {
 
     ASSERT_EQ(2u, colors.size());
     EXPECT_EQ(1, backend.anyHitFrontierQueries);
-    EXPECT_EQ((std::vector<std::uint64_t>{2u}), backend.anyHitFrontierSizes);
+    EXPECT_EQ((std::vector<std::uint64_t>{2u}), backend.anyHitFrontierQuerySizes);
     EXPECT_EQ(1, backend.directLightVisibilityBatches);
     EXPECT_EQ((std::vector<std::size_t>{2u}), backend.directLightVisibilityBatchSizes);
     EXPECT_EQ(2, backend.anyQueries);
@@ -754,7 +574,7 @@ namespace WhittedIntegratorTest {
     ASSERT_COLOR_NEAR(scalarColor, colors.front(), 1e-12);
     ASSERT_COLOR_NEAR(Colord::black(), colors.front(), 1e-12);
     EXPECT_EQ(1, backend.anyHitFrontierQueries);
-    EXPECT_EQ((std::vector<std::uint64_t>{1u}), backend.anyHitFrontierSizes);
+    EXPECT_EQ((std::vector<std::uint64_t>{1u}), backend.anyHitFrontierQuerySizes);
     EXPECT_EQ(1, backend.directLightVisibilityBatches);
     EXPECT_EQ((std::vector<std::size_t>{1u}), backend.directLightVisibilityBatchSizes);
     EXPECT_EQ(1u, metrics.directLightSamples);
@@ -857,8 +677,10 @@ namespace WhittedIntegratorTest {
         IntegratorRaySample{Rayd(Vector3d::null, Vector3d::forward()), 0.0, nullptr});
     }
 
-    EXPECT_THROW(integrator.radianceBatch(scene, samples, rayCaster, &metrics, settings),
-                 std::logic_error);
+    EXPECT_THAT([&] { integrator.radianceBatch(scene, samples, rayCaster, &metrics, settings); },
+                ::testing::ThrowsMessage<std::logic_error>(
+                  "Whitted closest-hit frontier returned a hit count that does "
+                  "not match its queued-ray count"));
     EXPECT_EQ((std::vector<std::uint64_t>{3u}), backend.requestedRayCounts);
   }
 
@@ -877,8 +699,9 @@ namespace WhittedIntegratorTest {
         IntegratorRaySample{Rayd(Vector3d::null, Vector3d::forward()), 0.0, nullptr});
     }
 
-    EXPECT_THROW(integrator.radianceBatch(scene, samples, rayCaster, &metrics, settings),
-                 std::logic_error);
+    EXPECT_THAT([&] { integrator.radianceBatch(scene, samples, rayCaster, &metrics, settings); },
+                ::testing::ThrowsMessage<std::logic_error>(
+                  "Whitted closest-hit frontier batch resolved without a frontier"));
     EXPECT_EQ((std::vector<std::size_t>{3u}), backend.requestedRayCounts);
   }
 
