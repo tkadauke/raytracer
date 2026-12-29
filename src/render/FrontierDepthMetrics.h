@@ -34,6 +34,13 @@ namespace render::detail {
       return metrics != nullptr;
     }
 
+    void recordClosestHitBatch(std::uint64_t rayCount) {
+      if (trackFrontierMetrics()) {
+        ++frontierClosestHitBatchChunks;
+        frontierClosestHitBatchRays += rayCount;
+      }
+    }
+
     void recordResolvedFrontier(std::uint64_t activeHitHostBytes) const {
       if (!metrics) {
         return;

@@ -1,6 +1,6 @@
 #include "render/WhittedIntegrator.h"
 
-#include "CountArithmetic.h"
+#include "ClosestHitFrontierBatch.h"
 #include "DirectLightContributionStorage.h"
 #include "DirectLightVisibilityStorage.h"
 #include "FrontierDepthMetrics.h"
@@ -353,40 +353,24 @@ namespace render {
     }
   };
 
-  class WhittedIntegrator::ClosestHitQueuedRayFrontierBatch {
+  class WhittedIntegrator::ClosestHitQueuedRayFrontierBatch
+      : public detail::ClosestHitFrontierBatch {
   public:
     ClosestHitQueuedRayFrontierBatch(QueuedRayFrontier& current, std::size_t traceableCount,
                                      BatchDepthMetrics& depthMetrics,
                                      IntegratorBatchMetrics* metrics)
-        : m_expectedHitCount(traceableCount) {
-      m_queries.reserve(traceableCount);
+        : ClosestHitFrontierBatch(
+            traceableCount, "Whitted closest-hit frontier batch resolved without a frontier",
+            "Whitted closest-hit frontier returned a hit count that does not "
+            "match its queued-ray count") {
       {
         core::util::ScopedTimer timer(metrics ? &metrics->frontierBookkeepingWorkerSeconds
                                               : nullptr);
-        if (depthMetrics.trackFrontierMetrics()) {
-          ++depthMetrics.frontierClosestHitBatchChunks;
-          depthMetrics.frontierClosestHitBatchRays += traceableCount;
-        }
+        depthMetrics.recordClosestHitBatch(traceableCount);
         for (std::size_t queuedIndex = 0; queuedIndex != traceableCount; ++queuedIndex) {
           QueuedRay& queued = current[queuedIndex];
-          queued.state.recurseIn();
-          m_queries.push_back(WavefrontClosestHitQuery{queued.ray, &queued.state});
+          addQuery(queued.ray, queued.state);
         }
-      }
-    }
-
-    void intersect(const Scene& scene, const WavefrontIntersectionBackend& intersectionBackend,
-                   IntegratorBatchMetrics* metrics) {
-      WavefrontIntersectionQueryTiming intersectionTiming;
-      core::util::ScopedTimer timer(metrics ? &metrics->intersectionWorkerSeconds : nullptr);
-      m_frontier = intersectionBackend.createClosestHitFrontier(std::move(m_queries));
-      validateFrontier();
-      m_hits =
-        intersectionBackend.intersectClosestFrontier(scene, *m_frontier, &intersectionTiming);
-      validateHitCount();
-      if (metrics) {
-        metrics->recordClosestHitFrontierQuery(intersectionBackend, *m_frontier,
-                                               intersectionTiming);
       }
     }
 
@@ -395,15 +379,15 @@ namespace render {
                          SampleColorBuffer& result, BatchDepthMetrics& depthMetrics,
                          IntegratorBatchMetrics* metrics) const {
       core::util::ScopedTimer timer(metrics ? &metrics->frontierBookkeepingWorkerSeconds : nullptr);
-      for (std::size_t queuedIndex = 0; queuedIndex != m_expectedHitCount; ++queuedIndex) {
+      for (std::size_t queuedIndex = 0; queuedIndex != size(); ++queuedIndex) {
         auto& queued = current[queuedIndex];
         if (integrator.isCancelled()) {
           result[queued.sampleIndex] += queued.weight * scene.background();
           queued.state.recurseOut();
           continue;
         }
-        const WavefrontClosestHitResult& hit = m_hits[queuedIndex];
-        if (!hit.hit()) {
+        const WavefrontClosestHitResult* resolved = hit(queuedIndex);
+        if (!resolved) {
           integrator.recordQueuedRayMiss(scene, queued, result, depthMetrics);
           continue;
         }
@@ -411,27 +395,9 @@ namespace render {
         if (depthMetrics.trackFrontierMetrics()) {
           ++depthMetrics.frontierRayHits;
         }
-        activeHits.add(queuedIndex, hit.primitive, hit.material, hit.hitPoint);
+        activeHits.add(queuedIndex, resolved->primitive, resolved->material, resolved->hitPoint);
       }
     }
-
-  private:
-    void validateFrontier() const {
-      render::detail::requirePresent(
-        m_frontier, "Whitted closest-hit frontier batch resolved without a frontier");
-    }
-
-    void validateHitCount() const {
-      render::detail::validateResultCount(
-        m_hits.size(), m_expectedHitCount,
-        "Whitted closest-hit frontier returned a hit count that does not match its queued-ray "
-        "count");
-    }
-
-    std::size_t m_expectedHitCount{0};
-    std::vector<WavefrontClosestHitQuery> m_queries;
-    std::unique_ptr<WavefrontClosestHitFrontier> m_frontier;
-    std::vector<WavefrontClosestHitResult> m_hits;
   };
 
   namespace {
