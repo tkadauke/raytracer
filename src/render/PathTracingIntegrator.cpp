@@ -1,6 +1,6 @@
 #include "render/PathTracingIntegrator.h"
 
-#include "CountArithmetic.h"
+#include "ClosestHitFrontierBatch.h"
 #include "DirectLightContributionStorage.h"
 #include "DirectLightVisibilityStorage.h"
 #include "FrontierDepthMetrics.h"
@@ -610,12 +610,15 @@ namespace render {
     }
   };
 
-  class PathTracingIntegrator::ClosestHitPathFrontierBatch {
+  class PathTracingIntegrator::ClosestHitPathFrontierBatch
+      : public detail::ClosestHitFrontierBatch {
   public:
     ClosestHitPathFrontierBatch(HostBatchPathFrontier& paths, BatchDepthMetrics& depthMetrics,
                                 IntegratorBatchMetrics* metrics)
-        : m_expectedHitCount(paths.size()) {
-      m_queries.reserve(paths.size());
+        : ClosestHitFrontierBatch(
+            paths.size(), "path closest-hit frontier batch resolved without a frontier",
+            "path closest-hit frontier resolved a hit count that does not "
+            "match its path-ray count") {
       if (depthMetrics.trackRadianceDelta) {
         m_accumulatedBeforeDepths.resize(paths.size());
       }
@@ -623,33 +626,14 @@ namespace render {
       {
         core::util::ScopedTimer timer(metrics ? &metrics->frontierBookkeepingWorkerSeconds
                                               : nullptr);
-        if (depthMetrics.trackFrontierMetrics()) {
-          ++depthMetrics.frontierClosestHitBatchChunks;
-          depthMetrics.frontierClosestHitBatchRays += paths.size();
-        }
+        depthMetrics.recordClosestHitBatch(paths.size());
         for (std::size_t pathIndex = 0; pathIndex != paths.size(); ++pathIndex) {
           BatchPath& path = paths[pathIndex];
           if (depthMetrics.trackRadianceDelta) {
             m_accumulatedBeforeDepths[pathIndex] = path.accumulated();
           }
-          path.state.recurseIn();
-          m_queries.push_back(WavefrontClosestHitQuery{path.ray, &path.state});
+          addQuery(path.ray, path.state);
         }
-      }
-    }
-
-    void intersect(const Scene& scene, const WavefrontIntersectionBackend& intersectionBackend,
-                   IntegratorBatchMetrics* metrics) {
-      WavefrontIntersectionQueryTiming intersectionTiming;
-      core::util::ScopedTimer timer(metrics ? &metrics->intersectionWorkerSeconds : nullptr);
-      m_frontier = intersectionBackend.createClosestHitFrontier(std::move(m_queries));
-      validateFrontier();
-      m_hits =
-        intersectionBackend.intersectClosestFrontier(scene, *m_frontier, &intersectionTiming);
-      validateHitCount();
-      if (metrics) {
-        metrics->recordClosestHitFrontierQuery(intersectionBackend, *m_frontier,
-                                               intersectionTiming);
       }
     }
 
@@ -657,13 +641,6 @@ namespace render {
                                                 const BatchDepthMetrics& depthMetrics) const {
       return depthMetrics.trackRadianceDelta ? m_accumulatedBeforeDepths[pathIndex]
                                              : Colord::black();
-    }
-
-    [[nodiscard]] const WavefrontClosestHitResult* hit(std::size_t pathIndex) const {
-      if (pathIndex >= m_hits.size() || !m_hits[pathIndex].hit()) {
-        return nullptr;
-      }
-      return &m_hits[pathIndex];
     }
 
     void appendActiveHits(const PathTracingIntegrator& integrator, const Scene& scene,
@@ -686,22 +663,7 @@ namespace render {
     }
 
   private:
-    void validateFrontier() const {
-      render::detail::requirePresent(
-        m_frontier, "path closest-hit frontier batch resolved without a frontier");
-    }
-
-    void validateHitCount() const {
-      render::detail::validateResultCount(m_hits.size(), m_expectedHitCount,
-                                          "path closest-hit frontier resolved a hit count that "
-                                          "does not match its path-ray count");
-    }
-
-    std::size_t m_expectedHitCount{0};
-    std::vector<WavefrontClosestHitQuery> m_queries;
     std::vector<Colord> m_accumulatedBeforeDepths;
-    std::unique_ptr<WavefrontClosestHitFrontier> m_frontier;
-    std::vector<WavefrontClosestHitResult> m_hits;
   };
 
   PathTracingIntegrator::PathTracingIntegrator() = default;
