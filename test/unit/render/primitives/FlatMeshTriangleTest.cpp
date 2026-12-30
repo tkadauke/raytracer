@@ -1,23 +1,13 @@
 #include <gtest/gtest.h>
-#include "test/helpers/ContainerTestHelper.h"
 #include "test/helpers/MeshTestHelper.h"
 #include "test/abstract/AbstractMeshTriangleTest.h"
 
 #include "render/primitives/FlatMeshTriangle.h"
-#include "render/primitives/Composite.h"
 
 namespace FlatMeshTriangleTest {
   using namespace ::testing;
   using namespace render;
   using test::helpers::skewedNormalTriangleMesh;
-
-  TEST(FlatMeshTriangle, ShouldBuildFromMesh) {
-    Mesh mesh = skewedNormalTriangleMesh();
-
-    auto composite = new Composite;
-    FlatMeshTriangle::build(&mesh, composite, nullptr);
-    ASSERT_EQ(1u, composite->primitives().size());
-  }
 
   TEST(FlatMeshTriangle, ShouldHaveSameNormalEverywhere) {
     Mesh mesh = skewedNormalTriangleMesh();

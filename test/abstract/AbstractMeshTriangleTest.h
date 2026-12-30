@@ -6,7 +6,7 @@
 #include "core/math/RayPacket.h"
 #include "core/math/HitPointInterval.h"
 #include "render/State.h"
-#include "render/primitives/Primitive.h"
+#include "render/primitives/Composite.h"
 #include "test/helpers/PrimitiveTestHelper.h"
 #include "test/helpers/VectorTestHelper.h"
 
@@ -29,6 +29,21 @@ namespace testing {
 
   TYPED_TEST_P(AbstractMeshTriangleTest, ShouldInitializeWithValues) {
     TypeParam triangle(&this->mesh, 0, 1, 2);
+  }
+
+  TYPED_TEST_P(AbstractMeshTriangleTest, ShouldBuildFromMesh) {
+    this->mesh.addFace({0, 1, 2});
+    Composite composite;
+    TypeParam::build(&this->mesh, &composite, nullptr);
+    ASSERT_EQ(1u, composite.primitives().size());
+    const auto& triangle = composite.primitives().front();
+    ASSERT_NE(nullptr, dynamic_cast<const TypeParam*>(triangle.get()));
+
+    State state;
+    HitPointInterval hits;
+    const Rayd ray(Vector3d(-0.5, 0, -1), Vector3d(0, 0, 1));
+    ASSERT_EQ(triangle.get(), triangle->intersect(ray, hits, state));
+    EXPECT_EQ(Vector2d(0.25, 0.5), hits.min().uv());
   }
 
   TYPED_TEST_P(AbstractMeshTriangleTest, ShouldIntersectWithRay) {
@@ -147,7 +162,8 @@ namespace testing {
   }
 
   REGISTER_TYPED_TEST_SUITE_P(AbstractMeshTriangleTest, ShouldInitializeWithValues,
-                              ShouldIntersectWithRay, ShouldNotIntersectWithMissingRay,
+                              ShouldBuildFromMesh, ShouldIntersectWithRay,
+                              ShouldNotIntersectWithMissingRay,
                               ShouldNotIntersectIfPointIsBehindRayOrigin,
                               ShouldIntersectRay4PacketLikeScalarRays,
                               ShouldMaterializeRay4PacketHitsLikeScalarRays,

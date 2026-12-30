@@ -1,6 +1,6 @@
 #include "render/State.h"
 #include "render/primitives/SmoothMeshTriangle.h"
-#include "render/primitives/Composite.h"
+#include "BuildMeshTriangles.h"
 #include "core/geometry/Mesh.h"
 #include "core/math/Ray.h"
 #include "core/math/HitPointInterval.h"
@@ -53,12 +53,7 @@ SmoothMeshTriangle::SmoothMeshTriangle(const Mesh* mesh, int index0, int index1,
 
 void SmoothMeshTriangle::build(const Mesh* mesh, Composite* composite,
                                std::shared_ptr<render::Material> material) {
-  for (const auto& triangle : *mesh) {
-    auto primitive =
-      std::make_shared<SmoothMeshTriangle>(mesh, triangle[0], triangle[1], triangle[2]);
-    primitive->setMaterial(material);
-    composite->add(primitive);
-  }
+  detail::buildMeshTriangles<SmoothMeshTriangle>(mesh, composite, material);
 }
 
 const char* SmoothMeshTriangle::describe(BarycentricMiss reason) {
@@ -115,10 +110,7 @@ const Primitive* SmoothMeshTriangle::intersect(const Rayd& ray, HitPointInterval
     return nullptr;
   }
 
-  const double alpha = 1.0 - hit.beta - hit.gamma;
-  const Vector2d uv = m_mesh->vertices()[m_index0].uv * alpha +
-                      m_mesh->vertices()[m_index1].uv * hit.beta +
-                      m_mesh->vertices()[m_index2].uv * hit.gamma;
+  const Vector2d uv = uvAtBarycentric(hit.beta, hit.gamma);
   hitPoints.add(
     HitPoint(this, hit.t, ray.at(hit.t), interpolateNormal(hit.beta, hit.gamma), uv));
   state.hit(this, "SmoothMeshTriangle");
