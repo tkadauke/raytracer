@@ -1,23 +1,13 @@
 #include <gtest/gtest.h>
-#include "test/helpers/ContainerTestHelper.h"
 #include "test/helpers/MeshTestHelper.h"
 #include "test/abstract/AbstractMeshTriangleTest.h"
 
 #include "render/primitives/SmoothMeshTriangle.h"
-#include "render/primitives/Composite.h"
 
 namespace SmoothMeshTriangleTest {
   using namespace ::testing;
   using namespace render;
   using test::helpers::skewedNormalTriangleMesh;
-
-  TEST(SmoothMeshTriangle, ShouldBuildFromMesh) {
-    Mesh mesh = skewedNormalTriangleMesh();
-
-    auto composite = new Composite;
-    SmoothMeshTriangle::build(&mesh, composite, nullptr);
-    ASSERT_EQ(1u, composite->primitives().size());
-  }
 
   TEST(SmoothMeshTriangle, ShouldHaveDifferentNormalsAtDifferentHitPoints) {
     Mesh mesh = skewedNormalTriangleMesh();

@@ -1,6 +1,6 @@
 #include "render/State.h"
 #include "render/primitives/FlatMeshTriangle.h"
-#include "render/primitives/Composite.h"
+#include "BuildMeshTriangles.h"
 #include "render/primitives/detail/TriangleIntersection.h"
 #include "core/geometry/Mesh.h"
 #include "core/math/Ray.h"
@@ -10,12 +10,7 @@ using namespace render;
 
 void FlatMeshTriangle::build(const Mesh* mesh, Composite* composite,
                              std::shared_ptr<render::Material> material) {
-  for (const auto& triangle : *mesh) {
-    auto primitive =
-      std::make_shared<FlatMeshTriangle>(mesh, triangle[0], triangle[1], triangle[2]);
-    primitive->setMaterial(material);
-    composite->add(primitive);
-  }
+  detail::buildMeshTriangles<FlatMeshTriangle>(mesh, composite, material);
 }
 
 const Primitive* FlatMeshTriangle::intersect(const Rayd& ray, HitPointInterval& hitPoints,
@@ -52,10 +47,7 @@ const Primitive* FlatMeshTriangle::intersect(const Rayd& ray, HitPointInterval& 
   }
 
   Vector3d hitPoint = ray.at(t);
-  const double alpha = 1.0 - beta - gamma;
-  const Vector2d uv = m_mesh->vertices()[m_index0].uv * alpha +
-                      m_mesh->vertices()[m_index1].uv * beta +
-                      m_mesh->vertices()[m_index2].uv * gamma;
+  const Vector2d uv = uvAtBarycentric(beta, gamma);
   hitPoints.add(HitPoint(this, t, hitPoint, m_normal, uv));
   state.hit(this, "FlatMeshTriangle");
   return this;
