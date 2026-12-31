@@ -596,10 +596,6 @@ namespace render {
   }
 
   struct PathTracingIntegrator::BatchDepthMetrics : render::detail::FrontierDepthMetrics {
-    void recordResolvedFrontier(const ActivePathHits& activeHits) const {
-      FrontierDepthMetrics::recordResolvedFrontier(activeHits.hostBytes());
-    }
-
     void recordDepthOutcome(std::size_t retainedPathCount) const {
       if (!metrics) {
         return;

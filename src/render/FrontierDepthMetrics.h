@@ -57,6 +57,13 @@ namespace render::detail {
       metrics->recordPacketScalarFallbacksByReason(frontierPacketScalarFallbackRaysByReason);
     }
 
+    /// Records the resolved frontier using the host footprint of any active
+    /// hit container exposing `hostBytes()`.
+    template<class ActiveHits>
+    void recordResolvedFrontier(const ActiveHits& activeHits) const {
+      recordResolvedFrontier(static_cast<std::uint64_t>(activeHits.hostBytes()));
+    }
+
     void recordCancelledDepth(int depth) const {
       if (!metrics) {
         return;
