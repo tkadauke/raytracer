@@ -342,10 +342,6 @@ namespace render {
       }
     }
 
-    void recordResolvedFrontier(const ActiveQueuedHits& activeHits) const {
-      FrontierDepthMetrics::recordResolvedFrontier(activeHits.hostBytes());
-    }
-
     void publishRadianceDelta() const {
       if (metrics) {
         metrics->recordRadianceDeltaDepth(depthDeltaSquaredSum, depthMaxDelta);
