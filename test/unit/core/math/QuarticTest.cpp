@@ -117,6 +117,7 @@ TEST(QuarticRoots, NonMonicWithAsymmetricRoots) {
 
 TEST(QuarticRoots, StableSolverSelectionIgnoresZerosAndIncludesNegligibleLeadingTerm) {
   const double epsilon = std::numeric_limits<double>::epsilon();
+  EXPECT_FALSE(Quartic<double>(epsilon, epsilon, epsilon, epsilon, epsilon).shouldUseStableSolver());
   EXPECT_TRUE(Quartic<double>(8 * epsilon, 8, 0, 0, 0).shouldUseStableSolver());
   EXPECT_FALSE(Quartic<double>(2, 0, 200000, 0, 2).shouldUseStableSolver());
   EXPECT_TRUE(Quartic<double>(2, 0, 200001, 0, 2).shouldUseStableSolver());
