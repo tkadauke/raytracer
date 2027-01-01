@@ -1,3 +1,4 @@
+#include "PacketStateHelpers.h"
 #include "render/State.h"
 #include "render/primitives/ConvexOperation.h"
 #include "core/math/HitPointInterval.h"
@@ -60,32 +61,14 @@ const Primitive* ConvexOperation::intersectConvexRay(const Rayd& ray, HitPointIn
   return nullptr;
 }
 
-template<typename Packet, typename StateArray, typename Result>
-Result ConvexOperation::intersectPacketHitsFor(const Packet& rays, const StateArray& states) const {
-  Result result;
-  for (std::size_t lane = 0; lane != Packet::lanes; ++lane) {
-    if (!states[lane]) {
-      continue;
-    }
-    State& state = *states[lane];
-    HitPointInterval hitPoints;
-    const Primitive* primitive = intersectConvexRay(rays.rayd(lane), hitPoints, state);
-    const HitPoint hitPoint = hitPoints.minWithPositiveDistance();
-    if (primitive && !hitPoint.isUndefined()) {
-      result.setHit(lane, primitive, hitPoint);
-    }
-  }
-  return result;
-}
-
 PrimitivePacketHit4
 ConvexOperation::intersectPacketHits(const Ray4& rays, const PrimitivePacketState4& states) const {
-  return intersectPacketHitsFor<Ray4, PrimitivePacketState4, PrimitivePacketHit4>(rays, states);
+  return intersectHitsByLane<&ConvexOperation::intersectConvexRay>(*this, rays, states);
 }
 
 PrimitivePacketHit8
 ConvexOperation::intersectPacketHits(const Ray8& rays, const PrimitivePacketState8& states) const {
-  return intersectPacketHitsFor<Ray8, PrimitivePacketState8, PrimitivePacketHit8>(rays, states);
+  return intersectHitsByLane<&ConvexOperation::intersectConvexRay>(*this, rays, states);
 }
 
 template<typename Packet, typename StateArray, typename Result>

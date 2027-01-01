@@ -1,3 +1,4 @@
+#include "PacketStateHelpers.h"
 #include "render/State.h"
 #include "render/IntersectionSceneCompiler.h"
 #include "render/primitives/Instance.h"
@@ -6,7 +7,6 @@
 #include "core/math/HitPointInterval.h"
 #include "core/geometry/Mesh.h"
 
-#include <array>
 #include <cstdlib>
 #include <optional>
 #include <vector>
@@ -84,21 +84,25 @@ const Primitive* Instance::intersect(const Rayd& ray, HitPointInterval& hitPoint
   return nullptr;
 }
 
-PrimitivePacketHit4 Instance::intersectPacketHits(const Ray4& rays,
-                                                  const PrimitivePacketState4& states) const {
+template<typename Packet>
+Packet Instance::instancedRays(const Packet& rays) const {
+  Packet localRays;
+  for (std::size_t lane = 0; lane != Packet::lanes; ++lane) {
+    localRays.set(lane, instancedRay(rays.rayd(lane)));
+  }
+  return localRays;
+}
+
+template<typename Packet>
+PrimitivePacketHit<Packet> Instance::intersectPacketHitsFor(
+  const Packet& rays, const std::array<State*, Packet::lanes>& states) const {
   if (m_velocity != Vector3d::null || hasRuntimeTransformAnimation()) {
-    return intersectMovingRay4PacketHits(rays, states);
+    return intersectHitsByLane(*this, rays, states);
   }
 
-  std::array<Rayd, Ray4::lanes> localRays{Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined};
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
-    localRays[lane] = instancedRay(rays.rayd(lane));
-  }
-
-  const PrimitivePacketHit4 childHits = m_primitive->intersectPacketHits(Ray4(localRays), states);
-  PrimitivePacketHit4 result;
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
+  const auto childHits = m_primitive->intersectPacketHits(instancedRays(rays), states);
+  PrimitivePacketHit<Packet> result;
+  for (std::size_t lane = 0; lane != Packet::lanes; ++lane) {
     if (!childHits.hit(lane)) {
       continue;
     }
@@ -110,165 +114,58 @@ PrimitivePacketHit4 Instance::intersectPacketHits(const Ray4& rays,
   return result;
 }
 
+PrimitivePacketHit4 Instance::intersectPacketHits(const Ray4& rays,
+                                                  const PrimitivePacketState4& states) const {
+  return intersectPacketHitsFor(rays, states);
+}
+
 PrimitivePacketHit8 Instance::intersectPacketHits(const Ray8& rays,
                                                   const PrimitivePacketState8& states) const {
+  return intersectPacketHitsFor(rays, states);
+}
+
+template<typename Packet>
+PrimitivePacketInterval<Packet> Instance::intersectPacketIntervalsFor(
+  const Packet& rays, const std::array<State*, Packet::lanes>& states) const {
   if (m_velocity != Vector3d::null || hasRuntimeTransformAnimation()) {
-    return intersectMovingRay8PacketHits(rays, states);
+    return intersectMovingPacketIntervals(rays, states);
   }
 
-  std::array<Rayd, Ray8::lanes> localRays{Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined, Rayd::undefined};
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
-    localRays[lane] = instancedRay(rays.rayd(lane));
-  }
-
-  const PrimitivePacketHit8 childHits = m_primitive->intersectPacketHits(Ray8(localRays), states);
-  PrimitivePacketHit8 result;
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
-    if (!childHits.hit(lane)) {
+  const auto childIntervals = m_primitive->intersectPacketIntervals(instancedRays(rays), states);
+  PrimitivePacketInterval<Packet> result;
+  for (std::size_t lane = 0; lane != Packet::lanes; ++lane) {
+    if (!childIntervals.hasInterval(lane)) {
       continue;
     }
 
-    result.setHit(lane, Primitive::material() ? this : childHits.primitive(lane),
-                  childHits.hitPoint(lane).transform(m_pointMatrix, m_normalMatrix),
-                  childHits.scalarFallback(lane));
+    HitPointInterval interval =
+      childIntervals.interval(lane).transform(m_pointMatrix, m_normalMatrix);
+    const bool materialOverride = Primitive::material() && childIntervals.hit(lane);
+    if (materialOverride) {
+      interval.setPrimitive(this);
+    }
+
+    result.setInterval(lane, materialOverride ? this : childIntervals.primitive(lane), interval,
+                       childIntervals.scalarFallback(lane));
   }
   return result;
 }
 
 PrimitivePacketInterval4
 Instance::intersectPacketIntervals(const Ray4& rays, const PrimitivePacketState4& states) const {
-  if (m_velocity != Vector3d::null || hasRuntimeTransformAnimation()) {
-    return intersectMovingRay4PacketIntervals(rays, states);
-  }
-
-  std::array<Rayd, Ray4::lanes> localRays{Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined};
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
-    localRays[lane] = instancedRay(rays.rayd(lane));
-  }
-
-  const PrimitivePacketInterval4 childIntervals =
-    m_primitive->intersectPacketIntervals(Ray4(localRays), states);
-  PrimitivePacketInterval4 result;
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
-    if (!childIntervals.hasInterval(lane)) {
-      continue;
-    }
-
-    HitPointInterval interval =
-      childIntervals.interval(lane).transform(m_pointMatrix, m_normalMatrix);
-    const bool materialOverride = Primitive::material() && childIntervals.hit(lane);
-    if (materialOverride) {
-      interval.setPrimitive(this);
-    }
-
-    result.setInterval(lane, materialOverride ? this : childIntervals.primitive(lane), interval,
-                       childIntervals.scalarFallback(lane));
-  }
-  return result;
+  return intersectPacketIntervalsFor(rays, states);
 }
 
 PrimitivePacketInterval8
 Instance::intersectPacketIntervals(const Ray8& rays, const PrimitivePacketState8& states) const {
-  if (m_velocity != Vector3d::null || hasRuntimeTransformAnimation()) {
-    return intersectMovingRay8PacketIntervals(rays, states);
-  }
-
-  std::array<Rayd, Ray8::lanes> localRays{Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined, Rayd::undefined, Rayd::undefined,
-                                          Rayd::undefined, Rayd::undefined};
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
-    localRays[lane] = instancedRay(rays.rayd(lane));
-  }
-
-  const PrimitivePacketInterval8 childIntervals =
-    m_primitive->intersectPacketIntervals(Ray8(localRays), states);
-  PrimitivePacketInterval8 result;
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
-    if (!childIntervals.hasInterval(lane)) {
-      continue;
-    }
-
-    HitPointInterval interval =
-      childIntervals.interval(lane).transform(m_pointMatrix, m_normalMatrix);
-    const bool materialOverride = Primitive::material() && childIntervals.hit(lane);
-    if (materialOverride) {
-      interval.setPrimitive(this);
-    }
-
-    result.setInterval(lane, materialOverride ? this : childIntervals.primitive(lane), interval,
-                       childIntervals.scalarFallback(lane));
-  }
-  return result;
+  return intersectPacketIntervalsFor(rays, states);
 }
 
-PrimitivePacketHit4
-Instance::intersectMovingRay4PacketHits(const Ray4& rays,
-                                        const PrimitivePacketState4& states) const {
-  PrimitivePacketHit4 result;
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
-    if (!states[lane]) {
-      continue;
-    }
-    State& state = *states[lane];
-    HitPointInterval hitPoints;
-    const Primitive* primitive = intersect(rays.rayd(lane), hitPoints, state);
-    const HitPoint hitPoint = hitPoints.minWithPositiveDistance();
-    if (primitive && !hitPoint.isUndefined()) {
-      result.setHit(lane, primitive, hitPoint);
-    }
-  }
-  return result;
-}
-
-PrimitivePacketHit8
-Instance::intersectMovingRay8PacketHits(const Ray8& rays,
-                                        const PrimitivePacketState8& states) const {
-  PrimitivePacketHit8 result;
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
-    if (!states[lane]) {
-      continue;
-    }
-    State& state = *states[lane];
-    HitPointInterval hitPoints;
-    const Primitive* primitive = intersect(rays.rayd(lane), hitPoints, state);
-    const HitPoint hitPoint = hitPoints.minWithPositiveDistance();
-    if (primitive && !hitPoint.isUndefined()) {
-      result.setHit(lane, primitive, hitPoint);
-    }
-  }
-  return result;
-}
-
-PrimitivePacketInterval4
-Instance::intersectMovingRay4PacketIntervals(const Ray4& rays,
-                                             const PrimitivePacketState4& states) const {
-  PrimitivePacketInterval4 result;
-  for (std::size_t lane = 0; lane != Ray4::lanes; ++lane) {
-    if (!states[lane]) {
-      continue;
-    }
-    State& state = *states[lane];
-    HitPointInterval interval;
-    const Primitive* primitive = intersect(rays.rayd(lane), interval, state);
-    if (primitive || !interval.empty()) {
-      const bool materialOverride = Primitive::material() && primitive;
-      if (materialOverride) {
-        interval.setPrimitive(this);
-      }
-      result.setInterval(lane, materialOverride ? this : primitive, interval);
-    }
-  }
-  return result;
-}
-
-PrimitivePacketInterval8
-Instance::intersectMovingRay8PacketIntervals(const Ray8& rays,
-                                             const PrimitivePacketState8& states) const {
-  PrimitivePacketInterval8 result;
-  for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
+template<typename Packet>
+PrimitivePacketInterval<Packet> Instance::intersectMovingPacketIntervals(
+  const Packet& rays, const std::array<State*, Packet::lanes>& states) const {
+  PrimitivePacketInterval<Packet> result;
+  for (std::size_t lane = 0; lane != Packet::lanes; ++lane) {
     if (!states[lane]) {
       continue;
     }
