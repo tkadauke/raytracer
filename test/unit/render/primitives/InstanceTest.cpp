@@ -539,6 +539,33 @@ namespace InstanceTest {
     }
   }
 
+  TEST(Instance, ShouldSkipInactiveLanesAndOverrideMaterialForMovingRay8Packets) {
+    Instance instance(std::make_shared<Sphere>(Vector3d(), 1));
+    instance.setMaterial(std::make_shared<MatteMaterial>());
+    instance.setVelocity(Vector3d(4, 0, 0));
+    PacketStates8 ps;
+    Ray8 rays;
+    for (std::size_t lane = 0; lane != Ray8::lanes; ++lane) {
+      rays.set(lane, Rayd(Vector3d(2, 0, -2), Vector3d(0, 0, 1)));
+      ps.lanes[lane].timeSample = 0.5;
+    }
+    ps.states[6] = nullptr;
+
+    const auto hits = instance.intersectPacketHits(rays, ps.states);
+    const auto intervals = instance.intersectPacketIntervals(rays, ps.states);
+
+    EXPECT_FALSE(hits.hit(6));
+    EXPECT_FALSE(intervals.hasInterval(6));
+    EXPECT_EQ(&instance, hits.primitive(7));
+    EXPECT_EQ(&instance, intervals.primitive(7));
+    ASSERT_TRUE(intervals.hasInterval(7));
+    EXPECT_EQ(&instance, intervals.interval(7).min().primitive());
+    EXPECT_EQ(Vector3d(2, 0, -1), hits.hitPoint(7).point());
+    EXPECT_FALSE(hits.scalarFallback(7));
+    EXPECT_FALSE(intervals.scalarFallback(7));
+    EXPECT_EQ(0u, ps.lanes[7].packetHitScalarFallbacks);
+  }
+
   TEST(Instance, ShouldUseInstanceMaterialForRay4PacketHitsWhenOverridden) {
     auto primitive = std::make_shared<Sphere>(Vector3d(), 1);
     Instance instance(primitive);

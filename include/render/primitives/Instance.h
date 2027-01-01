@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <memory>
 
 #include "render/primitives/Primitive.h"
@@ -219,14 +220,20 @@ namespace render {
     [[nodiscard]] TransformSample transformSampleAtTime(double time, double shutterTimeSample,
                                                         double baselineTime) const;
 
-    PrimitivePacketHit4 intersectMovingRay4PacketHits(const Ray4& rays,
-                                                      const PrimitivePacketState4& states) const;
-    PrimitivePacketHit8 intersectMovingRay8PacketHits(const Ray8& rays,
-                                                      const PrimitivePacketState8& states) const;
-    PrimitivePacketInterval4
-    intersectMovingRay4PacketIntervals(const Ray4& rays, const PrimitivePacketState4& states) const;
-    PrimitivePacketInterval8
-    intersectMovingRay8PacketIntervals(const Ray8& rays, const PrimitivePacketState8& states) const;
+    template<typename Packet>
+    Packet instancedRays(const Packet& rays) const;
+
+    template<typename Packet>
+    PrimitivePacketHit<Packet> intersectPacketHitsFor(
+      const Packet& rays, const std::array<State*, Packet::lanes>& states) const;
+
+    template<typename Packet>
+    PrimitivePacketInterval<Packet> intersectPacketIntervalsFor(
+      const Packet& rays, const std::array<State*, Packet::lanes>& states) const;
+
+    template<typename Packet>
+    PrimitivePacketInterval<Packet> intersectMovingPacketIntervals(
+      const Packet& rays, const std::array<State*, Packet::lanes>& states) const;
 
     std::shared_ptr<Primitive> m_primitive;
     Matrix4d m_pointMatrix;

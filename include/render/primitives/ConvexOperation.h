@@ -30,8 +30,6 @@ namespace render {
                                         render::State& state) const;
 
     template<typename Packet, typename StateArray, typename Result>
-    Result intersectPacketHitsFor(const Packet& rays, const StateArray& states) const;
-    template<typename Packet, typename StateArray, typename Result>
     Result intersectPacketIntervalsFor(const Packet& rays, const StateArray& states) const;
   };
 }
