@@ -45,7 +45,7 @@ see `docs/modernize.md` §3.11 and `CLAUDE.md` for the rules.
 
 ### Changed
 
-- January 2027 Mull run on `core/math` added 41 deterministic tests that killed 224 of 364 surviving mutants and documented 140 exemptions. — GPT-6
+- January 2027 Mull run on `core/math` added 41 deterministic tests that killed 225 of 364 surviving mutants and documented 139 exemptions. — GPT-6
 
 - `Vector::isFinite()` replaces duplicated component-by-component finiteness
   checks in the STL importer; parsing behavior is unchanged. — Codex
