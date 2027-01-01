@@ -4,11 +4,13 @@ The companion math.json is the Mull 0.39.2 baseline at e6933025 with repository-
 Line numbers refer to that snapshot, before adding MULL_EXEMPT comments.
 Clang 18, mutation preset, mull.yml, 30000 ms timeout, offscreen Qt and software GL.
 The baseline omitted *Performance.* after a BVH timing failure on an unrelated matrix mutant.
-The second run selected only the new tests. Outcomes below match the two runs by full mutant ID.
+The second run selected only the new tests and matched mutants by full ID.
+A focused Mull rerun verified that equal epsilon coefficients killed cxx_mul_to_div
+at Quartic.h:152:58 (baseline 146:58). Only the comparison boundary remains exempt there.
 
 Baseline (1290): 925 killed, 364 survived, 1 timeout.
-New tests killed 224 baseline survivors. 140 survived both runs.
-Across both runs, 1150 distinct mutants were killed, 140 survived, and one timed out (GJKSimplex.cpp:102).
+New tests killed 225 baseline survivors. 139 remained exempt.
+Across all runs, 1151 distinct mutants were killed, 139 survived, and one timed out (GJKSimplex.cpp:102).
 Additional sites in the updated test binary (1): 1 killed.
   cxx_eq_to_ne:include/core/math/Polynomial.h:25:18:25:20 (Killed)
 
@@ -23,7 +25,7 @@ include/core/math/HitPointInterval.h                   2        2        0
 include/core/math/Matrix.h                           110      100       10
 include/core/math/Number.h                             2        2        0
 include/core/math/Quadric.h                            7        6        1
-include/core/math/Quartic.h                           26       19        7
+include/core/math/Quartic.h                           26       20        6
 include/core/math/Quaternion.h                        19       10        9
 include/core/math/Range.h                              2        0        2
 include/core/math/Sampler.h                            1        1        0
@@ -242,7 +244,7 @@ Exempt  include/core/math/Quartic.h:135:29  cxx_lt_to_le
 Killed  include/core/math/Quartic.h:145:22  cxx_eq_to_ne
 Killed  include/core/math/Quartic.h:146:21  cxx_le_to_gt
 Exempt  include/core/math/Quartic.h:146:21  cxx_le_to_lt
-Exempt  include/core/math/Quartic.h:146:58  cxx_mul_to_div
+Killed  include/core/math/Quartic.h:146:58  cxx_mul_to_div
 Killed  include/core/math/Quartic.h:153:19  cxx_gt_to_ge
 Killed  include/core/math/Quartic.h:153:19  cxx_gt_to_le
 Killed  include/core/math/Quartic.h:158:25  cxx_div_to_mul

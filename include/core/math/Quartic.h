@@ -147,7 +147,7 @@ template<class T>
 bool Quartic<T>::shouldUseStableSolver() const {
   T maxCoefficient =
     std::max({std::abs(m_a), std::abs(m_b), std::abs(m_c), std::abs(m_d), std::abs(m_e)});
-  // MULL_EXEMPT: At the epsilon cutoff the ratio already exceeds 100000.
+  // MULL_EXEMPT: Changing <= to < at equality still selects the stable solver via the ratio.
   if (maxCoefficient == T(0) ||
       std::abs(m_a) <= std::numeric_limits<T>::epsilon() * maxCoefficient) {
     return true;
