@@ -236,3 +236,36 @@ namespace HitPointIntervalTest {
     ASSERT_TRUE(b.min() == expectedMin);
   }
 }
+
+TEST(HitPointInterval, StrictOrderingAndOverlappingBoundaries) {
+  auto hit = [](double d) { return HitPoint(nullptr, d, Vector3d(), Vector3d()); };
+  const HitPointInterval first(hit(0), hit(3)), second(hit(1), hit(4));
+  EXPECT_FALSE(*first.points().begin() < *first.points().begin());
+  EXPECT_EQ(3, first.minWithPositiveDistance().distance());
+  const auto combined = first | second;
+  ASSERT_EQ(2u, combined.points().size());
+  EXPECT_EQ(0, combined.min().distance());
+  EXPECT_EQ(4, combined.max().distance());
+  const auto remainder = second - first;
+  ASSERT_EQ(2u, remainder.points().size());
+  EXPECT_EQ(3, remainder.min().distance());
+  EXPECT_EQ(4, remainder.max().distance());
+}
+
+TEST(HitPointInterval, DifferenceProcessesEventsAfterLastEntry) {
+  HitPointInterval inside;
+  inside.addIn(HitPoint(nullptr, 1, Vector3d(), Vector3d()));
+  const HitPointInterval cut(HitPoint(nullptr, 2, Vector3d(), Vector3d()),
+                             HitPoint(nullptr, 3, Vector3d(), Vector3d()));
+  const auto difference = inside - cut;
+  ASSERT_EQ(3u, difference.points().size());
+  auto event = difference.points().begin();
+  EXPECT_TRUE(event->in);
+  EXPECT_EQ(1, event->point.distance());
+  ++event;
+  EXPECT_FALSE(event->in);
+  EXPECT_EQ(2, event->point.distance());
+  ++event;
+  EXPECT_TRUE(event->in);
+  EXPECT_EQ(3, event->point.distance());
+}

@@ -32,3 +32,9 @@ namespace IntegerDecompositionTest {
     ASSERT_EQ(6, d.second());
   }
 }
+
+TEST(IntegerDecomposition, KeepsFirstSplitWhenFactorsTie) {
+  const IntegerDecomposition split(8);
+  EXPECT_EQ(2, split.first());
+  EXPECT_EQ(4, split.second());
+}

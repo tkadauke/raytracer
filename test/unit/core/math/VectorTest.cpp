@@ -1341,3 +1341,13 @@ namespace Vector4Test {
     ASSERT_EQ(fallback, Vector3d(nan, 1.0, 0.0).normalizedOr(fallback, 1e-9));
   }
 }
+
+TEST(VectorBoundary, ExactLengthAndGrazingIncidence) {
+  EXPECT_EQ(Vector3d::zero, Vector3d(3, 4, 0).normalizedOrZero(5));
+  const Vector3d fallback(0, 0, 1);
+  EXPECT_EQ(fallback, Vector3d(3, 4, 0).normalizedOr(fallback, 5));
+  const Vector3d normal(0, 1, 0);
+  const auto grazing = Vector3d(1, 0, 0).orientedRefraction(normal, 1);
+  EXPECT_EQ(normal, grazing.normal);
+  EXPECT_FALSE(grazing.totalInternalReflection);
+}

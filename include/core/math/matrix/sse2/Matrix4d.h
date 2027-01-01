@@ -74,6 +74,7 @@ Matrix4<double>::operator*(const Vector4<double>& vec) const noexcept {
   const __m128d v_hi = _mm_loadu_pd(&vec[2]); // [v[2], v[3]]
 
   double r[4];
+  // MULL_EXEMPT: A fifth iteration accesses a nonexistent matrix row.
   for (int row = 0; row < 4; ++row) {
     const __m128d t = _mm_hadd_pd(_mm_mul_pd(_mm_loadu_pd((*this)[row]), v_lo),
                                   _mm_mul_pd(_mm_loadu_pd((*this)[row] + 2), v_hi));

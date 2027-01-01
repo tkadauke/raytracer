@@ -44,3 +44,10 @@ namespace CubicTest {
     ASSERT_EQ(0ul, allocations.count());
   }
 }
+
+TEST(CubicRoots, NonMonicWithOneRealRoot) {
+  // 2(x - 2)(x² + 2x + 5)
+  const auto roots = Cubic<double>(2, 0, 2, -20).sortedResult();
+  ASSERT_EQ(1u, roots.size());
+  EXPECT_NEAR(2, roots[0], 1e-13);
+}

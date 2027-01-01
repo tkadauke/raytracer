@@ -50,6 +50,7 @@ bool GJKSimplex::isPointInGJKSimplex(const Vector3d& point) const {
   Bits bit;
 
   // For each four possible points in the simplex
+  // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
   for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
     // Check if the current point is in the simplex
     if (overlap(m_allBits, bit) && point == m_points[i])
@@ -64,6 +65,7 @@ void GJKSimplex::updateCache() {
   Bits bit;
 
   // For each of the four possible points of the simplex
+  // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
   for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
     // If the current points is in the simplex
     if (overlap(m_bitsCurrentGJKSimplex, bit)) {
@@ -88,6 +90,7 @@ void GJKSimplex::computeDeterminants() {
     Bits bitI;
 
     // For each possible four points in the simplex set
+    // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
     for (i = 0, bitI = 0x1; i < 4; i++, bitI <<= 1) {
       // If the current point is in the simplex
       if (overlap(m_bitsCurrentGJKSimplex, bitI)) {
@@ -104,6 +107,7 @@ void GJKSimplex::computeDeterminants() {
             int k;
             Bits bit3 = bitJ | bit2;
 
+            // MULL_EXEMPT: Edge choice changes rounding only. Both give the same exact determinant.
             k = m_normSquare[i][j] < m_normSquare[m_lastFound][j] ? i : m_lastFound;
             m_det[bit3][j] = m_det[bit2][i] * m_diffLength[k][j] * m_points[i] +
                              m_det[bit2][m_lastFound] * m_diffLength[k][j] * m_points[m_lastFound];
@@ -125,6 +129,7 @@ void GJKSimplex::computeDeterminants() {
     if (m_allBits == 0xf) {
       int k;
 
+      // MULL_EXEMPT: Edge choice changes rounding only. Both give the same exact determinant.
       k = m_normSquare[1][0] < m_normSquare[2][0]
             ? (m_normSquare[1][0] < m_normSquare[3][0] ? 1 : 3)
             : (m_normSquare[2][0] < m_normSquare[3][0] ? 2 : 3);
@@ -161,6 +166,7 @@ bool GJKSimplex::isValidSubset(Bits subset) const {
   Bits bit;
 
   // For each four point in the possible simplex set
+  // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
   for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
     if (overlap(m_allBits, bit)) {
       // If the current point is in the subset
@@ -191,6 +197,7 @@ void GJKSimplex::computeClosestPointsOfAandB(Vector3d& pA, Vector3d& pB) const {
   Bits bit;
 
   // For each four points in the possible simplex set
+  // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
   for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
     // If the current point is part of the simplex
     if (overlap(m_bitsCurrentGJKSimplex, bit)) {
@@ -247,12 +254,14 @@ Vector3d GJKSimplex::computeClosestPointForSubset(Bits subset) {
   Bits bit;
 
   // For each four point in the possible simplex set
+  // MULL_EXEMPT: Bit 4 is always clear, so an extra iteration skips the body.
   for (i = 0, bit = 0x1; i < 4; i++, bit <<= 1) {
     // If the current point is in the subset
     if (overlap(subset, bit)) {
       // deltaX = sum of all det[subset][i]
       deltaX += m_det[subset][i];
 
+      // MULL_EXEMPT: This cached maximum is never read by the simplex algorithm.
       if (m_maxLengthSquare < m_pointsLengthSquare[i]) {
         m_maxLengthSquare = m_pointsLengthSquare[i];
       }

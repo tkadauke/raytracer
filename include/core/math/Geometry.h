@@ -44,6 +44,7 @@ namespace geom {
 
   template<class T>
   [[nodiscard]] inline bool isUnitLength(const Vector3<T>& v) noexcept {
+    // MULL_EXEMPT: No float or double near one differs from it by exactly the stored 1e-4.
     return std::abs(v.squaredLength() - T(1)) <= unitLengthTolerance<T>;
   }
 }

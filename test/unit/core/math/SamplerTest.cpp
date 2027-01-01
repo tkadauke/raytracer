@@ -26,3 +26,7 @@ namespace SamplerTest {
     ASSERT_TRUE(yes);
   }
 }
+
+TEST(Sampler, OneInOneAlwaysSucceeds) {
+  EXPECT_TRUE(Sampler(1).coinFlip());
+}

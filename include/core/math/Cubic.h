@@ -62,6 +62,7 @@ int Cubic<T>::solve() {
       numberOfResults = 2;
     }
   } else if (determinant < 0) {
+    // MULL_EXEMPT: The almost-zero branch already handled equality.
     T phi = 1.0 / 3 * std::acos(-q / std::sqrt(-pCube));
     T t = 2 * std::sqrt(-p);
 
@@ -80,6 +81,7 @@ int Cubic<T>::solve() {
 
   T sub = 1.0 / 3 * normA;
 
+  // MULL_EXEMPT: An extra result is unspecified or out of bounds at full capacity.
   for (int i = 0; i < numberOfResults; ++i)
     m_result[i] -= sub;
 

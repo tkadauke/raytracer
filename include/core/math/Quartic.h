@@ -102,16 +102,19 @@ int Quartic<T>::solve() {
     // example, the quartic (1,-16,86,-176,105) gives z = 2.999...9 and
     // u = -2.66e-15, which would otherwise return 0 solutions instead of 4.
     // Use a tolerance scaled to the magnitude of the inputs.
+    // MULL_EXEMPT: Clang folds eps into both tolerances before Mull mutates this initializer.
     const T eps = std::numeric_limits<T>::epsilon() * 16;
     T uTol = eps * (T(1) + std::abs(z * z) + std::abs(r));
     T vTol = eps * (T(1) + std::abs(2 * z) + std::abs(p));
 
     if (u < -uTol)
       return 0;
+    // MULL_EXEMPT: Taking the square root of zero also gives zero.
     u = u <= T(0) ? T(0) : std::sqrt(u);
 
     if (v < -vTol)
       return 0;
+    // MULL_EXEMPT: Taking the square root of zero also gives zero.
     v = v <= T(0) ? T(0) : std::sqrt(v);
 
     Quadric<T> first(1, q < 0 ? -v : v, z - u);
@@ -123,6 +126,7 @@ int Quartic<T>::solve() {
 
   T sub = 0.25 * normA;
 
+  // MULL_EXEMPT: An extra result is unspecified or out of bounds at full capacity.
   for (int i = 0; i < numberOfResults; ++i)
     m_result[i] -= sub;
 
@@ -132,6 +136,7 @@ int Quartic<T>::solve() {
 template<class T>
 int Quartic<T>::solveStable() {
   auto stableRoots = StablePolynomial<T>::solveQuartic(m_a, m_b, m_c, m_d, m_e);
+  // MULL_EXEMPT: An extra result is unspecified or out of bounds at full capacity.
   for (std::size_t i = 0; i < stableRoots.count; ++i) {
     m_result[i] = stableRoots.values[i];
   }
@@ -142,6 +147,7 @@ template<class T>
 bool Quartic<T>::shouldUseStableSolver() const {
   T maxCoefficient =
     std::max({std::abs(m_a), std::abs(m_b), std::abs(m_c), std::abs(m_d), std::abs(m_e)});
+  // MULL_EXEMPT: At the epsilon cutoff the ratio already exceeds 100000.
   if (maxCoefficient == T(0) ||
       std::abs(m_a) <= std::numeric_limits<T>::epsilon() * maxCoefficient) {
     return true;

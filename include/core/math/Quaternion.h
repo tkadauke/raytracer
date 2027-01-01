@@ -204,6 +204,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
   struct hash<Quaternion<T>> {
     size_t operator()(const Quaternion<T>& q) const noexcept {
       size_t seed = hash<T>{}(q.w());
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       seed ^= hash<T>{}(q.x()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       seed ^= hash<T>{}(q.y()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       seed ^= hash<T>{}(q.z()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);

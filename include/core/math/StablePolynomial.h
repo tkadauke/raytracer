@@ -72,6 +72,7 @@ namespace stable_polynomial_detail {
         return mid;
       }
 
+      // MULL_EXEMPT: Bracket endpoints are nonzero. An exact midpoint root returned above.
       if ((fLeft < 0 && fMid > 0) || (fLeft > 0 && fMid < 0)) {
         right = mid;
       } else {
@@ -143,6 +144,7 @@ private:
 
     auto critical = derivativeRoots(a, b, c, d);
     for (Real root : critical) {
+      // MULL_EXEMPT: A repeated bound adds only a skipped zero-width interval.
       if (root > -bound && root < bound) {
         points[count++] = root;
       }
@@ -173,6 +175,7 @@ private:
         continue;
       }
 
+      // MULL_EXEMPT: nearZeroValue already skipped intervals with a zero endpoint.
       if ((fLeft < 0 && fRight > 0) || (fLeft > 0 && fRight < 0)) {
         addUniqueRoot(roots, bisectQuarticRoot(a, b, c, d, e, left, right, fLeft));
       }

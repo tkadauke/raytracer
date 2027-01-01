@@ -460,3 +460,25 @@ namespace BoundingBoxTest {
     EXPECT_LT(double(interval.end()), 0.0);
   }
 }
+
+TEST(BoundingBoxSlabs, NonUnitDirectionsAndClosedBoundaries) {
+  const BoundingBox<float> box(Vector3f(2, 3, 4), Vector3f(5, 7, 9));
+  EXPECT_EQ(94, box.surfaceArea());
+  auto check = [&](const Rayd& ray, bool hit, float enter, float exit) {
+    Range<float> interval(0, 0);
+    EXPECT_EQ(hit, box.intersects(ray));
+    EXPECT_EQ(hit, box.intersect(ray, interval));
+    EXPECT_FLOAT_EQ(enter, interval.begin());
+    EXPECT_FLOAT_EQ(exit, interval.end());
+  };
+  check(Rayd(Vector3d(-2, -3, 1), Vector3d(2, 3, 2)), true, 2, 10.0f / 3);
+  check(Rayd(Vector3d(9, 13, 12), Vector3d(-2, -3, -2)), true, 2, 10.0f / 3);
+  check(Rayd(Vector3d(-2, 1, 3), Vector3d(2, 3, 2)), true, 2, 2);
+  check(Rayd(Vector3d(5, 5, 6), Vector3d(2, 3, 2)), true, -2.0f / 3, 0);
+  check(Rayd(Vector3d(-2, 2, 3), Vector3d(2, 3, 2)), false, 2, 5.0f / 3);
+  const BoundingBox<double> precise(Vector3d(2, 3, 4), Vector3d(5, 7, 9));
+  const Rayd outward(Vector3d(5, 5, 6), Vector3d(2, 3, 2));
+  Range<double> interval(0, 0);
+  EXPECT_TRUE(precise.intersects(outward));
+  EXPECT_TRUE(precise.intersect(outward, interval));
+}
