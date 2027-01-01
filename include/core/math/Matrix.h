@@ -655,6 +655,7 @@ Matrix<Dimensions, T, VectorType, Derived>::qrDecomposition() const {
   for (int col = 0; col != Dimensions; ++col) {
     VectorType v = this->col(col);
     for (int pass = 0; pass != 2; ++pass) {
+      // MULL_EXEMPT: The extra projection is onto the still-zero current column of Q.
       for (int j = 0; j < col; ++j) {
         const VectorType qj = result.q.col(j);
         const T projection = qj * v;
@@ -669,6 +670,7 @@ Matrix<Dimensions, T, VectorType, Derived>::qrDecomposition() const {
       length = v.length();
     }
 
+    // MULL_EXEMPT: A usable fallback has unit length and requires tolerance below one.
     if (length <= tolerance) {
       result.r[col][col] = T();
       continue;
@@ -707,6 +709,7 @@ Matrix<Dimensions, T, VectorType, Derived>::svdDecomposition() const {
         }
 
         const T tau = (beta - alpha) / (T(2) * gamma);
+        // MULL_EXEMPT: At zero, both rotations work. Singular vector signs are arbitrary.
         const T sign = tau >= T() ? T(1) : T(-1);
         const T t = sign / (std::abs(tau) + std::sqrt(T(1) + tau * tau));
         const T c = T(1) / std::sqrt(T(1) + t * t);
@@ -755,6 +758,7 @@ Matrix<Dimensions, T, VectorType, Derived>::svdDecomposition() const {
       uCol /= result.singularValues[outCol];
     }
 
+    // MULL_EXEMPT: The current column of U is still zero, so projecting onto it changes nothing.
     for (int previous = 0; previous < outCol; ++previous) {
       const VectorType q = result.u.col(previous);
       uCol -= q * (q * uCol);
@@ -1237,6 +1241,7 @@ Quaternion<T> Matrix3<T>::rotationQuaternion() const {
   double y = std::sqrt(std::max(T(0), T(1 - m00 + m11 - m22))) / 2;
   double z = std::sqrt(std::max(T(0), T(1 - m00 - m11 + m22))) / 2;
 
+  // MULL_EXEMPT: Product and quotient give the same sign for nonzero factors on all axes.
   x = std::copysign(x, T(x * (m21 - m12)));
   y = std::copysign(y, T(y * (m02 - m20)));
   z = std::copysign(z, T(z * (m10 - m01)));
@@ -1850,6 +1855,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
     size_t operator()(const Matrix<Dimensions, T, VectorType, Derived>& m) const noexcept {
       size_t seed = 0;
       hash<T> h;
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       for (int row = 0; row < Dimensions; ++row)
         for (int col = 0; col < Dimensions; ++col)
           seed ^= h(m[row][col]) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);

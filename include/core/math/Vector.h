@@ -665,6 +665,7 @@ public:
     if (cosTheta < T(0)) {
       normal = -normal;
       eta = T(1) / eta;
+      // MULL_EXEMPT: Only the square of this cosine is used below.
       cosTheta = -cosTheta;
     }
     bool tir = T(1) - (T(1) - cosTheta * cosTheta) / (eta * eta) < T(0);
@@ -1437,6 +1438,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
   struct hash<Vector2<T>> {
     size_t operator()(const Vector2<T>& v) const noexcept {
       size_t seed = hash<T>{}(v.coordinate(0));
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       return seed;
     }
@@ -1446,6 +1448,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
   struct hash<Vector3<T>> {
     size_t operator()(const Vector3<T>& v) const noexcept {
       size_t seed = hash<T>{}(v.coordinate(0));
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       return seed;
@@ -1456,6 +1459,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
   struct hash<Vector4<T>> {
     size_t operator()(const Vector4<T>& v) const noexcept {
       size_t seed = hash<T>{}(v.coordinate(0));
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       seed ^= hash<T>{}(v.coordinate(1)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       seed ^= hash<T>{}(v.coordinate(2)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       seed ^= hash<T>{}(v.coordinate(3)) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);

@@ -62,6 +62,7 @@ int Quadric<T>::solve() {
     m_result[0] = -m_b / (2 * m_a);
     return 1;
   } else if (determinant > 0) {
+    // MULL_EXEMPT: The almost-zero branch already handled equality.
     T determinantRoot = std::sqrt(determinant);
 
     m_result[0] = (-determinantRoot - m_b) / (2 * m_a);

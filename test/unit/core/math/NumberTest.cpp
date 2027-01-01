@@ -131,3 +131,11 @@ namespace NumberTest {
     EXPECT_FALSE(isAlmost(1.0, 0.25, 0.5));
   }
 }
+
+TEST(RandomSequence, PcgReferenceSequence) {
+  detail::PCG32State generator;
+  generator.reseed(42, 54);
+  EXPECT_EQ(0xa15c02b7u, generator.next());
+  EXPECT_EQ(0x7b47f409u, generator.next());
+  EXPECT_EQ(0xba1d3330u, generator.next());
+}

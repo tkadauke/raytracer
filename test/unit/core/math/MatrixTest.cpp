@@ -1172,3 +1172,113 @@ namespace MatrixTest {
         EXPECT_EQ(values[column * 4 + row], matrix[row][column]);
   }
 }
+
+TEST(MatrixNumerics, ObliqueLineReflectionAndProjection) {
+  const Matrix2<double> reflection(-7.0 / 25, 24.0 / 25, 24.0 / 25, 7.0 / 25);
+  const Matrix2<double> projection(9.0 / 25, 12.0 / 25, 12.0 / 25, 16.0 / 25);
+  ASSERT_MATRIX_NEAR(reflection, Matrix2<double>::reflect(3, 4), 1e-14);
+  ASSERT_MATRIX_NEAR(projection, Matrix2<double>::project(3, 4), 1e-14);
+}
+
+TEST(MatrixNumerics, DenseInverseWithRegularAndSingularLowerBlocks) {
+  // Both full matrices are nonsingular. The second needs the cofactor fallback.
+  for (double corner : {8.0, 6.0}) {
+    const Matrix4<double> matrix(3, 7, 4, 2, 5, 3, 6, 9, 7, 8, 2, 4, 6, 4, 3, corner);
+    EXPECT_EQ(std::max(22.0, 15 + corner), matrix.norm1());
+    ASSERT_MATRIX_NEAR(Matrix4<double>(), matrix * matrix.inverted(), 1e-11);
+  }
+}
+
+TEST(MatrixNumerics, AsymmetricClipVolumes) {
+  const auto perspective = Matrix4<double>::perspective(Angle<double>::fromDegrees(60), 2, 3, 15);
+  EXPECT_NEAR(std::sqrt(3.0) / 2, perspective[0][0], 1e-10);
+  EXPECT_DOUBLE_EQ(-7.5, perspective[2][3]);
+  const Matrix4<double> orthographic(0.25, 0, 0, -0.5, 0, 0.2, 0, -0.4, 0, 0, 1.0 / 6, -1.5, 0, 0,
+                                     0, 1);
+  const Matrix4<double> frustum(0.75, 0, -0.5, 0, 0, 0.6, -0.4, 0, 0, 0, 1.5, -7.5, 0, 0, 1, 0);
+  ASSERT_MATRIX_NEAR(orthographic, Matrix4<double>::orthographic(-2, 6, -3, 7, 3, 15), 1e-14);
+  ASSERT_MATRIX_NEAR(frustum, Matrix4<double>::frustum(-2, 6, -3, 7, 3, 15), 1e-14);
+}
+
+TEST(MatrixNumerics, ScaledRotationPreservesQuaternionSigns) {
+  for (double sign : {-1.0, 1.0}) {
+    const auto q = Quaternion<double>(1, 2, sign * 3, 4).normalized();
+    auto matrix = q.toMatrix3();
+    for (int col = 0; col < 3; ++col)
+      matrix.setCol(col, matrix.col(col) * 16.0);
+    const auto result = matrix.rotationQuaternion();
+    EXPECT_NEAR(q.w(), result.w(), 1e-13);
+    EXPECT_NEAR(q.x(), result.x(), 1e-13);
+    EXPECT_NEAR(q.y(), result.y(), 1e-13);
+    EXPECT_NEAR(q.z(), result.z(), 1e-13);
+  }
+}
+
+TEST(MatrixNumerics, PivotTiesAndScaledTolerance) {
+  const Matrix2<double> tied(2, 1, -2, 3);
+  EXPECT_EQ(0, tied.luDecomposition().swapCount);
+  const double epsilon = std::numeric_limits<double>::epsilon();
+  const Matrix2<double> tiny(8, 0, 0, 16 * epsilon);
+  EXPECT_TRUE(tiny.luDecomposition().singular);
+  const Matrix2<double> dependent(8, 0, 0, -512 * epsilon);
+  EXPECT_EQ(1, dependent.qrDecomposition().q[1][1]);
+  EXPECT_EQ(1, dependent.svdDecomposition().u[1][1]);
+}
+
+TEST(MatrixNumerics, BasisSelectionRespectsPreferenceAndTolerance) {
+  const Matrix3<double> identity;
+  EXPECT_EQ(Vector3d(0, 1, 0), identity.orthogonalizedBasisVector(0, 1, 0));
+  EXPECT_EQ(Vector3d(0, 0, 1), identity.orthogonalizedBasisVector(2, 0, 0));
+  EXPECT_EQ(Vector3d::zero, identity.orthogonalizedBasisVector(0, 1, 1));
+}
+
+TEST(MatrixNumerics, NearSingularLowerBlockUsesCofactors) {
+  const double delta = 64 * std::numeric_limits<double>::epsilon();
+  const Matrix4<double> matrix(3, 7, 4, 2, 5, 3, 6, 9, 7, 8, 1, 2, 6, 4, 0.5, 1 + delta);
+  ASSERT_MATRIX_NEAR(Matrix4<double>(), matrix * matrix.inverted(), 1e-11);
+}
+
+TEST(MatrixNumerics, JacobiRotationForEqualLengthColumns) {
+  const Matrix2<double> matrix(2, 1, 1, 2);
+  const auto svd = matrix.svdDecomposition();
+  EXPECT_NEAR(3, svd.singularValues[0], 1e-13);
+  EXPECT_NEAR(1, svd.singularValues[1], 1e-13);
+  ASSERT_MATRIX_NEAR(matrix, svd.u * svd.sigma() * svd.v.transposed(), 1e-13);
+}
+
+TEST(MatrixNumerics, JacobiResolvesSmallCorrelation) {
+  const Matrix2<double> matrix(2, 1e-10, 0, 4);
+  const auto svd = matrix.svdDecomposition();
+  EXPECT_NEAR(0, svd.u.col(0) * svd.u.col(1), 1e-15);
+  ASSERT_MATRIX_NEAR(matrix, svd.u * svd.sigma() * svd.v.transposed(), 1e-14);
+}
+
+TEST(MatrixNumerics, IllConditionedTransformUsesPivotedInverse) {
+  const Matrix4<double> matrix(1, 1, 1, 1, 1, 1.000001, 1, 1, 1, 1, 1.000002, 1, 1, 1, 1, 1.000003);
+  ASSERT_MATRIX_NEAR(Matrix4<double>(), matrix * matrix.stableInverse(), 1e-8);
+}
+
+TEST(MatrixNumerics, JacobiSkipsCorrelationsBelowRelativeTolerance) {
+  const double epsilon = std::numeric_limits<double>::epsilon();
+  const Matrix2<double> matrix(2, 1024 * epsilon, 0, 4);
+  const auto svd = matrix.svdDecomposition();
+  EXPECT_EQ(0, svd.v[0][0]);
+  EXPECT_EQ(1, svd.v[1][0]);
+}
+
+TEST(MatrixNumerics, JacobiThresholdsIncludeEquality) {
+  const double tolerance = 64 * std::numeric_limits<double>::epsilon();
+  // The second column has length exactly tolerance, with a nonzero projection.
+  const Matrix2<double> small(1, 0.6 * tolerance, 0, 0.8 * tolerance);
+  EXPECT_EQ(0, small.svdDecomposition().v[0][1]);
+  // Unit floor on the matrix norm. Both squared column lengths round to 1/4.
+  const Matrix2<double> correlated(0.5, 0.5 * tolerance, 0, 0.5);
+  EXPECT_EQ(0, correlated.svdDecomposition().v[0][1]);
+}
+
+TEST(MatrixNumerics, StableInverseKeepsBlockResultAtConditionLimit) {
+  const Matrix4<double> matrix(100000, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 2, 0, 0, 3, 10);
+  const auto block = matrix.inverted();
+  ASSERT_EQ(100000, matrix.norm1() * block.norm1());
+  EXPECT_EQ(block[2][2], matrix.stableInverse()[2][2]);
+}

@@ -389,3 +389,30 @@ namespace QuaternionTest {
     ASSERT_EQ("[4, 1 2 3]", str.str());
   }
 }
+
+TEST(QuaternionRotation, HomogeneousAndSpatialBlocksAgree) {
+  const auto q = Quaternion<double>(1, -2, 3, 4).normalized();
+  const auto spatial = q.toMatrix3();
+  const auto homogeneous = q.toMatrix4();
+  for (int row = 0; row < 3; ++row)
+    for (int col = 0; col < 3; ++col)
+      EXPECT_DOUBLE_EQ(spatial[row][col], homogeneous[row][col]);
+}
+
+TEST(QuaternionRotation, SlerpFollowsSpecifiedHalfTurnAndShortestArc) {
+  using Q = Quaternion<double>;
+  const Q start(1, 0, 0, 0);
+  const auto halfTurn = Q::slerp(start, Q(0, 1, 0, 0), 0.5);
+  EXPECT_NEAR(std::sqrt(0.5), halfTurn.x(), 1e-14);
+  const auto shortest = Q::slerp(start, Q(-0.5, -std::sqrt(0.75), 0, 0), 0.5);
+  EXPECT_NEAR(std::sqrt(0.75), shortest.w(), 1e-14);
+  EXPECT_NEAR(0.5, shortest.x(), 1e-14);
+}
+
+TEST(QuaternionRotation, SlerpAtLinearFallbackThreshold) {
+  using Q = Quaternion<double>;
+  const double cosine = 1.0 - 1e-6;
+  const Q end(cosine, std::sqrt(1 - cosine * cosine), 0, 0);
+  const auto quarter = Q::slerp(Q(), end, 0.25);
+  EXPECT_NEAR(std::sin(std::acos(cosine) / 4), quarter.x(), 1e-14);
+}

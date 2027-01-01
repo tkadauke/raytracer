@@ -26,6 +26,7 @@ Matrix4<float>::operator*(const Matrix4<float>& b) const noexcept {
   const __m128 b3 = _mm_loadu_ps(b[3]);
 
   Matrix4<float> result;
+  // MULL_EXEMPT: A fifth iteration reads and writes beyond the four matrix rows.
   for (int r = 0; r < 4; ++r) {
     const __m128 a = _mm_loadu_ps((*this)[r]);
     const __m128 row =

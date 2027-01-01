@@ -42,3 +42,16 @@ namespace QuadricTest {
     ASSERT_EQ(0ul, allocations.count());
   }
 }
+
+TEST(QuadricRoots, NonMonicAndLinearEquations) {
+  const auto linear = Quadric<double>(0, 3, 12).sortedResult();
+  ASSERT_EQ(1u, linear.size());
+  EXPECT_EQ(-4, linear[0]);
+  const auto repeated = Quadric<double>(3, -12, 12).sortedResult();
+  ASSERT_EQ(1u, repeated.size());
+  EXPECT_EQ(2, repeated[0]);
+  const auto distinct = Quadric<double>(3, -15, 18).sortedResult();
+  ASSERT_EQ(2u, distinct.size());
+  EXPECT_EQ(2, distinct[0]);
+  EXPECT_EQ(3, distinct[1]);
+}

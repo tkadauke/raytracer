@@ -256,6 +256,7 @@ public:
     const T oMinX = other.min().x(), oMinY = other.min().y(), oMinZ = other.min().z();
     const T maxX = max().x(), maxY = max().y(), maxZ = max().z();
     const T oMaxX = other.max().x(), oMaxY = other.max().y(), oMaxZ = other.max().z();
+    // MULL_EXEMPT: Equal endpoints give the same intersection whichever box wins a tie.
     BoundingBox result(Vector3<T>(minX > oMinX ? minX : oMinX, minY > oMinY ? minY : oMinY,
                                   minZ > oMinZ ? minZ : oMinZ),
                        Vector3<T>(maxX < oMaxX ? maxX : oMaxX, maxY < oMaxY ? maxY : oMaxY,
@@ -278,6 +279,7 @@ public:
     */
   inline void include(const Vector3<T>& point) {
     for (int i = 0; i != 3; ++i) {
+      // MULL_EXEMPT: Assigning an equal coordinate leaves the extent unchanged.
       if (point[i] < m_min[i])
         m_min[i] = point[i];
       if (point[i] > m_max[i])
@@ -490,6 +492,7 @@ bool BoundingBox<T>::intersects(const Rayd& ray, const Vector3<T>& inverseDirect
   const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
   const T t1z = (m_min.z() - oz) * invDz, t2z = (m_max.z() - oz) * invDz;
 
+  // MULL_EXEMPT: All slab min/max ties select numerically equal distances.
   const T enter_x = t1x < t2x ? t1x : t2x;
   const T enter_y = t1y < t2y ? t1y : t2y;
   const T enter_z = t1z < t2z ? t1z : t2z;
@@ -524,6 +527,7 @@ bool BoundingBox<T>::intersect(const Rayd& ray, const Vector3<T>& inverseDirecti
   const T t1y = (m_min.y() - oy) * invDy, t2y = (m_max.y() - oy) * invDy;
   const T t1z = (m_min.z() - oz) * invDz, t2z = (m_max.z() - oz) * invDz;
 
+  // MULL_EXEMPT: All slab min/max ties select numerically equal distances.
   const T enter_x = t1x < t2x ? t1x : t2x;
   const T enter_y = t1y < t2y ? t1y : t2y;
   const T enter_z = t1z < t2z ? t1z : t2z;
@@ -649,6 +653,7 @@ inline bool BoundingBox<double>::intersects(const Rayd& ray,
   const double invDz = inverseDirection.z();
   const double t1z = (m_min.z() - ray.origin().z()) * invDz;
   const double t2z = (m_max.z() - ray.origin().z()) * invDz;
+  // MULL_EXEMPT: All slab min/max ties select numerically equal distances.
   const double enter_z = t1z < t2z ? t1z : t2z;
   const double exit_z = t1z > t2z ? t1z : t2z;
 
@@ -690,6 +695,7 @@ inline bool BoundingBox<double>::intersect(const Rayd& ray, const Vector3<double
   const double invDz = inverseDirection.z();
   const double t1z = (m_min.z() - ray.origin().z()) * invDz;
   const double t2z = (m_max.z() - ray.origin().z()) * invDz;
+  // MULL_EXEMPT: All slab min/max ties select numerically equal distances.
   const double enter_z = t1z < t2z ? t1z : t2z;
   const double exit_z = t1z > t2z ? t1z : t2z;
 
@@ -735,6 +741,7 @@ namespace std { // NOLINT(cert-dcl58-cpp) — extending std for UDTs is allowed
   struct hash<BoundingBox<T>> {
     size_t operator()(const BoundingBox<T>& b) const noexcept {
       size_t seed = hash<Vector3<T>>{}(b.min());
+      // MULL_EXEMPT: Hash values are implementation-defined. Either mix preserves equal-key hashes.
       seed ^= hash<Vector3<T>>{}(b.max()) + size_t(0x9e3779b9) + (seed << 6) + (seed >> 2);
       return seed;
     }
