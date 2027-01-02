@@ -211,10 +211,10 @@ namespace render {
 
         VkDescriptorSet descriptorSetAB = m_descriptorSetAB;
         VkDescriptorSet descriptorSetBA = m_descriptorSetBA;
-        std::vector<StorageBuffer> descriptorBuffersAB(
+        std::vector<BufferBinding> descriptorBuffersAB(
           m_buffers.begin(), m_buffers.begin() + kDiffusePathLoopDescriptorCount);
         updateDescriptorSet(m_device, descriptorSetAB, descriptorBuffersAB);
-        std::vector<StorageBuffer> swappedFrontierBuffers = descriptorBuffersAB;
+        std::vector<BufferBinding> swappedFrontierBuffers = descriptorBuffersAB;
         std::swap(swappedFrontierBuffers[7], swappedFrontierBuffers[12]);
         swappedFrontierBuffers[13] = m_buffers[15];
         updateDescriptorSet(m_device, descriptorSetBA, swappedFrontierBuffers);
@@ -345,10 +345,7 @@ namespace render {
       }
 
     private:
-      struct StorageBuffer {
-        VkBuffer buffer{VK_NULL_HANDLE};
-        VkDeviceMemory memory{VK_NULL_HANDLE};
-        VkDeviceSize byteCount{0};
+      struct CachedStorageBuffer : StorageBuffer {
         VkDeviceSize capacityByteCount{0};
         VkBufferUsageFlags usage{0};
       };
@@ -475,56 +472,9 @@ namespace render {
         m_selection = {};
       }
 
-      StorageBuffer createStorageBuffer(VkDevice device, VkPhysicalDevice physicalDevice,
-                                        VkDeviceSize size, const void* initialData,
-                                        VkBufferUsageFlags additionalUsage = 0) const {
-        StorageBuffer result;
-        result.byteCount = std::max<VkDeviceSize>(1u, size);
-        result.capacityByteCount = result.byteCount;
-        result.usage =
-          VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | additionalUsage;
-
-        VkBufferCreateInfo bufferInfo{};
-        bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size = result.capacityByteCount;
-        bufferInfo.usage = result.usage;
-        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
-              "Vulkan diffuse path-loop buffer creation");
-
-        VkMemoryRequirements requirements{};
-        vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
-
-        VkMemoryAllocateInfo allocateInfo{};
-        allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        allocateInfo.allocationSize = requirements.size;
-        allocateInfo.memoryTypeIndex =
-          findHostVisibleMemoryType(physicalDevice, requirements.memoryTypeBits);
-        check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
-              "Vulkan diffuse path-loop buffer memory allocation");
-        check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
-              "Vulkan diffuse path-loop buffer binding");
-
-        if (initialData && size != 0u) {
-          writeBuffer(device, result.memory, size, initialData,
-                      "Vulkan diffuse path-loop input buffer mapping");
-        }
-        return result;
-      }
-
-      void destroyStorageBuffer(StorageBuffer& buffer) const {
-        if (buffer.buffer) {
-          vkDestroyBuffer(m_device, buffer.buffer, nullptr);
-        }
-        if (buffer.memory) {
-          vkFreeMemory(m_device, buffer.memory, nullptr);
-        }
-        buffer = {};
-      }
-
       void destroyStorageBuffers() const {
-        for (StorageBuffer& buffer : m_buffers) {
-          destroyStorageBuffer(buffer);
+        for (CachedStorageBuffer& buffer : m_buffers) {
+          buffer.destroy(m_device);
         }
         m_buffers.clear();
         m_sceneUploadCache.clear();
@@ -540,12 +490,13 @@ namespace render {
         const VkDeviceSize logicalByteCount = std::max<VkDeviceSize>(1u, byteCount);
         const VkBufferUsageFlags usage =
           VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | additionalUsage;
-        StorageBuffer& buffer = m_buffers[index];
+        CachedStorageBuffer& buffer = m_buffers[index];
         if (buffer.buffer == VK_NULL_HANDLE || buffer.capacityByteCount < logicalByteCount ||
             buffer.usage != usage) {
-          destroyStorageBuffer(buffer);
-          buffer = createStorageBuffer(m_device, m_selection.device, logicalByteCount, nullptr,
-                                       additionalUsage);
+          buffer.destroy(m_device);
+          buffer = {
+            createStorageBuffer(m_device, m_selection.device, logicalByteCount, nullptr, usage),
+            logicalByteCount, usage};
         }
         buffer.byteCount = logicalByteCount;
         if (initialData && byteCount != 0u) {
@@ -589,26 +540,6 @@ namespace render {
           cachedBytes = bytes;
         }
         return bytesUnchanged;
-      }
-
-      void updateDescriptorSet(VkDevice device, VkDescriptorSet descriptorSet,
-                               const std::vector<StorageBuffer>& buffers) const {
-        std::vector<VkDescriptorBufferInfo> descriptors(buffers.size());
-        std::vector<VkWriteDescriptorSet> descriptorWrites(buffers.size());
-        for (std::size_t index = 0; index != buffers.size(); ++index) {
-          descriptors[index].buffer = buffers[index].buffer;
-          descriptors[index].offset = 0;
-          descriptors[index].range = buffers[index].byteCount;
-
-          descriptorWrites[index].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-          descriptorWrites[index].dstSet = descriptorSet;
-          descriptorWrites[index].dstBinding = static_cast<std::uint32_t>(index);
-          descriptorWrites[index].descriptorCount = 1;
-          descriptorWrites[index].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-          descriptorWrites[index].pBufferInfo = &descriptors[index];
-        }
-        vkUpdateDescriptorSets(device, static_cast<std::uint32_t>(descriptorWrites.size()),
-                               descriptorWrites.data(), 0, nullptr);
       }
 
       void resetCommandPool() const {
@@ -750,21 +681,6 @@ namespace render {
         return readBackRecords<Record>(device, outputMemory, sizeof(Record), 1, operation).front();
       }
 
-      template<typename Record>
-      std::vector<Record> readBackRecords(VkDevice device, VkDeviceMemory outputMemory,
-                                          VkDeviceSize byteCount, std::size_t resultCount,
-                                          VkDeviceSize byteOffset, const char* operation) const {
-        std::vector<Record> results(resultCount);
-        if (resultCount == 0u) {
-          return results;
-        }
-        void* mapped = nullptr;
-        check(vkMapMemory(device, outputMemory, byteOffset, byteCount, 0, &mapped), operation);
-        std::memcpy(results.data(), mapped, static_cast<std::size_t>(byteCount));
-        vkUnmapMemory(device, outputMemory);
-        return results;
-      }
-
       mutable std::mutex m_runMutex;
       std::string m_unavailableReason;
       VkInstance m_instance{VK_NULL_HANDLE};
@@ -783,7 +699,7 @@ namespace render {
       VkPipeline m_resolvePipeline{VK_NULL_HANDLE};
       VkCommandPool m_commandPool{VK_NULL_HANDLE};
       VkCommandBuffer m_commandBuffer{VK_NULL_HANDLE};
-      mutable std::vector<StorageBuffer> m_buffers;
+      mutable std::vector<CachedStorageBuffer> m_buffers;
       mutable std::vector<std::uint8_t> m_sceneUploadCache;
     };
 
