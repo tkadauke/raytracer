@@ -146,6 +146,23 @@ namespace VulkanTracingAccumulationKernelTest {
 #endif
   }
 
+  TEST(VulkanTracingAccumulationKernel, ProcessesLastPixelInPartialWorkgroup) {
+    VulkanTracingAccumulationKernel kernel;
+    if (!kernel.accumulationAvailable()) {
+      GTEST_SKIP() << kernel.accumulationUnavailableReason();
+    }
+
+    // One full 64-thread group and one pixel in a second group.
+    const auto layout = TracingAccumulationLayout::image(65, 1);
+    std::vector<Colord> samples(65, Colord::black());
+    samples.back() = Colord(1.0, 0.0, 1.0);
+    const auto result = kernel.runClearAddResolve(layout, {samples});
+
+    EXPECT_EQ(1u, result.sampleCountAt(64, 0));
+    EXPECT_EQ(0u, result.resolvedAt(63, 0));
+    EXPECT_EQ(0xff00ffu, result.resolvedAt(64, 0));
+  }
+
   TEST(VulkanTracingAccumulationKernel, RejectsMismatchedSampleFrameShape) {
     VulkanTracingAccumulationKernel kernel;
     EXPECT_THROW((void)kernel.runClearAddResolve(TracingAccumulationLayout::image(2, 2),
