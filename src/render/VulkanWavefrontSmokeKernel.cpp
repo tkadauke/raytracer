@@ -18,7 +18,6 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
-#include <cstring>
 #include <limits>
 #include <memory>
 #include <mutex>
@@ -30,6 +29,41 @@
 namespace render {
   namespace {
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
+    // Both immediate and prepared queries use the same shader binding order.
+    template<typename Upload>
+    void forEachSceneBuffer(const GpuIntersectionSceneBuffers& scene, Upload upload) {
+      upload(scene.bvh);
+      upload(scene.primitives);
+      upload(scene.triangles);
+      upload(scene.spheres);
+      upload(scene.planes);
+      upload(scene.rectangles);
+      upload(scene.disks);
+      upload(scene.openCylinders);
+      upload(scene.tori);
+      upload(scene.transforms);
+    }
+
+    // The shader reads three uvec4 values. The third starts with the ray count.
+    using QueryCounts = std::array<std::uint32_t, 12>;
+
+    QueryCounts queryCounts(const GpuIntersectionSceneBuffers& scene, std::uint32_t rayCount) {
+      return {
+        static_cast<std::uint32_t>(scene.bvh.size()),
+        static_cast<std::uint32_t>(scene.primitives.size()),
+        static_cast<std::uint32_t>(scene.triangles.size()),
+        static_cast<std::uint32_t>(scene.spheres.size()),
+        static_cast<std::uint32_t>(scene.planes.size()),
+        static_cast<std::uint32_t>(scene.rectangles.size()),
+        static_cast<std::uint32_t>(scene.disks.size()),
+        static_cast<std::uint32_t>(scene.openCylinders.size()),
+        rayCount,
+        static_cast<std::uint32_t>(scene.transforms.size()),
+        static_cast<std::uint32_t>(scene.tori.size()),
+        0u,
+      };
+    }
+
     class VulkanSmokeRuntime final : public render::detail::VulkanComputeHelper {
     public:
       VulkanSmokeRuntime()
@@ -51,21 +85,8 @@ namespace render {
             return "Vulkan render-path probe found no physical device with a compute queue";
           }
 
-          const float queuePriority = 1.0f;
-          VkDeviceQueueCreateInfo queueCreateInfo{};
-          queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-          queueCreateInfo.queueFamilyIndex = selection.queueFamily;
-          queueCreateInfo.queueCount = 1;
-          queueCreateInfo.pQueuePriorities = &queuePriority;
-
-          VkDeviceCreateInfo deviceCreateInfo{};
-          deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-          deviceCreateInfo.queueCreateInfoCount = 1;
-          deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
-
-          VkDevice device = VK_NULL_HANDLE;
-          check(vkCreateDevice(selection.device, &deviceCreateInfo, nullptr, &device),
-                "Vulkan wavefront render-path logical device creation");
+          VkDevice device = createDevice(selection.device, selection.queueFamily,
+                                         "Vulkan wavefront render-path logical device creation");
           DeviceGuard deviceGuard;
           deviceGuard.device = device;
 
@@ -143,21 +164,7 @@ namespace render {
           throw std::runtime_error("Vulkan wavefront smoke kernel requires a compute device");
         }
 
-        const float queuePriority = 1.0f;
-        VkDeviceQueueCreateInfo queueCreateInfo{};
-        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-        queueCreateInfo.queueFamilyIndex = selection.queueFamily;
-        queueCreateInfo.queueCount = 1;
-        queueCreateInfo.pQueuePriorities = &queuePriority;
-
-        VkDeviceCreateInfo deviceCreateInfo{};
-        deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        deviceCreateInfo.queueCreateInfoCount = 1;
-        deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
-
-        VkDevice device = VK_NULL_HANDLE;
-        check(vkCreateDevice(selection.device, &deviceCreateInfo, nullptr, &device),
-              "Vulkan wavefront smoke logical device creation");
+        VkDevice device = createDevice(selection.device, selection.queueFamily);
         DeviceGuard deviceGuard;
         deviceGuard.device = device;
 
@@ -166,24 +173,15 @@ namespace render {
 
         const VkDeviceSize byteCount =
           static_cast<VkDeviceSize>(rayIds.size() * sizeof(std::uint32_t));
-        SmokeBuffer inputBuffer =
+        StorageBuffer inputBuffer =
           createStorageBuffer(device, selection.device, byteCount, rayIds.data());
-        SmokeBuffer outputBuffer =
+        StorageBuffer outputBuffer =
           createStorageBuffer(device, selection.device, byteCount, nullptr);
-        BufferGuard bufferGuard;
-        bufferGuard.device = device;
-        bufferGuard.input = inputBuffer;
-        bufferGuard.output = outputBuffer;
+        BufferGuard inputGuard{device, inputBuffer};
+        BufferGuard outputGuard{device, outputBuffer};
 
         const auto& shader = dummyComputeShaderSpirv();
-        VkShaderModuleCreateInfo shaderInfo{};
-        shaderInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        shaderInfo.codeSize = shader.size() * sizeof(std::uint32_t);
-        shaderInfo.pCode = shader.data();
-
-        VkShaderModule shaderModule = VK_NULL_HANDLE;
-        check(vkCreateShaderModule(device, &shaderInfo, nullptr, &shaderModule),
-              "Vulkan wavefront smoke shader module creation");
+        VkShaderModule shaderModule = createShaderModule(device, shader.data(), shader.size());
         ShaderGuard shaderGuard;
         shaderGuard.device = device;
         shaderGuard.shaderModule = shaderModule;
@@ -211,10 +209,7 @@ namespace render {
         VkDescriptorSet descriptorSet =
           allocateDescriptorSet(device, descriptorPool, descriptorLayout);
         updateDescriptorSet(device, descriptorSet,
-                            std::vector<std::pair<VkBuffer, VkDeviceSize>>{
-                              {inputBuffer.buffer, inputBuffer.byteCount},
-                              {outputBuffer.buffer, outputBuffer.byteCount},
-                            });
+                            std::vector<BufferBinding>{inputBuffer, outputBuffer});
 
         VkCommandPool commandPool = createCommandPool(device, selection.queueFamily);
         CommandPoolGuard commandPoolGuard;
@@ -255,73 +250,19 @@ namespace render {
           throw std::runtime_error("Vulkan basic closest-hit kernel requires a compute device");
         }
 
-        const float queuePriority = 1.0f;
-        VkDeviceQueueCreateInfo queueCreateInfo{};
-        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-        queueCreateInfo.queueFamilyIndex = selection.queueFamily;
-        queueCreateInfo.queueCount = 1;
-        queueCreateInfo.pQueuePriorities = &queuePriority;
-
-        VkDeviceCreateInfo deviceCreateInfo{};
-        deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        deviceCreateInfo.queueCreateInfoCount = 1;
-        deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
-
-        VkDevice device = VK_NULL_HANDLE;
-        check(vkCreateDevice(selection.device, &deviceCreateInfo, nullptr, &device),
-              "Vulkan basic closest-hit logical device creation");
+        VkDevice device = createDevice(selection.device, selection.queueFamily,
+                                       "Vulkan basic closest-hit logical device creation");
         DeviceGuard deviceGuard;
         deviceGuard.device = device;
 
         VkQueue queue = VK_NULL_HANDLE;
         vkGetDeviceQueue(device, selection.queueFamily, 0, &queue);
 
-        BufferVectorGuard<SmokeBuffer> bufferGuard;
+        BufferVectorGuard bufferGuard;
         bufferGuard.device = device;
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.bvh));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.primitives));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.triangles));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.spheres));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.planes));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.rectangles));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.disks));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.openCylinders));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.tori));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.transforms));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, rays));
-
-        const VkDeviceSize hitByteCount =
-          byteCount<GpuIntersectionHitRecord>(rays.size());
-        bufferGuard.buffers.push_back(
-          createStorageBuffer(device, selection.device, hitByteCount, nullptr));
-
-        const std::array<std::uint32_t, 12> counts{
-          static_cast<std::uint32_t>(scene.bvh.size()),
-          static_cast<std::uint32_t>(scene.primitives.size()),
-          static_cast<std::uint32_t>(scene.triangles.size()),
-          static_cast<std::uint32_t>(scene.spheres.size()),
-          static_cast<std::uint32_t>(scene.planes.size()),
-          static_cast<std::uint32_t>(scene.rectangles.size()),
-          static_cast<std::uint32_t>(scene.disks.size()),
-          static_cast<std::uint32_t>(scene.openCylinders.size()),
-          static_cast<std::uint32_t>(rays.size()),
-          static_cast<std::uint32_t>(scene.transforms.size()),
-          static_cast<std::uint32_t>(scene.tori.size()),
-          0u,
-        };
-        bufferGuard.buffers.push_back(
-          createStorageBuffer(device, selection.device, sizeof(counts), counts.data()));
+        const VkDeviceSize hitByteCount = byteCount<GpuIntersectionHitRecord>(rays.size());
+        appendQueryBuffers(device, selection.device, scene, rays, hitByteCount,
+                           bufferGuard.buffers);
 
         const auto& shader = triangleClosestHitShaderSpirv();
         VkShaderModule shaderModule = createShaderModule(device, shader.data(), shader.size());
@@ -408,73 +349,19 @@ namespace render {
           throw std::runtime_error("Vulkan basic any-hit kernel requires a compute device");
         }
 
-        const float queuePriority = 1.0f;
-        VkDeviceQueueCreateInfo queueCreateInfo{};
-        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-        queueCreateInfo.queueFamilyIndex = selection.queueFamily;
-        queueCreateInfo.queueCount = 1;
-        queueCreateInfo.pQueuePriorities = &queuePriority;
-
-        VkDeviceCreateInfo deviceCreateInfo{};
-        deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        deviceCreateInfo.queueCreateInfoCount = 1;
-        deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
-
-        VkDevice device = VK_NULL_HANDLE;
-        check(vkCreateDevice(selection.device, &deviceCreateInfo, nullptr, &device),
-              "Vulkan basic any-hit logical device creation");
+        VkDevice device = createDevice(selection.device, selection.queueFamily,
+                                       "Vulkan basic any-hit logical device creation");
         DeviceGuard deviceGuard;
         deviceGuard.device = device;
 
         VkQueue queue = VK_NULL_HANDLE;
         vkGetDeviceQueue(device, selection.queueFamily, 0, &queue);
 
-        BufferVectorGuard<SmokeBuffer> bufferGuard;
+        BufferVectorGuard bufferGuard;
         bufferGuard.device = device;
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.bvh));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.primitives));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.triangles));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.spheres));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.planes));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.rectangles));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.disks));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.openCylinders));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.tori));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, scene.transforms));
-        bufferGuard.buffers.push_back(
-          createStorageBufferFromVector(device, selection.device, rays));
-
-        const VkDeviceSize recordByteCount =
-          byteCount<GpuIntersectionOcclusionRecord>(rays.size());
-        bufferGuard.buffers.push_back(
-          createStorageBuffer(device, selection.device, recordByteCount, nullptr));
-
-        const std::array<std::uint32_t, 12> counts{
-          static_cast<std::uint32_t>(scene.bvh.size()),
-          static_cast<std::uint32_t>(scene.primitives.size()),
-          static_cast<std::uint32_t>(scene.triangles.size()),
-          static_cast<std::uint32_t>(scene.spheres.size()),
-          static_cast<std::uint32_t>(scene.planes.size()),
-          static_cast<std::uint32_t>(scene.rectangles.size()),
-          static_cast<std::uint32_t>(scene.disks.size()),
-          static_cast<std::uint32_t>(scene.openCylinders.size()),
-          static_cast<std::uint32_t>(rays.size()),
-          static_cast<std::uint32_t>(scene.transforms.size()),
-          static_cast<std::uint32_t>(scene.tori.size()),
-          0u,
-        };
-        bufferGuard.buffers.push_back(
-          createStorageBuffer(device, selection.device, sizeof(counts), counts.data()));
+        const VkDeviceSize recordByteCount = byteCount<GpuIntersectionOcclusionRecord>(rays.size());
+        appendQueryBuffers(device, selection.device, scene, rays, recordByteCount,
+                           bufferGuard.buffers);
 
         const auto& shader = triangleAnyHitShaderSpirv();
         VkShaderModule shaderModule = createShaderModule(device, shader.data(), shader.size());
@@ -536,32 +423,22 @@ namespace render {
       }
 
     private:
-      struct SmokeBuffer {
-        VkBuffer buffer{VK_NULL_HANDLE};
-        VkDeviceMemory memory{VK_NULL_HANDLE};
-        VkDeviceSize byteCount{0};
-      };
+      // Binding order is shared by the closest-hit and any-hit shaders.
+      void appendQueryBuffers(VkDevice device, VkPhysicalDevice physicalDevice,
+                              const GpuIntersectionSceneBuffers& scene,
+                              const std::vector<GpuIntersectionRay>& rays, VkDeviceSize outputBytes,
+                              std::vector<StorageBuffer>& buffers) const {
+        forEachSceneBuffer(scene, [&](const auto& records) {
+          buffers.push_back(createStorageBufferFromVector(device, physicalDevice, records));
+        });
+        buffers.push_back(createStorageBufferFromVector(device, physicalDevice, rays));
 
-      struct BufferGuard {
-        ~BufferGuard() {
-          if (input.buffer) {
-            vkDestroyBuffer(device, input.buffer, nullptr);
-          }
-          if (input.memory) {
-            vkFreeMemory(device, input.memory, nullptr);
-          }
-          if (output.buffer) {
-            vkDestroyBuffer(device, output.buffer, nullptr);
-          }
-          if (output.memory) {
-            vkFreeMemory(device, output.memory, nullptr);
-          }
-        }
+        buffers.push_back(createStorageBuffer(device, physicalDevice, outputBytes, nullptr));
 
-        VkDevice device{VK_NULL_HANDLE};
-        SmokeBuffer input;
-        SmokeBuffer output;
-      };
+        const auto counts = queryCounts(scene, static_cast<std::uint32_t>(rays.size()));
+        buffers.push_back(
+          createStorageBuffer(device, physicalDevice, sizeof(counts), counts.data()));
+      }
 
       const std::array<std::uint32_t, vulkan_shaders::smokeHitMissShaderSpirv.size()>&
       dummyComputeShaderSpirv() const {
@@ -583,72 +460,6 @@ namespace render {
         return vulkan_shaders::rayCompactionShaderSpirv;
       }
 
-      SmokeBuffer createStorageBuffer(VkDevice device, VkPhysicalDevice physicalDevice,
-                                      VkDeviceSize size, const void* initialData) const {
-        SmokeBuffer result;
-        result.byteCount = size;
-
-        VkBufferCreateInfo bufferInfo{};
-        bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size = size;
-        bufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
-              "Vulkan wavefront smoke buffer creation");
-
-        VkMemoryRequirements requirements{};
-        vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
-
-        VkMemoryAllocateInfo allocateInfo{};
-        allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        allocateInfo.allocationSize = requirements.size;
-        allocateInfo.memoryTypeIndex =
-          findHostVisibleMemoryType(physicalDevice, requirements.memoryTypeBits);
-        check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
-              "Vulkan wavefront smoke buffer memory allocation");
-        check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
-              "Vulkan wavefront smoke buffer binding");
-
-        if (initialData) {
-          writeBuffer(device, result.memory, size, initialData,
-                      "Vulkan wavefront smoke input buffer mapping");
-        }
-        return result;
-      }
-
-      template<typename Record>
-      SmokeBuffer createStorageBufferFromVector(VkDevice device, VkPhysicalDevice physicalDevice,
-                                                const std::vector<Record>& records) const {
-        return createStorageBuffer(device, physicalDevice, vectorStorageByteCount(records),
-                                   records.empty() ? nullptr : records.data());
-      }
-
-      using render::detail::VulkanComputeHelper::updateDescriptorSet;
-
-      void updateDescriptorSet(VkDevice device, VkDescriptorSet descriptorSet,
-                               const std::vector<SmokeBuffer>& buffers) const {
-        std::vector<std::pair<VkBuffer, VkDeviceSize>> descriptors;
-        descriptors.reserve(buffers.size());
-        for (const SmokeBuffer& buffer : buffers) {
-          descriptors.push_back({buffer.buffer, buffer.byteCount});
-        }
-        VulkanComputeHelper::updateDescriptorSet(device, descriptorSet, descriptors);
-      }
-
-      void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
-                          VkPipelineLayout pipelineLayout, VkDescriptorSet descriptorSet,
-                          std::uint32_t rayCount) const {
-        VkCommandBufferBeginInfo beginInfo{};
-        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        check(vkBeginCommandBuffer(commandBuffer, &beginInfo),
-              "Vulkan wavefront smoke command buffer begin");
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
-        vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0, 1,
-                                &descriptorSet, 0, nullptr);
-        vkCmdDispatch(commandBuffer, rayCount, 1, 1);
-        check(vkEndCommandBuffer(commandBuffer), "Vulkan wavefront smoke command buffer end");
-      }
-
       std::vector<std::uint32_t> readBack(VkDevice device, VkDeviceMemory outputMemory,
                                           VkDeviceSize size, std::size_t resultCount) const {
         return readBackRecords<std::uint32_t>(device, outputMemory, size, resultCount,
@@ -659,32 +470,17 @@ namespace render {
   }
 
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
-  struct VulkanPreparedSmokeBuffer {
-    VkBuffer buffer{VK_NULL_HANDLE};
-    VkDeviceMemory memory{VK_NULL_HANDLE};
-    VkDeviceSize byteCount{0};
-  };
-
   struct VulkanWavefrontPreparedRayBatch::Private {
     std::shared_ptr<const void> sceneLifetime;
     VkDevice device{VK_NULL_HANDLE};
-    VulkanPreparedSmokeBuffer rays;
-    VulkanPreparedSmokeBuffer counts;
+    detail::VulkanComputeHelper::StorageBuffer rays;
+    detail::VulkanComputeHelper::StorageBuffer counts;
     std::uint64_t rayCount{0};
 
     ~Private() {
-      destroy(rays);
-      destroy(counts);
-    }
-
-    void destroy(VulkanPreparedSmokeBuffer& buffer) const {
-      if (device && buffer.buffer) {
-        vkDestroyBuffer(device, buffer.buffer, nullptr);
-        buffer.buffer = VK_NULL_HANDLE;
-      }
-      if (device && buffer.memory) {
-        vkFreeMemory(device, buffer.memory, nullptr);
-        buffer.memory = VK_NULL_HANDLE;
+      if (device) {
+        rays.destroy(device);
+        counts.destroy(device);
       }
     }
   };
@@ -710,8 +506,6 @@ namespace render {
 
 #if defined(RAYTRACER_ENABLE_VULKAN_WAVEFRONT)
   struct VulkanWavefrontPreparedScene::Private : render::detail::VulkanComputeHelper {
-    using SmokeBuffer = VulkanPreparedSmokeBuffer;
-
     explicit Private(const GpuIntersectionSceneBuffers& scene)
       : VulkanComputeHelper("Vulkan prepared wavefront", "raytracer Vulkan prepared wavefront",
                             "Vulkan prepared wavefront found no physical device with a compute "
@@ -733,31 +527,10 @@ namespace render {
         vkGetDeviceQueue(device, queueFamily, 0, &queue);
 
         sceneBuffers.reserve(10);
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.bvh));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.primitives));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.triangles));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.spheres));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.planes));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.rectangles));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.disks));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.openCylinders));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.tori));
-        sceneBuffers.push_back(createStorageBufferFromVector(scene.transforms));
-
-        sceneCounts0 = {
-          static_cast<std::uint32_t>(scene.bvh.size()),
-          static_cast<std::uint32_t>(scene.primitives.size()),
-          static_cast<std::uint32_t>(scene.triangles.size()),
-          static_cast<std::uint32_t>(scene.spheres.size()),
-        };
-        sceneCounts1 = {
-          static_cast<std::uint32_t>(scene.planes.size()),
-          static_cast<std::uint32_t>(scene.rectangles.size()),
-          static_cast<std::uint32_t>(scene.disks.size()),
-          static_cast<std::uint32_t>(scene.openCylinders.size()),
-        };
-        transformCount = static_cast<std::uint32_t>(scene.transforms.size());
-        torusCount = static_cast<std::uint32_t>(scene.tori.size());
+        forEachSceneBuffer(scene, [&](const auto& records) {
+          sceneBuffers.push_back(createStorageBufferFromVector(records));
+        });
+        sceneCounts = queryCounts(scene, 0u);
 
         closestShader = createShaderModule(vulkan_shaders::triangleClosestHitShaderSpirv.data(),
                                            vulkan_shaders::triangleClosestHitShaderSpirv.size());
@@ -828,8 +601,8 @@ namespace render {
           vkDestroyShaderModule(device, compactShader, nullptr);
           compactShader = VK_NULL_HANDLE;
         }
-        for (SmokeBuffer& buffer : sceneBuffers) {
-          destroy(buffer);
+        for (StorageBuffer& buffer : sceneBuffers) {
+          buffer.destroy(device);
         }
         sceneBuffers.clear();
         vkDestroyDevice(device, nullptr);
@@ -870,9 +643,9 @@ namespace render {
       return result;
     }
 
-    VulkanWavefrontClosestHitKernelResult runClosestPrepared(std::uint64_t rayCount,
-                                                             const SmokeBuffer& rayBuffer,
-                                                             const SmokeBuffer& countBuffer) const {
+    VulkanWavefrontClosestHitKernelResult
+    runClosestPrepared(std::uint64_t rayCount, const StorageBuffer& rayBuffer,
+                       const StorageBuffer& countBuffer) const {
       VulkanWavefrontClosestHitKernelResult result;
       if (rayCount == 0) {
         return result;
@@ -887,8 +660,8 @@ namespace render {
     }
 
     VulkanWavefrontAnyHitKernelResult runAnyPrepared(std::uint64_t rayCount,
-                                                     const SmokeBuffer& rayBuffer,
-                                                     const SmokeBuffer& countBuffer) const {
+                                                     const StorageBuffer& rayBuffer,
+                                                     const StorageBuffer& countBuffer) const {
       VulkanWavefrontAnyHitKernelResult result;
       if (rayCount == 0) {
         return result;
@@ -903,9 +676,9 @@ namespace render {
     }
 
     struct QueryBuffers {
-      SmokeBuffer rays;
-      SmokeBuffer output;
-      SmokeBuffer counts;
+      StorageBuffer rays;
+      StorageBuffer output;
+      StorageBuffer counts;
       VkCommandPool commandPool{VK_NULL_HANDLE};
       VkDeviceSize rayCapacityBytes{0};
       VkDeviceSize outputCapacityBytes{0};
@@ -950,18 +723,25 @@ namespace render {
       WavefrontIntersectionQueryTiming timing;
     };
 
-    void dispatchRayCompaction(const SmokeBuffer& sourceRays, const SmokeBuffer& retainedIndices,
-                               const SmokeBuffer& compactedRays,
+    QueryCounts countsForRays(std::size_t rayCount) const {
+      auto counts = sceneCounts;
+      counts[8] = static_cast<std::uint32_t>(rayCount);
+      return counts;
+    }
+
+    void dispatchRayCompaction(const StorageBuffer& sourceRays,
+                               const StorageBuffer& retainedIndices,
+                               const StorageBuffer& compactedRays,
                                std::uint64_t retainedRayCount) const {
       if (retainedRayCount > std::numeric_limits<std::uint32_t>::max()) {
         throw std::runtime_error("Vulkan prepared ray-batch compaction retained ray count is too "
                                  "large");
       }
 
-      std::vector<std::pair<VkBuffer, VkDeviceSize>> descriptors{
-        {sourceRays.buffer, sourceRays.byteCount},
-        {retainedIndices.buffer, retainedIndices.byteCount},
-        {compactedRays.buffer, compactedRays.byteCount},
+      std::vector<BufferBinding> descriptors{
+        sourceRays,
+        retainedIndices,
+        compactedRays,
       };
 
       DescriptorPoolGuard descriptorPool;
@@ -998,24 +778,18 @@ namespace render {
       writeBuffer(queryBuffers.get().rays, rayBytes, rays.data(),
                   "Vulkan prepared wavefront ray buffer mapping");
 
-      const std::array<std::uint32_t, 12> counts{
-        sceneCounts0[0], sceneCounts0[1], sceneCounts0[2],
-        sceneCounts0[3], sceneCounts1[0], sceneCounts1[1],
-        sceneCounts1[2], sceneCounts1[3], static_cast<std::uint32_t>(rays.size()),
-        transformCount,  torusCount,      0u,
-      };
+      const auto counts = countsForRays(rays.size());
       writeBuffer(queryBuffers.get().counts, sizeof(counts), counts.data(),
                   "Vulkan prepared wavefront count buffer mapping");
 
-      std::vector<std::pair<VkBuffer, VkDeviceSize>> descriptors;
+      std::vector<BufferBinding> descriptors;
       descriptors.reserve(13);
-      for (const SmokeBuffer& buffer : sceneBuffers) {
-        descriptors.push_back({buffer.buffer, buffer.byteCount});
+      for (const StorageBuffer& buffer : sceneBuffers) {
+        descriptors.push_back(buffer);
       }
       descriptors.push_back({queryBuffers.get().rays.buffer, rayBytes});
       descriptors.push_back({queryBuffers.get().output.buffer, outputBytes});
-      descriptors.push_back(
-        {queryBuffers.get().counts.buffer, queryBuffers.get().counts.byteCount});
+      descriptors.push_back(queryBuffers.get().counts);
 
       DescriptorPoolGuard descriptorPool;
       descriptorPool.device = device;
@@ -1026,7 +800,7 @@ namespace render {
       check(vkResetCommandPool(device, queryBuffers.get().commandPool, 0),
             "Vulkan prepared wavefront command pool reset");
       VkCommandBuffer commandBuffer = allocateCommandBuffer(queryBuffers.get().commandPool);
-      recordDispatch(commandBuffer, pipeline, descriptorSet,
+      recordDispatch(commandBuffer, pipeline, pipelineLayout, descriptorSet,
                      static_cast<std::uint32_t>(rays.size()));
       const auto uploadEnd = std::chrono::steady_clock::now();
 
@@ -1047,8 +821,8 @@ namespace render {
 
     template<typename Record>
     DispatchRecordsResult<Record>
-    dispatchPreparedRecords(std::uint64_t rayCount, const SmokeBuffer& rayBuffer,
-                            const SmokeBuffer& countBuffer, VkPipeline pipeline,
+    dispatchPreparedRecords(std::uint64_t rayCount, const StorageBuffer& rayBuffer,
+                            const StorageBuffer& countBuffer, VkPipeline pipeline,
                             const char* operation, const char* readbackOperation) const {
       if (rayCount > std::numeric_limits<std::uint32_t>::max()) {
         throw std::runtime_error(std::string(operation) + " ray batch is too large");
@@ -1062,14 +836,14 @@ namespace render {
       const QueryBufferLease queryBuffers = acquireQueryBuffers();
       ensureOutputBufferCapacity(queryBuffers.get(), outputBytes);
 
-      std::vector<std::pair<VkBuffer, VkDeviceSize>> descriptors;
+      std::vector<BufferBinding> descriptors;
       descriptors.reserve(13);
-      for (const SmokeBuffer& buffer : sceneBuffers) {
-        descriptors.push_back({buffer.buffer, buffer.byteCount});
+      for (const StorageBuffer& buffer : sceneBuffers) {
+        descriptors.push_back(buffer);
       }
-      descriptors.push_back({rayBuffer.buffer, rayBuffer.byteCount});
+      descriptors.push_back(rayBuffer);
       descriptors.push_back({queryBuffers.get().output.buffer, outputBytes});
-      descriptors.push_back({countBuffer.buffer, countBuffer.byteCount});
+      descriptors.push_back(countBuffer);
 
       DescriptorPoolGuard descriptorPool;
       descriptorPool.device = device;
@@ -1080,7 +854,8 @@ namespace render {
       check(vkResetCommandPool(device, queryBuffers.get().commandPool, 0),
             "Vulkan prepared wavefront command pool reset");
       VkCommandBuffer commandBuffer = allocateCommandBuffer(queryBuffers.get().commandPool);
-      recordDispatch(commandBuffer, pipeline, descriptorSet, static_cast<std::uint32_t>(rayCount));
+      recordDispatch(commandBuffer, pipeline, pipelineLayout, descriptorSet,
+                     static_cast<std::uint32_t>(rayCount));
       const auto uploadEnd = std::chrono::steady_clock::now();
 
       const auto kernelStart = std::chrono::steady_clock::now();
@@ -1125,7 +900,7 @@ namespace render {
       ensureBufferCapacity(buffers.rays, buffers.rayCapacityBytes, rayBytes);
       ensureBufferCapacity(buffers.output, buffers.outputCapacityBytes, outputBytes);
       if (!buffers.counts.buffer) {
-        buffers.counts = createStorageBuffer(sizeof(std::array<std::uint32_t, 12>), nullptr);
+        buffers.counts = createStorageBuffer(sizeof(QueryCounts), nullptr);
       }
     }
 
@@ -1133,12 +908,12 @@ namespace render {
       ensureBufferCapacity(buffers.output, buffers.outputCapacityBytes, outputBytes);
     }
 
-    void ensureBufferCapacity(SmokeBuffer& buffer, VkDeviceSize& capacityBytes,
+    void ensureBufferCapacity(StorageBuffer& buffer, VkDeviceSize& capacityBytes,
                               VkDeviceSize requiredBytes) const {
       if (buffer.buffer && capacityBytes >= requiredBytes) {
         return;
       }
-      destroy(buffer);
+      buffer.destroy(device);
       buffer = createStorageBuffer(requiredBytes, nullptr);
       capacityBytes = requiredBytes;
     }
@@ -1152,50 +927,14 @@ namespace render {
       return VulkanComputeHelper::createDevice(selectedDevice, selectedQueueFamily);
     }
 
-    std::uint32_t findHostVisibleMemoryType(std::uint32_t memoryTypeBits) const {
-      return VulkanComputeHelper::findHostVisibleMemoryType(physicalDevice, memoryTypeBits);
+    StorageBuffer createStorageBuffer(VkDeviceSize byteCount, const void* initialData) const {
+      return VulkanComputeHelper::createStorageBuffer(device, physicalDevice, byteCount,
+                                                      initialData);
     }
 
-    SmokeBuffer createStorageBuffer(VkDeviceSize byteCount, const void* initialData) const {
-      SmokeBuffer result;
-      result.byteCount = byteCount;
-
-      VkBufferCreateInfo bufferInfo{};
-      bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-      bufferInfo.size = byteCount;
-      bufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-      bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-      check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
-            "Vulkan prepared wavefront buffer creation");
-
-      VkMemoryRequirements requirements{};
-      vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
-
-      VkMemoryAllocateInfo allocateInfo{};
-      allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-      allocateInfo.allocationSize = requirements.size;
-      allocateInfo.memoryTypeIndex = findHostVisibleMemoryType(requirements.memoryTypeBits);
-      check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
-            "Vulkan prepared wavefront buffer memory allocation");
-      check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
-            "Vulkan prepared wavefront buffer binding");
-
-      if (initialData) {
-        void* mapped = nullptr;
-        check(vkMapMemory(device, result.memory, 0, byteCount, 0, &mapped),
-              "Vulkan prepared wavefront input buffer mapping");
-        std::memcpy(mapped, initialData, static_cast<std::size_t>(byteCount));
-        vkUnmapMemory(device, result.memory);
-      }
-      return result;
-    }
-
-    void writeBuffer(const SmokeBuffer& buffer, VkDeviceSize byteCount, const void* data,
+    void writeBuffer(const StorageBuffer& buffer, VkDeviceSize byteCount, const void* data,
                      const char* operation) const {
-      void* mapped = nullptr;
-      check(vkMapMemory(device, buffer.memory, 0, byteCount, 0, &mapped), operation);
-      std::memcpy(mapped, data, static_cast<std::size_t>(byteCount));
-      vkUnmapMemory(device, buffer.memory);
+      VulkanComputeHelper::writeBuffer(device, buffer.memory, byteCount, data, operation);
     }
 
     template<typename Record>
@@ -1204,7 +943,7 @@ namespace render {
     }
 
     template<typename Record>
-    SmokeBuffer createStorageBufferFromVector(const std::vector<Record>& records) const {
+    StorageBuffer createStorageBufferFromVector(const std::vector<Record>& records) const {
       return createStorageBuffer(
         vectorStorageByteCount(records, "Vulkan prepared wavefront buffer is too large"),
         records.empty() ? nullptr : records.data());
@@ -1249,25 +988,6 @@ namespace render {
       return VulkanComputeHelper::allocateCommandBuffer(device, sourceCommandPool);
     }
 
-    void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
-                        VkDescriptorSet descriptorSet, std::uint32_t rayCount) const {
-      recordDispatch(commandBuffer, pipeline, pipelineLayout, descriptorSet, rayCount);
-    }
-
-    void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
-                        VkPipelineLayout targetPipelineLayout, VkDescriptorSet descriptorSet,
-                        std::uint32_t rayCount) const {
-      VkCommandBufferBeginInfo beginInfo{};
-      beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-      check(vkBeginCommandBuffer(commandBuffer, &beginInfo),
-            "Vulkan prepared wavefront command buffer begin");
-      vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
-      vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, targetPipelineLayout,
-                              0, 1, &descriptorSet, 0, nullptr);
-      vkCmdDispatch(commandBuffer, rayCount, 1, 1);
-      check(vkEndCommandBuffer(commandBuffer), "Vulkan prepared wavefront command buffer end");
-    }
-
     VkFence createFence() const {
       VkFenceCreateInfo fenceInfo{};
       fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
@@ -1299,21 +1019,10 @@ namespace render {
       vkDestroyFence(device, fence, nullptr);
     }
 
-    void destroy(SmokeBuffer& buffer) const {
-      if (buffer.buffer) {
-        vkDestroyBuffer(device, buffer.buffer, nullptr);
-        buffer.buffer = VK_NULL_HANDLE;
-      }
-      if (buffer.memory) {
-        vkFreeMemory(device, buffer.memory, nullptr);
-        buffer.memory = VK_NULL_HANDLE;
-      }
-    }
-
     void destroy(QueryBuffers& buffers) const {
-      destroy(buffers.rays);
-      destroy(buffers.output);
-      destroy(buffers.counts);
+      buffers.rays.destroy(device);
+      buffers.output.destroy(device);
+      buffers.counts.destroy(device);
       if (buffers.commandPool) {
         vkDestroyCommandPool(device, buffers.commandPool, nullptr);
         buffers.commandPool = VK_NULL_HANDLE;
@@ -1338,11 +1047,8 @@ namespace render {
     VkPipeline closestPipeline{VK_NULL_HANDLE};
     VkPipeline anyPipeline{VK_NULL_HANDLE};
     VkPipeline compactPipeline{VK_NULL_HANDLE};
-    std::vector<SmokeBuffer> sceneBuffers;
-    std::array<std::uint32_t, 4> sceneCounts0{};
-    std::array<std::uint32_t, 4> sceneCounts1{};
-    std::uint32_t transformCount{0};
-    std::uint32_t torusCount{0};
+    std::vector<StorageBuffer> sceneBuffers;
+    QueryCounts sceneCounts{};
     mutable std::mutex queryBufferMutex;
     mutable std::mutex queueSubmitMutex;
     mutable std::vector<std::unique_ptr<QueryBuffers>> queryBufferPool;
@@ -1482,12 +1188,7 @@ namespace render {
     batch->p->rayCount = static_cast<std::uint64_t>(rays.size());
     const VkDeviceSize rayBytes = p->byteCountForRecords<GpuIntersectionRay>(rays.size());
     batch->p->rays = p->createStorageBuffer(rayBytes, rays.data());
-    const std::array<std::uint32_t, 12> counts{
-      p->sceneCounts0[0], p->sceneCounts0[1], p->sceneCounts0[2],
-      p->sceneCounts0[3], p->sceneCounts1[0], p->sceneCounts1[1],
-      p->sceneCounts1[2], p->sceneCounts1[3], static_cast<std::uint32_t>(rays.size()),
-      p->transformCount,  p->torusCount,      0u,
-    };
+    const auto counts = p->countsForRays(rays.size());
     batch->p->counts = p->createStorageBuffer(sizeof(counts), counts.data());
     return batch;
 #else
@@ -1532,24 +1233,11 @@ namespace render {
       p->byteCountForRecords<GpuIntersectionRay>(retainedRayIndices.size());
 
     const auto uploadStart = std::chrono::steady_clock::now();
-    VulkanPreparedSmokeBuffer retainedIndexBuffer =
+    detail::VulkanComputeHelper::StorageBuffer retainedIndexBuffer =
       p->createStorageBuffer(indexBytes, retainedRayIndices.data());
     try {
       batch->p->rays = p->createStorageBuffer(rayBytes, nullptr);
-      const std::array<std::uint32_t, 12> counts{
-        p->sceneCounts0[0],
-        p->sceneCounts0[1],
-        p->sceneCounts0[2],
-        p->sceneCounts0[3],
-        p->sceneCounts1[0],
-        p->sceneCounts1[1],
-        p->sceneCounts1[2],
-        p->sceneCounts1[3],
-        static_cast<std::uint32_t>(retainedRayIndices.size()),
-        p->transformCount,
-        p->torusCount,
-        0u,
-      };
+      const auto counts = p->countsForRays(retainedRayIndices.size());
       batch->p->counts = p->createStorageBuffer(sizeof(counts), counts.data());
       const auto uploadEnd = std::chrono::steady_clock::now();
       const auto kernelStart = uploadEnd;
@@ -1559,10 +1247,10 @@ namespace render {
       result.timing.uploadSeconds = detail::secondsBetween(uploadStart, uploadEnd);
       result.timing.kernelSeconds = detail::secondsBetween(kernelStart, kernelEnd);
     } catch (...) {
-      p->destroy(retainedIndexBuffer);
+      retainedIndexBuffer.destroy(p->device);
       throw;
     }
-    p->destroy(retainedIndexBuffer);
+    retainedIndexBuffer.destroy(p->device);
     return result;
 #else
     (void)sourceRays;

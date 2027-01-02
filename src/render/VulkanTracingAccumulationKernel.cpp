@@ -15,7 +15,6 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <utility>
 
 namespace render {
   namespace {
@@ -162,7 +161,7 @@ namespace render {
         VkQueue queue = VK_NULL_HANDLE;
         vkGetDeviceQueue(device, selection.queueFamily, 0, &queue);
 
-        BufferVectorGuard<SmokeBuffer> buffers;
+        BufferVectorGuard buffers;
         buffers.device = device;
         buffers.buffers.push_back(
           createStorageBuffer(device, selection.device, byteCount<Rgba32f>(pixels), nullptr));
@@ -175,11 +174,9 @@ namespace render {
 
         const std::array<std::uint32_t, 4> params{
           static_cast<std::uint32_t>(pixels), hasMoment ? 1u : 0u, 0u, 0u};
-        SmokeBuffer paramsBuffer =
+        StorageBuffer paramsBuffer =
           createStorageBuffer(device, selection.device, sizeof(params), params.data());
-        BufferGuard paramsGuard;
-        paramsGuard.device = device;
-        paramsGuard.buffer = paramsBuffer;
+        BufferGuard paramsGuard{device, paramsBuffer};
 
         VkShaderModule clearShader =
           createShaderModule(device, vulkan_shaders::tracingAccumulationClearShaderSpirv.data(),
@@ -246,10 +243,10 @@ namespace render {
 
         dispatch(device, queue, commandPool, clearPipeline, clearPipelineLayout, clearLayout,
                  {
-                   {buffers.buffers[0].buffer, buffers.buffers[0].byteCount},
-                   {buffers.buffers[1].buffer, buffers.buffers[1].byteCount},
-                   {buffers.buffers[2].buffer, buffers.buffers[2].byteCount},
-                   {paramsBuffer.buffer, paramsBuffer.byteCount},
+                   buffers.buffers[0],
+                   buffers.buffers[1],
+                   buffers.buffers[2],
+                   paramsBuffer,
                  },
                  pixels);
 
@@ -260,30 +257,27 @@ namespace render {
             samples.push_back(color.toFloat4(0.0f));
           }
 
-          SmokeBuffer sampleBuffer =
-            createStorageBuffer(device, selection.device, byteCount<Rgba32f>(samples.size()),
-                                samples.data());
-          BufferGuard sampleGuard;
-          sampleGuard.device = device;
-          sampleGuard.buffer = sampleBuffer;
+          StorageBuffer sampleBuffer = createStorageBuffer(
+            device, selection.device, byteCount<Rgba32f>(samples.size()), samples.data());
+          BufferGuard sampleGuard{device, sampleBuffer};
 
           dispatch(device, queue, commandPool, addPipeline, addPipelineLayout, addLayout,
                    {
-                     {buffers.buffers[0].buffer, buffers.buffers[0].byteCount},
-                     {buffers.buffers[1].buffer, buffers.buffers[1].byteCount},
-                     {buffers.buffers[2].buffer, buffers.buffers[2].byteCount},
-                     {sampleBuffer.buffer, sampleBuffer.byteCount},
-                     {paramsBuffer.buffer, paramsBuffer.byteCount},
+                     buffers.buffers[0],
+                     buffers.buffers[1],
+                     buffers.buffers[2],
+                     sampleBuffer,
+                     paramsBuffer,
                    },
                    pixels);
         }
 
         dispatch(device, queue, commandPool, resolvePipeline, resolvePipelineLayout, resolveLayout,
                  {
-                   {buffers.buffers[0].buffer, buffers.buffers[0].byteCount},
-                   {buffers.buffers[1].buffer, buffers.buffers[1].byteCount},
-                   {buffers.buffers[3].buffer, buffers.buffers[3].byteCount},
-                   {paramsBuffer.buffer, paramsBuffer.byteCount},
+                   buffers.buffers[0],
+                   buffers.buffers[1],
+                   buffers.buffers[3],
+                   paramsBuffer,
                  },
                  pixels);
 
@@ -331,63 +325,9 @@ namespace render {
       }
 
     private:
-      struct SmokeBuffer {
-        VkBuffer buffer{VK_NULL_HANDLE};
-        VkDeviceMemory memory{VK_NULL_HANDLE};
-        VkDeviceSize byteCount{0};
-      };
-
-      struct BufferGuard {
-        ~BufferGuard() {
-          if (buffer.buffer) {
-            vkDestroyBuffer(device, buffer.buffer, nullptr);
-          }
-          if (buffer.memory) {
-            vkFreeMemory(device, buffer.memory, nullptr);
-          }
-        }
-
-        VkDevice device{VK_NULL_HANDLE};
-        SmokeBuffer buffer;
-      };
-
-      SmokeBuffer createStorageBuffer(VkDevice device, VkPhysicalDevice physicalDevice,
-                                      VkDeviceSize byteCount, const void* initialData) const {
-        SmokeBuffer result;
-        result.byteCount = byteCount;
-
-        VkBufferCreateInfo bufferInfo{};
-        bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size = byteCount;
-        bufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
-              "Vulkan tracing accumulation buffer creation");
-
-        VkMemoryRequirements requirements{};
-        vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
-
-        VkMemoryAllocateInfo allocateInfo{};
-        allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        allocateInfo.allocationSize = requirements.size;
-        allocateInfo.memoryTypeIndex =
-          findHostVisibleMemoryType(physicalDevice, requirements.memoryTypeBits);
-        check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
-              "Vulkan tracing accumulation buffer memory allocation");
-        check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
-              "Vulkan tracing accumulation buffer binding");
-
-        if (initialData) {
-          writeBuffer(device, result.memory, byteCount, initialData,
-                      "Vulkan tracing accumulation input buffer mapping");
-        }
-        return result;
-      }
-
       void dispatch(VkDevice device, VkQueue queue, VkCommandPool commandPool, VkPipeline pipeline,
                     VkPipelineLayout pipelineLayout, VkDescriptorSetLayout descriptorLayout,
-                    const std::vector<std::pair<VkBuffer, VkDeviceSize>>& descriptors,
-                    std::size_t pixelCount) const {
+                    const std::vector<BufferBinding>& descriptors, std::size_t pixelCount) const {
         DescriptorPoolGuard descriptorPool;
         descriptorPool.device = device;
         descriptorPool.pool =
@@ -400,20 +340,10 @@ namespace render {
               "Vulkan tracing accumulation command pool reset");
         VkCommandBuffer commandBuffer = allocateCommandBuffer(device, commandPool);
 
-        VkCommandBufferBeginInfo beginInfo{};
-        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        check(vkBeginCommandBuffer(commandBuffer, &beginInfo),
-              "Vulkan tracing accumulation command buffer begin");
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
-        vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0,
-                                1, &descriptorSet, 0, nullptr);
-        vkCmdDispatch(commandBuffer, static_cast<std::uint32_t>((pixelCount + 63) / 64), 1, 1);
-        check(vkEndCommandBuffer(commandBuffer),
-              "Vulkan tracing accumulation command buffer end");
-
+        recordDispatch(commandBuffer, pipeline, pipelineLayout, descriptorSet,
+                       static_cast<std::uint32_t>((pixelCount + 63) / 64));
         submitAndWait(queue, commandBuffer);
       }
-
     };
 #endif
   }

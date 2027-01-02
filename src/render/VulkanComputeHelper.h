@@ -9,12 +9,33 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace render::detail {
 
 class VulkanComputeHelper {
+public:
+  struct BufferBinding {
+    VkBuffer buffer{VK_NULL_HANDLE};
+    VkDeviceSize byteCount{0};
+  };
+
+  // Guards and prepared scenes own the resources. Copies used for bindings are non-owning.
+  struct StorageBuffer : BufferBinding {
+    VkDeviceMemory memory{VK_NULL_HANDLE};
+
+    void destroy(VkDevice device) {
+      if (buffer) {
+        vkDestroyBuffer(device, buffer, nullptr);
+        buffer = VK_NULL_HANDLE;
+      }
+      if (memory) {
+        vkFreeMemory(device, memory, nullptr);
+        memory = VK_NULL_HANDLE;
+      }
+    }
+  };
+
 protected:
   struct DeviceSelection {
     VkPhysicalDevice device{VK_NULL_HANDLE};
@@ -107,21 +128,24 @@ protected:
     VkCommandPool pool{VK_NULL_HANDLE};
   };
 
-  template<typename Buffer>
+  struct BufferGuard {
+    ~BufferGuard() {
+      buffer.destroy(device);
+    }
+
+    VkDevice device{VK_NULL_HANDLE};
+    StorageBuffer buffer;
+  };
+
   struct BufferVectorGuard {
     ~BufferVectorGuard() {
-      for (Buffer& buffer : buffers) {
-        if (buffer.buffer) {
-          vkDestroyBuffer(device, buffer.buffer, nullptr);
-        }
-        if (buffer.memory) {
-          vkFreeMemory(device, buffer.memory, nullptr);
-        }
+      for (auto& buffer : buffers) {
+        buffer.destroy(device);
       }
     }
 
     VkDevice device{VK_NULL_HANDLE};
-    std::vector<Buffer> buffers;
+    std::vector<StorageBuffer> buffers;
   };
 
   static constexpr std::uint32_t kInvalidQueueFamily = std::numeric_limits<std::uint32_t>::max();
@@ -217,7 +241,8 @@ protected:
     return instance;
   }
 
-  VkDevice createDevice(VkPhysicalDevice physicalDevice, std::uint32_t queueFamily) const {
+  VkDevice createDevice(VkPhysicalDevice physicalDevice, std::uint32_t queueFamily,
+                        const char* operation = nullptr) const {
     const float queuePriority = 1.0f;
     VkDeviceQueueCreateInfo queueCreateInfo{};
     queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
@@ -232,7 +257,7 @@ protected:
 
     VkDevice device = VK_NULL_HANDLE;
     check(vkCreateDevice(physicalDevice, &deviceCreateInfo, nullptr, &device),
-          contextOp("logical device creation").c_str());
+          operation ? operation : contextOp("logical device creation").c_str());
     return device;
   }
 
@@ -276,6 +301,48 @@ protected:
     const std::vector<Record>& records,
     const char* overflowMessage = "Vulkan compute buffer is too large") {
     return byteCount<Record>(std::max<std::size_t>(1u, records.size()), overflowMessage);
+  }
+
+  StorageBuffer
+  createStorageBuffer(VkDevice device, VkPhysicalDevice physicalDevice, VkDeviceSize size,
+                      const void* initialData,
+                      VkBufferUsageFlags usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT) const {
+    StorageBuffer result;
+    result.byteCount = size;
+
+    VkBufferCreateInfo bufferInfo{};
+    bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bufferInfo.size = size;
+    bufferInfo.usage = usage;
+    bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
+          contextOp("buffer creation").c_str());
+
+    VkMemoryRequirements requirements{};
+    vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
+
+    VkMemoryAllocateInfo allocateInfo{};
+    allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    allocateInfo.allocationSize = requirements.size;
+    allocateInfo.memoryTypeIndex =
+      findHostVisibleMemoryType(physicalDevice, requirements.memoryTypeBits);
+    check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
+          contextOp("buffer memory allocation").c_str());
+    check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
+          contextOp("buffer binding").c_str());
+
+    if (initialData) {
+      writeBuffer(device, result.memory, size, initialData,
+                  contextOp("input buffer mapping").c_str());
+    }
+    return result;
+  }
+
+  template<typename Record>
+  StorageBuffer createStorageBufferFromVector(VkDevice device, VkPhysicalDevice physicalDevice,
+                                              const std::vector<Record>& records) const {
+    return createStorageBuffer(device, physicalDevice, vectorStorageByteCount(records),
+                               records.empty() ? nullptr : records.data());
   }
 
   VkShaderModule createShaderModule(VkDevice device, const std::uint32_t* words,
@@ -373,15 +440,15 @@ protected:
     return descriptorSet;
   }
 
-  void updateDescriptorSet(
-    VkDevice device, VkDescriptorSet descriptorSet,
-    const std::vector<std::pair<VkBuffer, VkDeviceSize>>& buffers) const {
+  template<typename Buffer>
+  void updateDescriptorSet(VkDevice device, VkDescriptorSet descriptorSet,
+                           const std::vector<Buffer>& buffers) const {
     std::vector<VkDescriptorBufferInfo> descriptors(buffers.size());
     std::vector<VkWriteDescriptorSet> descriptorWrites(buffers.size());
     for (std::size_t index = 0; index != buffers.size(); ++index) {
-      descriptors[index].buffer = buffers[index].first;
+      descriptors[index].buffer = buffers[index].buffer;
       descriptors[index].offset = 0;
-      descriptors[index].range = buffers[index].second;
+      descriptors[index].range = buffers[index].byteCount;
 
       descriptorWrites[index].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
       descriptorWrites[index].dstSet = descriptorSet;
@@ -418,6 +485,20 @@ protected:
     return commandBuffer;
   }
 
+  void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
+                      VkPipelineLayout pipelineLayout, VkDescriptorSet descriptorSet,
+                      std::uint32_t groupCount) const {
+    VkCommandBufferBeginInfo beginInfo{};
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    check(vkBeginCommandBuffer(commandBuffer, &beginInfo),
+          contextOp("command buffer begin").c_str());
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0, 1,
+                            &descriptorSet, 0, nullptr);
+    vkCmdDispatch(commandBuffer, groupCount, 1, 1);
+    check(vkEndCommandBuffer(commandBuffer), contextOp("command buffer end").c_str());
+  }
+
   void submitAndWait(VkQueue queue, VkCommandBuffer commandBuffer) const {
     VkSubmitInfo submitInfo{};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -432,9 +513,19 @@ protected:
   std::vector<Record> readBackRecords(VkDevice device, VkDeviceMemory outputMemory,
                                       VkDeviceSize byteCount, std::size_t resultCount,
                                       const char* operation) const {
+    return readBackRecords<Record>(device, outputMemory, byteCount, resultCount, 0, operation);
+  }
+
+  template<typename Record>
+  std::vector<Record> readBackRecords(VkDevice device, VkDeviceMemory outputMemory,
+                                      VkDeviceSize byteCount, std::size_t resultCount,
+                                      VkDeviceSize byteOffset, const char* operation) const {
     std::vector<Record> results(resultCount);
+    if (resultCount == 0u) {
+      return results;
+    }
     void* mapped = nullptr;
-    check(vkMapMemory(device, outputMemory, 0, byteCount, 0, &mapped), operation);
+    check(vkMapMemory(device, outputMemory, byteOffset, byteCount, 0, &mapped), operation);
     std::memcpy(results.data(), mapped, static_cast<std::size_t>(byteCount));
     vkUnmapMemory(device, outputMemory);
     return results;

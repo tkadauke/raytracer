@@ -133,7 +133,7 @@ namespace render {
         VkQueue queue = VK_NULL_HANDLE;
         vkGetDeviceQueue(device, selection.queueFamily, 0, &queue);
 
-        BufferVectorGuard<StorageBuffer> buffers;
+        BufferVectorGuard buffers;
         buffers.device = device;
         buffers.buffers.push_back(
           createStorageBufferFromVector(device, selection.device, sourceRecords));
@@ -200,89 +200,6 @@ namespace render {
         result.readbackWorkerSeconds = detail::secondsBetween(readbackStart, readbackEnd);
         return result;
       }
-
-    private:
-      struct StorageBuffer {
-        VkBuffer buffer{VK_NULL_HANDLE};
-        VkDeviceMemory memory{VK_NULL_HANDLE};
-        VkDeviceSize byteCount{0};
-      };
-
-      StorageBuffer createStorageBuffer(VkDevice device, VkPhysicalDevice physicalDevice,
-                                        VkDeviceSize size, const void* initialData) const {
-        StorageBuffer result;
-        result.byteCount = size;
-
-        VkBufferCreateInfo bufferInfo{};
-        bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size = size;
-        bufferInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        check(vkCreateBuffer(device, &bufferInfo, nullptr, &result.buffer),
-              "Vulkan diffuse frontier compaction buffer creation");
-
-        VkMemoryRequirements requirements{};
-        vkGetBufferMemoryRequirements(device, result.buffer, &requirements);
-
-        VkMemoryAllocateInfo allocateInfo{};
-        allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        allocateInfo.allocationSize = requirements.size;
-        allocateInfo.memoryTypeIndex =
-          findHostVisibleMemoryType(physicalDevice, requirements.memoryTypeBits);
-        check(vkAllocateMemory(device, &allocateInfo, nullptr, &result.memory),
-              "Vulkan diffuse frontier compaction buffer memory allocation");
-        check(vkBindBufferMemory(device, result.buffer, result.memory, 0),
-              "Vulkan diffuse frontier compaction buffer binding");
-
-        if (initialData) {
-          writeBuffer(device, result.memory, size, initialData,
-                      "Vulkan diffuse frontier compaction input buffer mapping");
-        }
-        return result;
-      }
-
-      template<typename Record>
-      StorageBuffer createStorageBufferFromVector(VkDevice device, VkPhysicalDevice physicalDevice,
-                                                  const std::vector<Record>& records) const {
-        return createStorageBuffer(device, physicalDevice, vectorStorageByteCount(records),
-                                   records.empty() ? nullptr : records.data());
-      }
-
-      void updateDescriptorSet(VkDevice device, VkDescriptorSet descriptorSet,
-                               const std::vector<StorageBuffer>& buffers) const {
-        std::vector<VkDescriptorBufferInfo> descriptors(buffers.size());
-        std::vector<VkWriteDescriptorSet> descriptorWrites(buffers.size());
-        for (std::size_t index = 0; index != buffers.size(); ++index) {
-          descriptors[index].buffer = buffers[index].buffer;
-          descriptors[index].offset = 0;
-          descriptors[index].range = buffers[index].byteCount;
-
-          descriptorWrites[index].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-          descriptorWrites[index].dstSet = descriptorSet;
-          descriptorWrites[index].dstBinding = static_cast<std::uint32_t>(index);
-          descriptorWrites[index].descriptorCount = 1;
-          descriptorWrites[index].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-          descriptorWrites[index].pBufferInfo = &descriptors[index];
-        }
-        vkUpdateDescriptorSets(device, static_cast<std::uint32_t>(descriptorWrites.size()),
-                               descriptorWrites.data(), 0, nullptr);
-      }
-
-      void recordDispatch(VkCommandBuffer commandBuffer, VkPipeline pipeline,
-                          VkPipelineLayout pipelineLayout, VkDescriptorSet descriptorSet,
-                          std::uint32_t retainedPathCount) const {
-        VkCommandBufferBeginInfo beginInfo{};
-        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        check(vkBeginCommandBuffer(commandBuffer, &beginInfo),
-              "Vulkan diffuse frontier compaction command buffer begin");
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
-        vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0, 1,
-                                &descriptorSet, 0, nullptr);
-        vkCmdDispatch(commandBuffer, retainedPathCount, 1, 1);
-        check(vkEndCommandBuffer(commandBuffer),
-              "Vulkan diffuse frontier compaction command buffer end");
-      }
-
     };
 #endif
   }
